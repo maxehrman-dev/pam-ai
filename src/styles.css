@@ -8431,10 +8431,25 @@ textarea::placeholder {
 }
 .marketing-partners-card .panel-kicker { color: #f5a3e3; } /* card is dark green in both themes */
 
-/* The one gradient in PAM: the hero word "before", within the magenta. */
+/* The one gradient in PAM: the hero word "before", bright pink-magenta
+   into deep magenta. Both ends clear 3:1 for large text in each theme. */
+:root {
+  --hero-grad-from: #e83fc4;
+  --hero-grad-to: #7d0b6c;
+}
+:root[data-theme="dark"] {
+  --hero-grad-from: #ffb0ee;
+  --hero-grad-to: #d63fb8;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    --hero-grad-from: #ffb0ee;
+    --hero-grad-to: #d63fb8;
+  }
+}
 .marketing-hero h1 em {
   color: var(--magenta-text);
-  background: linear-gradient(90deg, var(--magenta-4) 0%, var(--magenta-5) 100%);
+  background: linear-gradient(100deg, var(--hero-grad-from) 0%, var(--hero-grad-to) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
