@@ -8367,18 +8367,12 @@ textarea::placeholder {
 .passkey-setting .auth-status-message { margin: 0; }
 
 /* ------------------------------------------------------------------
-   Purple accents. Green stays the primary brand color (buttons, money,
-   positive numbers); violet is a secondary accent for brand moments,
-   labels, the "aha" insight, active states and focus. Kept to touches,
-   not a re-theme. */
+   Magenta accent. One accent color, used consistently: buttons, active
+   states, focus, labels, the logo ring, the "aha" insight. Green stays
+   the base brand color for money and positive numbers. No gradients
+   except the hero word "before". */
 :root {
-  --plum-1: #f1ecfd;
-  --plum-2: #c9b8f7;
-  --plum-3: #8b6fe0;
-  --plum-4: #6544c9;
-  --plum-5: #4b2f9a;
-  --plum-tint: rgba(139, 111, 224, 0.12);
-  --plum-border: rgba(101, 68, 201, 0.28);
+  --magenta-2: #f6cdea;
   --magenta-4: #c21fa6;
   --magenta-5: #9c1386;
   --magenta-text: #a8158f;
@@ -8389,13 +8383,7 @@ textarea::placeholder {
 }
 
 :root[data-theme="dark"] {
-  --plum-1: #241c3d;
-  --plum-2: #4a3a80;
-  --plum-3: #a68cf5;
-  --plum-4: #bba6ff;
-  --plum-5: #d6c9ff;
-  --plum-tint: rgba(166, 140, 245, 0.14);
-  --plum-border: rgba(187, 166, 255, 0.34);
+  --magenta-2: #5e2252;
   --magenta-4: #f07ad8;
   --magenta-5: #e055c6;
   --magenta-text: #f07ad8;
@@ -8407,13 +8395,7 @@ textarea::placeholder {
 
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] {
-    --plum-1: #241c3d;
-    --plum-2: #4a3a80;
-    --plum-3: #a68cf5;
-    --plum-4: #bba6ff;
-    --plum-5: #d6c9ff;
-    --plum-tint: rgba(166, 140, 245, 0.14);
-    --plum-border: rgba(187, 166, 255, 0.34);
+    --magenta-2: #5e2252;
     --magenta-4: #f07ad8;
     --magenta-5: #e055c6;
     --magenta-text: #f07ad8;
@@ -8425,7 +8407,7 @@ textarea::placeholder {
 }
 
 ::selection {
-  background: var(--plum-2);
+  background: var(--magenta-2);
   color: var(--ink-5);
 }
 
@@ -8433,39 +8415,26 @@ textarea::placeholder {
   outline-color: var(--magenta-text);
 }
 
-/* Faint violet glow in the page background, opposite the mint one. */
-body {
-  background: #f8f6ef;
-}
-:root[data-theme="dark"] body {
-  background: #0b1310;
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-theme="system"] body {
-    background: #0b1310;
-  }
-}
-
-/* Logo mark: deep green with a violet ring. White text in every theme
+/* Logo mark: deep green with a magenta ring. White text in every theme
    (the cream token turns dark in dark mode). */
 .foresee-brand > span,
 .mobile-brand-lockup > span {
   color: #ffffff;
   background: #063f2b;
-  box-shadow: 0 0 0 2px var(--plum-3), 0 14px 30px rgba(75, 47, 154, 0.16);
+  box-shadow: 0 0 0 2px var(--magenta-4), 0 14px 30px rgba(156, 19, 134, 0.14);
 }
 
 /* Small uppercase labels. */
 .marketing-eyebrow,
 .panel-kicker {
-  color: var(--plum-4);
+  color: var(--magenta-text);
 }
-.marketing-partners-card .panel-kicker { color: var(--plum-2); }
+.marketing-partners-card .panel-kicker { color: #f5a3e3; } /* card is dark green in both themes */
 
-/* The one gradient in PAM: the hero word "before", violet into magenta. */
+/* The one gradient in PAM: the hero word "before", within the magenta. */
 .marketing-hero h1 em {
-  color: var(--plum-4);
-  background: linear-gradient(90deg, var(--plum-4) 0%, var(--magenta-text) 100%);
+  color: var(--magenta-text);
+  background: linear-gradient(90deg, var(--magenta-4) 0%, var(--magenta-5) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -8474,16 +8443,16 @@ body {
 
 /* The one-line "aha" insight is PAM's signature moment. */
 .aha-callout {
-  background: var(--plum-tint);
-  border-left: 3px solid var(--plum-3);
+  background: var(--magenta-tint);
+  border-left: 3px solid var(--magenta-4);
 }
 .aha-callout span {
-  background: var(--plum-4);
+  background: var(--magenta-text);
   color: #ffffff;
 }
-:root[data-theme="dark"] .aha-callout span { color: #140d2b; }
+:root[data-theme="dark"] .aha-callout span { color: var(--magenta-on); }
 @media (prefers-color-scheme: dark) {
-  :root[data-theme="system"] .aha-callout span { color: #140d2b; }
+  :root[data-theme="system"] .aha-callout span { color: var(--magenta-on); }
 }
 
 /* Magenta for buttons and interactive states. */
@@ -8548,13 +8517,13 @@ body {
 
 /* Private-beta pill and invite link. */
 .beta-pill {
-  background: var(--plum-4);
+  background: var(--magenta-text);
   color: #ffffff;
 }
-:root[data-theme="dark"] .beta-pill { color: #140d2b; }
+:root[data-theme="dark"] .beta-pill { color: var(--magenta-on); }
 @media (prefers-color-scheme: dark) {
-  :root[data-theme="system"] .beta-pill { color: #140d2b; }
+  :root[data-theme="system"] .beta-pill { color: var(--magenta-on); }
 }
 .invite-code-link {
-  color: var(--plum-4);
+  color: var(--magenta-text);
 }
