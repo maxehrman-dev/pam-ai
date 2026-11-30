@@ -8462,9 +8462,14 @@ body {
 }
 .marketing-partners-card .panel-kicker { color: var(--plum-2); }
 
-/* Hero emphasis word in violet. */
+/* The one gradient in PAM: the hero word "before", violet into magenta. */
 .marketing-hero h1 em {
   color: var(--plum-4);
+  background: linear-gradient(90deg, var(--plum-4) 0%, var(--magenta-text) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  padding-right: 0.08em; /* keeps the italic f from clipping */
 }
 
 /* The one-line "aha" insight is PAM's signature moment. */
