@@ -102,6 +102,7 @@ export function createGame({ mode, players, seed = newSeed(), ranked = false }) 
     })),
     starter: 0,
     team: null,
+    usedTeams: [],
     spin: { id: 0, team: null },
     auction: null,
     pick: null,
@@ -122,10 +123,17 @@ function addLog(state, text) {
   if (state.log.length > 60) state.log.shift();
 }
 
-function doSpin(state, excludeTeam) {
-  let options = eligibleTeams(state, state.starter);
-  if (excludeTeam && options.length > 1) options = options.filter((t) => t !== excludeTeam);
-  const team = pick(state, options);
+// Teams the wheel can land on right now: not shown earlier in this draft and useful to the spinner.
+// (32 teams cover 18 picks plus 4 re-spins, so the fallback to repeats is only a safety net.)
+export function spinnableTeams(state) {
+  const eligible = eligibleTeams(state, state.starter);
+  const fresh = eligible.filter((t) => !state.usedTeams.includes(t));
+  return fresh.length ? fresh : eligible;
+}
+
+function doSpin(state) {
+  const team = pick(state, spinnableTeams(state));
+  state.usedTeams.push(team);
   state.team = team;
   state.spin = { id: state.spin.id + 1, team, by: state.starter };
   state.step = "open";
@@ -188,7 +196,7 @@ export function applyAction(state, action, actor) {
       if (state.step !== "open" || actor !== state.starter) return fail("You can only re-spin before you open the bid.");
       if (me.respins <= 0) return fail("No re-spins left.");
       me.respins -= 1;
-      doSpin(state, state.team);
+      doSpin(state);
       break;
     }
     case "open": {

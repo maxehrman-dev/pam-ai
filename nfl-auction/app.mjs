@@ -1,7 +1,7 @@
 // NFL Auction Draft — UI and game flow.
 import { TEAMS, MODES, getTeam, logoUrl, teamEntries, getEntry } from "./data.mjs";
 import {
-  createGame, applyAction, replayGame, teamUseful, cleanName, cleanElo, maxBid, totalOpen, openSlots, canTake, isTaken, lineupEntries,
+  createGame, applyAction, replayGame, teamUseful, spinnableTeams, cleanName, cleanElo, maxBid, totalOpen, openSlots, canTake, isTaken, lineupEntries,
   eloUpdate, legacyTier, LEGACY_START, STARTING_BUDGET, TOTAL_SLOTS, RESPINS_PER_PLAYER
 } from "./engine.mjs";
 import { hostRoom, joinRoom, makeRoomId } from "./net.mjs";
@@ -825,7 +825,7 @@ function spinPanel(g) {
       last
         ? `<div class="auction-card">${faceHtml(last, "lg")}<div><div class="small muted">${esc(pname(g.lastAward.player))} won</div><strong>${esc(last.name)}</strong><span class="det small muted"> · ${last.pos}</span></div><div class="${ovrClass(last.ovr)}">${last.ovr}</div></div>
            <p class="muted small">Chosen for $${g.lastAward.price}${g.lastAward.note ? ` · ${esc(g.lastAward.note)}` : ""}.</p>`
-        : `<p class="muted">Each spin lands on a team. Whoever spun opens the bidding for that team's pick. The winner then chooses any player on that team who fits their lineup. Teams that can't help the spinner are dimmed on the wheel.</p>`
+        : `<p class="muted">Each spin lands on a team. Whoever spun opens the bidding for that team's pick. The winner then chooses any player on that team who fits their lineup. Each team comes up only once per draft; used teams, and teams that can't help the spinner, are dimmed on the wheel.</p>`
     }
     <p class="muted small">Every lineup needs QB · RB · 3 WR · TE · OL · K · DST. Bid big where it matters — but every empty slot costs at least $1.</p>
   </div>`;
@@ -1072,7 +1072,8 @@ function eligibleFor(g) {
   const key = `${g.seed}:${g.rev}`;
   if (eligibleCache.key !== key) {
     eligibleCache.key = key;
-    eligibleCache.list = TEAMS.filter((t) => teamEntries(g.mode, t.id).some((e) => canTake(g, g.starter, e))).map((t) => t.id);
+    // Lit up: teams the wheel can still land on, plus the one it's on now. Used teams go dark.
+    eligibleCache.list = [...spinnableTeams(g), ...(g.team ? [g.team] : [])];
   }
   return eligibleCache.list;
 }

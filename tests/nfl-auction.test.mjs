@@ -119,6 +119,35 @@ test("bid rules: turn order, limits, and passing awards to the leader", () => {
   assert.equal(state.starter, o, "players take turns starting the bid");
 });
 
+test("no team comes up twice in a draft, re-spins included", () => {
+  for (let seed = 200; seed < 240; seed += 1) {
+    const state = createGame({ mode: seed % 2 ? "current" : "alltime", players: [{ name: "A" }, { name: "B" }], seed });
+    const seen = [];
+    let guard = 0;
+    while (state.phase === "draft" && guard++ < 2000) {
+      const s = state.starter;
+      if (state.step === "spin") {
+        applyAction(state, { type: "spin" }, s);
+        seen.push(state.team);
+        if (state.players[s].respins > 0 && seed % 3 === 0) {
+          applyAction(state, { type: "respin" }, s);
+          seen.push(state.team);
+        }
+      } else if (state.step === "open") {
+        applyAction(state, { type: "open", bid: 1 }, s);
+      } else if (state.step === "bid") {
+        applyAction(state, { type: "pass" }, state.auction.turn);
+      } else if (state.step === "choose") {
+        const who = state.pick.player;
+        const e = teamEntries(state.mode, state.team).find((x) => canTake(state, who, x));
+        applyAction(state, { type: "choose", entryId: e.id }, who);
+      }
+    }
+    assert.equal(state.phase, "results");
+    assert.equal(new Set(seen).size, seen.length, `seed ${seed} repeated a team: ${seen.join(",")}`);
+  }
+});
+
 test("re-spins are limited", () => {
   const state = createGame({ mode: "alltime", players: [{ name: "A" }, { name: "B" }], seed: 9 });
   const s = state.starter;
