@@ -30,12 +30,7 @@
   position: fixed;
   inset: -40px;
   z-index: 0;
-  background:
-    radial-gradient(38vw 34vh at 14% 18%, rgba(170, 195, 205, 0.55), transparent 70%),
-    radial-gradient(34vw 30vh at 88% 14%, rgba(205, 190, 160, 0.42), transparent 70%),
-    radial-gradient(40vw 36vh at 76% 78%, rgba(140, 175, 150, 0.45), transparent 70%),
-    radial-gradient(36vw 30vh at 22% 88%, rgba(120, 135, 165, 0.42), transparent 70%),
-    linear-gradient(180deg, #2a3033 0%, #1d2224 100%);
+  background: #25292b;
   filter: blur(30px);
 }
 

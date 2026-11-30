@@ -12,7 +12,7 @@
   .stage{
     width:1080px;height:1920px;
     transform-origin:top center;
-    background:linear-gradient(180deg,var(--cream) 0%,#eef7f0 100%);
+    background:var(--cream);
     position:relative;overflow:hidden;border-radius:8px;
   }
   /* controls */
@@ -74,7 +74,7 @@
   .transition .pam-mark{margin-bottom:36px;}
 
   /* end card */
-  .endcard{background:linear-gradient(180deg,var(--forest),#0d261c);}
+  .endcard{background:var(--forest);}
   .endcard .big{color:var(--cream);font-size:96px;text-align:center;}
   .endcard .url{margin-top:40px;font-size:44px;font-weight:800;color:#7fe3c0;letter-spacing:.02em;}
 
