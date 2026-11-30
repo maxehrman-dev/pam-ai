@@ -240,7 +240,7 @@ function sanitizeAnswers(raw) {
     if (!a || typeof a !== 'object') continue;
     const value = isValidValue(a.value) ? a.value : null;
     const importance = IMPORTANCE.some((i) => i.value === a.importance) ? a.importance : DEFAULT_IMPORTANCE;
-    out[issue.id] = { value, importance };
+    out[issue.id] = value === null && a.nofit === true ? { value, importance, nofit: true } : { value, importance };
   }
   return out;
 }
@@ -446,10 +446,10 @@ function viewQuestion(n) {
   if (!Number.isInteger(n) || n < 1 || n > total) return viewNotFound();
   const issue = state.issues[n - 1];
   const ans = state.answers[issue.id];
-  const selected = ans ? (ans.value === null ? 'skip' : String(ans.value)) : '';
+  const selected = ans ? (ans.value === null ? (ans.nofit ? 'nofit' : 'skip') : String(ans.value)) : '';
   const imp = ans ? ans.importance : DEFAULT_IMPORTANCE;
   const pct = Math.round(((n - 1) / total) * 100);
-  const isSkip = selected === 'skip';
+  const isSkip = selected === 'skip' || selected === 'nofit';
 
   const options = issue.positions.map((p) => `
     <label class="option">
@@ -479,10 +479,16 @@ function viewQuestion(n) {
           <legend class="sr-only">Which position is closest to yours?</legend>
           <div class="options">
             ${options}
-            <label class="option option-skip">
-              <input type="radio" name="position" value="skip" ${isSkip ? 'checked' : ''}>
-              <span class="option-text">No opinion / skip</span>
-            </label>
+            <div class="option-extra">
+              <label class="option option-skip">
+                <input type="radio" name="position" value="nofit" ${selected === 'nofit' ? 'checked' : ''}>
+                <span class="option-text">None of these fit me</span>
+              </label>
+              <label class="option option-skip">
+                <input type="radio" name="position" value="skip" ${selected === 'skip' ? 'checked' : ''}>
+                <span class="option-text">No opinion / skip</span>
+              </label>
+            </div>
           </div>
         </fieldset>
         <fieldset class="importance" id="imp-fs" ${isSkip ? 'disabled' : ''}>
@@ -506,6 +512,7 @@ function readQuestionForm(form) {
   const checked = form.querySelector('input[name="position"]:checked');
   const importance = Number(form.querySelector('#imp').value);
   if (!checked) return null;
+  if (checked.value === 'nofit') return { value: null, importance, nofit: true };
   return { value: checked.value === 'skip' ? null : Number(checked.value), importance };
 }
 
@@ -522,7 +529,7 @@ function wireQuestion() {
   form.addEventListener('change', (e) => {
     if (e.target.name === 'position') {
       error.textContent = '';
-      const skip = e.target.value === 'skip';
+      const skip = e.target.value === 'skip' || e.target.value === 'nofit';
       impFs.disabled = skip;
       hint.textContent = skip ? '' : IMPORTANCE_HINTS[Number(range.value)];
     }
@@ -542,7 +549,7 @@ function wireQuestion() {
     e.preventDefault();
     const a = readQuestionForm(form);
     if (!a) {
-      error.textContent = 'Choose a position, or choose "No opinion / skip this issue".';
+      error.textContent = 'Choose the closest position, "None of these fit me", or "No opinion / skip".';
       form.querySelector('input[name="position"]').focus();
       return;
     }
@@ -1429,7 +1436,7 @@ function viewSharpen() {
 function answersAppendix() {
   const rows = state.issues.map((issue) => {
     const a = state.answers[issue.id];
-    const label = a ? (a.value === null ? 'Skipped' : positionLabel(issue, a.value)) : 'Not answered';
+    const label = a ? (a.value === null ? (a.nofit ? 'None of these fit' : 'Skipped') : positionLabel(issue, a.value)) : 'Not answered';
     const imp = a && a.value !== null ? importanceLabel(a.importance) : '';
     return `<tr><th scope="row">${esc(issue.title)}</th><td>${esc(label)}</td><td>${esc(imp)}</td></tr>`;
   }).join('');
@@ -1447,7 +1454,7 @@ function answersAppendix() {
 function viewReview() {
   const rows = state.issues.map((issue, i) => {
     const a = state.answers[issue.id];
-    const pos = !a ? '<span class="muted">Not answered</span>' : a.value === null ? '<span class="muted">Skipped</span>' : esc(positionLabel(issue, a.value));
+    const pos = !a ? '<span class="muted">Not answered</span>' : a.value === null ? `<span class="muted">${a.nofit ? 'None of these fit' : 'Skipped'}</span>` : esc(positionLabel(issue, a.value));
     const imp = a && a.value !== null ? `<span class="tag tag-prov">${esc(importanceLabel(a.importance))}</span>` : '';
     return `<li class="review-row">
       <a href="#q-${i + 1}" class="review-link">
@@ -1501,7 +1508,7 @@ function viewCandidate(id) {
     const issue = issueById(row.issueId);
     const pos = c.positions[row.issueId];
     const a = state.answers[row.issueId];
-    const yours = !a ? '<span class="muted">Not answered</span>' : a.value === null ? '<span class="muted">Skipped</span>' : termify(positionLabel(issue, a.value));
+    const yours = !a ? '<span class="muted">Not answered</span>' : a.value === null ? `<span class="muted">${a.nofit ? 'None of these fit' : 'Skipped'}</span>` : termify(positionLabel(issue, a.value));
     const imp = a && a.value !== null && a.importance >= 3 ? `<span class="tag tag-prov">${esc(importanceLabel(a.importance))}</span>` : '';
     return `<li class="issue-row${row.dealbreaker ? ' is-flagged' : ''}">
       <div class="ir-head">
@@ -1612,7 +1619,7 @@ function viewCompare(aParam, bParam) {
 
   const rows = state.issues.map((issue, i) => {
     const a = state.answers[issue.id];
-    const yours = !a ? '<span class="muted">Not answered</span>' : a.value === null ? '<span class="muted">Skipped</span>' : termify(positionLabel(issue, a.value));
+    const yours = !a ? '<span class="muted">Not answered</span>' : a.value === null ? `<span class="muted">${a.nofit ? 'None of these fit' : 'Skipped'}</span>` : termify(positionLabel(issue, a.value));
     const rowA = ra.rows[i];
     const rowB = rb.rows[i];
     return `<tr class="${rowA.dealbreaker || rowB.dealbreaker ? 'row-flagged' : ''}">

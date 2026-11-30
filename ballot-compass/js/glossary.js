@@ -41,8 +41,12 @@ export function termify(text, matchers) {
   let out = '';
   let pos = 0;
   for (const h of hits) {
-    out += `${esc(t.slice(pos, h.start))}<button type="button" class="term" data-term="${esc(h.id)}" aria-expanded="false" aria-controls="term-card">${esc(t.slice(h.start, h.end))}</button>`;
-    pos = h.end;
+    // Keep trailing punctuation glued to the term so a line never starts with "," or ".".
+    const punct = /^[,.;:!?)]+/.exec(t.slice(h.end));
+    const tail = punct ? punct[0] : '';
+    const btn = `<button type="button" class="term" data-term="${esc(h.id)}" aria-expanded="false" aria-controls="term-card">${esc(t.slice(h.start, h.end))}</button>`;
+    out += `${esc(t.slice(pos, h.start))}${tail ? `<span class="term-nowrap">${btn}${esc(tail)}</span>` : btn}`;
+    pos = h.end + tail.length;
   }
   return out + esc(t.slice(pos));
 }

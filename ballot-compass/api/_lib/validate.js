@@ -33,7 +33,7 @@ export function validateResponse(body, today = new Date()) {
     if (value !== null && !(Number.isInteger(value) && value >= 0 && value <= 4)) return fail(`Invalid position for ${id}.`);
     if (!(Number.isInteger(a.importance) && a.importance >= 1 && a.importance <= 4)) return fail(`Invalid importance for ${id}.`);
     if (value !== null) answered += 1;
-    answers[id] = { value, importance: a.importance };
+    answers[id] = value === null && a.nofit === true ? { value, importance: a.importance, nofit: true } : { value, importance: a.importance };
   }
   if (answered === 0) return fail('Answer at least one issue before sharing.');
 

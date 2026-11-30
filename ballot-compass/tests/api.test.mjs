@@ -10,7 +10,7 @@ const good = () => ({
   submission_id: ID,
   consent: true,
   consent_version: CONSENT_VERSION,
-  answers: { abortion: { value: 2, importance: 4 }, guns: { value: null, importance: 2 } },
+  answers: { abortion: { value: 2, importance: 4 }, guns: { value: null, importance: 2 }, ai: { value: null, importance: 2, nofit: true } },
   leadership: null,
   demographics: { age: '25-34', state: 'OH', registration: 'registered', party: 'independent', marital: 'married', household: '3', income: 'na' },
 });
@@ -22,6 +22,8 @@ test('valid response becomes a minimal row with date only', () => {
   assert.equal(r.row.age, '25-34');
   assert.equal(r.row.income, 'na');
   assert.equal(r.row.state, 'OH');
+  assert.deepEqual(r.row.answers.ai, { value: null, importance: 2, nofit: true });
+  assert.deepEqual(r.row.answers.guns, { value: null, importance: 2 });
   assert.equal(r.row.party, 'independent');
   assert.equal(r.row.marital, 'married');
   assert.ok(!('email' in r.row) && !('ip' in r.row) && !('created_at' in r.row));

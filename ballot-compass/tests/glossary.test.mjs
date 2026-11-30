@@ -21,6 +21,11 @@ test('only whole words match, and hyphens count as boundaries', () => {
   assert.deepEqual(ids(termify('cheaper non-ACA plans', m)), ['aca:ACA']);
 });
 
+test('punctuation after a term stays attached', () => {
+  const html = termify('Keep the 2017 tax cuts, then stop.', m);
+  assert.match(html, /<span class="term-nowrap"><button[^>]*>2017 tax cuts<\/button>,<\/span> then stop\./);
+});
+
 test('text is escaped', () => {
   assert.equal(termify('<b>&', m), '&lt;b&gt;&amp;');
 });

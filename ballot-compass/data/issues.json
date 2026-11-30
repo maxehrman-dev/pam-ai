@@ -8,23 +8,23 @@
       "positions": [
         {
           "value": 0,
-          "label": "Legal in all or nearly all cases, guaranteed by federal law."
+          "label": "Abortion is a personal health decision. Guarantee access nationwide in federal law."
         },
         {
           "value": 1,
-          "label": "Restore Roe: legal until viability, later if the patient's health is at risk."
+          "label": "Bring back Roe v. Wade: legal until viability, and later when the woman's life or health is at risk."
         },
         {
           "value": 2,
-          "label": "Leave it to each state. No federal law either way."
+          "label": "Washington should stay out. Each state should write its own abortion laws."
         },
         {
           "value": 3,
-          "label": "A national limit around 15 weeks, with exceptions for rape, incest and the mother's life."
+          "label": "Set a national limit around 15 weeks, with exceptions for rape, incest and the mother's life."
         },
         {
           "value": 4,
-          "label": "Ban nearly all abortions, except to save the mother's life."
+          "label": "Life begins at conception. Ban abortion except to save the mother's life."
         }
       ],
       "background": [
@@ -40,23 +40,23 @@
       "positions": [
         {
           "value": 0,
-          "label": "Path to citizenship for most, more legal immigration, deport only serious criminals."
+          "label": "Most undocumented immigrants are part of our communities. Give them a path to citizenship and deport only serious criminals."
         },
         {
           "value": 1,
-          "label": "Stronger border security plus a path to citizenship for Dreamers and long-time residents."
+          "label": "Pass a bipartisan deal: more border security plus a path to citizenship for Dreamers and long-time residents."
         },
         {
           "value": 2,
-          "label": "Secure the border and tighten asylum first; consider Dreamers later."
+          "label": "Secure the border first. Once it's under control, then talk about legal status for Dreamers."
         },
         {
           "value": 3,
-          "label": "Deport people here illegally, criminals first. No path to citizenship."
+          "label": "Enforce the law: deport people who are here illegally, starting with criminals. No amnesty."
         },
         {
           "value": 4,
-          "label": "Large-scale deportation and much lower legal immigration."
+          "label": "Carry out mass deportations and cut legal immigration so American workers come first."
         }
       ],
       "background": [
@@ -72,23 +72,23 @@
       "positions": [
         {
           "value": 0,
-          "label": "Suspend military aid to Israel over Gaza; support a Palestinian state."
+          "label": "Stop sending weapons to Israel until the killing in Gaza ends, and recognize a Palestinian state."
         },
         {
           "value": 1,
-          "label": "Keep defensive aid, put conditions on offensive weapons, push for two states."
+          "label": "Keep paying for Israel's defenses like Iron Dome, but stop sending the offensive weapons used in Gaza."
         },
         {
           "value": 2,
-          "label": "Continue aid while pressing for humanitarian access and two states."
+          "label": "Stand with Israel, but use U.S. influence to get aid into Gaza and work toward two states."
         },
         {
           "value": 3,
-          "label": "Full aid with no new conditions; build peace through Abraham Accords-style deals."
+          "label": "Stand firmly with Israel with no new strings on aid, and build peace through deals like the Abraham Accords."
         },
         {
           "value": 4,
-          "label": "Back Israel without conditions, including on the West Bank; oppose a Palestinian state."
+          "label": "Back Israel all the way, including in the West Bank, and oppose a Palestinian state."
         }
       ],
       "background": [
@@ -104,23 +104,23 @@
       "positions": [
         {
           "value": 0,
-          "label": "No strikes. Diplomacy only, and Congress must approve any force."
+          "label": "Stay out of another Middle East war. No strikes on Iran, and Congress must vote before any military action."
         },
         {
           "value": 1,
-          "label": "Negotiate a nuclear deal; force only as a last resort, with Congress's approval."
+          "label": "Get a new nuclear deal through diplomacy. Use force only as a last resort, with Congress's approval."
         },
         {
           "value": 2,
-          "label": "Sanctions and diplomacy backed by a credible threat; limited strikes if needed."
+          "label": "Keep up sanctions and talks, but be ready to strike if Iran gets close to a bomb."
         },
         {
           "value": 3,
-          "label": "Maximum pressure; strike nuclear sites without waiting for Congress, as in June 2025."
+          "label": "Iran must never get a nuclear weapon. Strikes like those in June 2025 are right, and the president shouldn't have to wait for Congress."
         },
         {
           "value": 4,
-          "label": "Use whatever force it takes to end the program; support regime change."
+          "label": "The regime itself is the problem. Use whatever force it takes, and back the Iranian people in replacing it."
         }
       ],
       "background": [
@@ -136,23 +136,23 @@
       "positions": [
         {
           "value": 0,
-          "label": "End U.S. support and settle now, even if Ukraine gives up land."
+          "label": "This isn't America's war. Stop sending aid and make a peace deal now, even if Ukraine gives up land."
         },
         {
           "value": 1,
-          "label": "Stop U.S.-funded aid; let Europe lead and push for a deal."
+          "label": "Europe should carry this. Stop paying for the war and let European allies take the lead."
         },
         {
           "value": 2,
-          "label": "Limited help, like intelligence and weapons sold through Europe, while seeking a ceasefire."
+          "label": "Get a ceasefire: keep selling weapons to Europe for Ukraine, but focus on negotiating an end to the war."
         },
         {
           "value": 3,
-          "label": "Keep substantial aid and sanctions so Ukraine can negotiate from strength."
+          "label": "Stand with Ukraine: keep U.S. aid and tough sanctions on Russia so Putin doesn't win."
         },
         {
           "value": 4,
-          "label": "Expand aid and sanctions until Ukraine restores its borders and joins NATO."
+          "label": "Help Ukraine win: send more and stronger weapons, tighten sanctions, and open a path to NATO."
         }
       ],
       "background": [
@@ -168,23 +168,23 @@
       "positions": [
         {
           "value": 0,
-          "label": "Lower tariffs; compete with China through trade deals and allies."
+          "label": "Free trade makes us richer. Cut tariffs, which raise prices, and take on China together with our allies."
         },
         {
           "value": 1,
-          "label": "Targeted tariffs and export controls on chips and EVs, not broad tariffs."
+          "label": "Be tough on China where it matters, like chips and electric cars, but skip broad tariffs that raise prices."
         },
         {
           "value": 2,
-          "label": "Keep big tariffs on China and invest at home, but spare allies."
+          "label": "Keep tariffs on China and bring manufacturing home, but don't start trade wars with our allies."
         },
         {
           "value": 3,
-          "label": "Broad tariffs on China, and tariffs on others as leverage for better deals."
+          "label": "Use tariffs as leverage: hit China hard and pressure every country into better trade deals."
         },
         {
           "value": 4,
-          "label": "High tariffs on most imports; separate our economy from China's."
+          "label": "Protect American industry with high tariffs on most imports, and cut economic ties with China."
         }
       ],
       "background": [
@@ -200,23 +200,23 @@
       "positions": [
         {
           "value": 0,
-          "label": "Raise taxes a lot on high earners and corporations to expand programs."
+          "label": "The rich and big corporations should pay much more, to fund things like child care, health care and housing."
         },
         {
           "value": 1,
-          "label": "Raise taxes above about $400,000 and on corporations; protect middle-class cuts."
+          "label": "Raise taxes on income over $400,000 and on big corporations, but not on the middle class."
         },
         {
           "value": 2,
-          "label": "Keep most rates, close loopholes, and mix spending restraint with revenue."
+          "label": "Fix the deficit with a mix: close loopholes, trim spending, and keep most tax rates where they are."
         },
         {
           "value": 3,
-          "label": "Keep the 2017 tax cuts permanent and cut spending."
+          "label": "Keep the Trump tax cuts permanent, and cut spending instead of raising taxes."
         },
         {
           "value": 4,
-          "label": "Cut taxes further and make deep cuts to spending and agencies."
+          "label": "Cut taxes for everyone, shrink Washington, and eliminate whole federal agencies."
         }
       ],
       "background": [
@@ -232,23 +232,23 @@
       "positions": [
         {
           "value": 0,
-          "label": "Medicare for All: one government plan replacing private insurance."
+          "label": "Health care is a right: one public plan that covers everyone, Medicare for All."
         },
         {
           "value": 1,
-          "label": "Add a public option and expand subsidies and Medicaid toward universal coverage."
+          "label": "Let anyone buy into a public option like Medicare, and keep private insurance for those who want it."
         },
         {
           "value": 2,
-          "label": "Keep the ACA, extend its subsidies, and lower drug prices."
+          "label": "Keep the Affordable Care Act and its extra subsidies, and bring down drug prices."
         },
         {
           "value": 3,
-          "label": "Shrink the federal role: cheaper non-ACA plans and Medicaid work requirements."
+          "label": "More choice, lower costs: allow cheaper plans outside Obamacare rules, and add Medicaid work requirements."
         },
         {
           "value": 4,
-          "label": "Repeal the ACA; market-based insurance and Medicaid block grants."
+          "label": "Repeal Obamacare, give states block grants for Medicaid, and let the free market work."
         }
       ],
       "background": [
@@ -264,23 +264,23 @@
       "positions": [
         {
           "value": 0,
-          "label": "Licensing, registration, and an assault-weapons ban with a buyback."
+          "label": "Treat guns like cars: license owners, register guns, and ban and buy back assault weapons."
         },
         {
           "value": 1,
-          "label": "Universal background checks, red-flag laws and an assault-weapons ban."
+          "label": "Background checks on every sale, red-flag laws, and a ban on assault weapons."
         },
         {
           "value": 2,
-          "label": "Universal background checks and red-flag laws, but no bans."
+          "label": "Background checks on every sale and red-flag laws, but no ban on any type of gun."
         },
         {
           "value": 3,
-          "label": "Keep current laws; focus on enforcement, mental health and school security."
+          "label": "Enforce the laws we already have, and focus on mental health and school safety instead of new gun laws."
         },
         {
           "value": 4,
-          "label": "Loosen laws, like national concealed carry, and oppose red-flag laws."
+          "label": "The Second Amendment means what it says: make carry permits valid nationwide and oppose red-flag laws."
         }
       ],
       "background": [
@@ -296,23 +296,23 @@
       "positions": [
         {
           "value": 0,
-          "label": "Phase out fossil fuels fast; net-zero well before 2050."
+          "label": "Climate change is an emergency. Move off fossil fuels fast, with a Green New Deal."
         },
         {
           "value": 1,
-          "label": "Expand clean-energy incentives and emissions rules toward net-zero by 2050."
+          "label": "Keep investing in clean energy and tighten pollution limits to reach net-zero by 2050."
         },
         {
           "value": 2,
-          "label": "All of the above: oil and gas plus clean energy, with moderate rules."
+          "label": "Use every source: oil, gas, nuclear, wind and solar, with sensible pollution rules."
         },
         {
           "value": 3,
-          "label": "Prioritize oil, gas and low prices; scale back clean-energy subsidies and rules."
+          "label": "Drill here to lower energy prices, and end subsidies for wind, solar and electric cars."
         },
         {
           "value": 4,
-          "label": "Maximize oil, gas and coal; repeal climate rules and skip climate agreements."
+          "label": "Unleash oil, gas and coal, scrap climate regulations, and stay out of climate treaties."
         }
       ],
       "background": [
@@ -328,23 +328,23 @@
       "positions": [
         {
           "value": 0,
-          "label": "License the most powerful AI; pause big data centers until their impacts are addressed."
+          "label": "Slow down: license the most powerful AI, and pause new giant data centers until their effect on power bills and water is clear."
         },
         {
           "value": 1,
-          "label": "Enforceable federal AI safety rules; data centers pay their own grid and water costs."
+          "label": "Put real safety rules on AI companies, protect workers, and make data centers pay their own way on power and water."
         },
         {
           "value": 2,
-          "label": "Target specific harms like deepfakes and risks to kids; otherwise promote AI."
+          "label": "Crack down on specific harms like deepfakes and AI aimed at kids, but otherwise let AI grow."
         },
         {
           "value": 3,
-          "label": "Light-touch rules, override state AI laws, and speed data-center permits."
+          "label": "One light federal standard instead of 50 different state laws, and build data centers faster."
         },
         {
           "value": 4,
-          "label": "Minimal regulation; beat China in AI and fast-track data centers."
+          "label": "Win the AI race with China: keep regulation minimal and fast-track data centers and power plants."
         }
       ],
       "background": [
@@ -360,23 +360,23 @@
       "positions": [
         {
           "value": 0,
-          "label": "Much more school funding, free public college, and broad student-debt cancellation."
+          "label": "Invest big in public schools, make public college free, and cancel student debt."
         },
         {
           "value": 1,
-          "label": "More public-school funding, targeted debt relief, and free community college."
+          "label": "Put more money into public schools, offer free community college, and give targeted help with student debt."
         },
         {
           "value": 2,
-          "label": "Keep the Education Department and current funding; allow charter schools."
+          "label": "Keep public schools strong and the Education Department in place, with charter schools as an option."
         },
         {
           "value": 3,
-          "label": "Expand school choice nationally with vouchers; give states more control."
+          "label": "Let parents choose: school funding should follow students to private or charter schools, with more state control."
         },
         {
           "value": 4,
-          "label": "Close the Education Department; universal school choice run by states."
+          "label": "Close the federal Education Department and let states and parents run schools, with school choice for every family."
         }
       ],
       "background": [
@@ -392,23 +392,23 @@
       "positions": [
         {
           "value": 0,
-          "label": "Shift money from police to social services, end cash bail, and imprison fewer people."
+          "label": "Rethink public safety: move money from police to mental health and social services, end cash bail, and imprison fewer people."
         },
         {
           "value": 1,
-          "label": "National police-accountability standards; shorter sentences for nonviolent crimes."
+          "label": "Hold police accountable with national rules on use of force, and stop jailing people for minor, nonviolent offenses."
         },
         {
           "value": 2,
-          "label": "Hire more police, paired with accountability and prevention programs."
+          "label": "Hire more police and fund them well, alongside accountability and violence-prevention programs."
         },
         {
           "value": 3,
-          "label": "More police funding and tougher sentences for violent and repeat offenders."
+          "label": "Back the police and get tough on crime: longer sentences for violent and repeat offenders, and no cashless bail."
         },
         {
           "value": 4,
-          "label": "Send the Guard or federal agents into high-crime cities; expand the death penalty."
+          "label": "Restore order: send the National Guard or federal agents into high-crime cities when needed, and use the death penalty more."
         }
       ],
       "background": [
@@ -424,23 +424,23 @@
       "positions": [
         {
           "value": 0,
-          "label": "Add Supreme Court seats, set term limits, and end the filibuster for voting rights."
+          "label": "The Supreme Court is broken: add justices, set term limits, and end the filibuster to pass voting-rights laws."
         },
         {
           "value": 1,
-          "label": "Court term limits and an enforceable ethics code; stronger voting rights."
+          "label": "Fix the Court without adding seats: 18-year term limits and an enforceable ethics code, plus stronger voting rights."
         },
         {
           "value": 2,
-          "label": "A binding Court ethics code, but keep nine justices and the filibuster."
+          "label": "Keep nine justices and the filibuster, but make the Supreme Court follow a binding ethics code."
         },
         {
           "value": 3,
-          "label": "No Court changes; require voter ID and tighter election rules."
+          "label": "Leave the Court alone, and tighten election rules with voter ID nationwide."
         },
         {
           "value": 4,
-          "label": "No Court changes; more presidential control of agencies; proof of citizenship to register."
+          "label": "Leave the Court alone, require proof of citizenship to register to vote, and give the president full control of federal agencies."
         }
       ],
       "background": [

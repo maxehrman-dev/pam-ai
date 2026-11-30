@@ -75,12 +75,14 @@ grant execute on function public.bc_hit_limit(text, integer, integer) to service
 
 -- Aggregate view for analysis: how many respondents chose each position on each issue.
 -- security_invoker keeps the tables' RLS in force, so this is not exposed publicly either.
-create or replace view public.bc_issue_totals with (security_invoker = true) as
+drop view if exists public.bc_issue_totals;
+create view public.bc_issue_totals with (security_invoker = true) as
 select
   a.key as issue,
   nullif(a.value ->> 'value', '')::int as position,
   (a.value ->> 'importance')::int as importance,
+  coalesce((a.value ->> 'nofit')::boolean, false) as none_fit, -- "None of these fit me": a sign the options need work
   count(*) as respondents
 from public.bc_responses r
 cross join lateral jsonb_each(r.answers) as a(key, value)
-group by 1, 2, 3;
+group by 1, 2, 3, 4;

@@ -894,3 +894,7 @@ input[type="email"] {
   }
   .tcard.is-open .tcard-more { border-left: 1px solid var(--rule); min-height: 100%; }
 }
+.option-extra { display: grid; gap: 8px; margin-top: 6px; }
+@media (min-width: 560px) { .option-extra { grid-template-columns: 1fr 1fr; } }
+.option-extra .option-skip { margin-top: 0; }
+.term-nowrap { white-space: nowrap; }
