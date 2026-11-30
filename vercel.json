@@ -57,10 +57,6 @@
     {
       "source": "/admin",
       "destination": "/admin.html"
-    },
-    {
-      "source": "/nfl-auction",
-      "destination": "/nfl-auction/index.html"
     }
   ],
   "headers": [
@@ -119,6 +115,16 @@
       "source": "/start-early",
       "destination": "/",
       "permanent": true
+    },
+    {
+      "source": "/nfl-auction",
+      "destination": "/nfl-auction/",
+      "permanent": false
+    },
+    {
+      "source": "/nfl-auction/tester",
+      "destination": "/nfl-auction/tester/",
+      "permanent": false
     }
   ]
 }

@@ -64,13 +64,17 @@ const APP_CSP =
 const GAME_CSP =
   "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.peerjs.com wss://*.peerjs.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
 const GAME_DIR = path.join(APP_DIR, "nfl-auction");
+// The vs-computer page is a single self-contained file with its script inline.
+const TESTER_CSP = GAME_CSP.replace("script-src 'self'", "script-src 'self' 'unsafe-inline'");
+const TESTER_DIR = path.join(GAME_DIR, "tester");
 
 function sendFile(res, filePath) {
   try {
     const stat = fs.statSync(filePath);
     const extension = path.extname(filePath).toLowerCase();
+    const csp = filePath.startsWith(TESTER_DIR) ? TESTER_CSP : filePath.startsWith(GAME_DIR) ? GAME_CSP : APP_CSP;
     applySecurityHeaders(res, {
-      "Content-Security-Policy": filePath.startsWith(GAME_DIR) ? GAME_CSP : APP_CSP,
+      "Content-Security-Policy": csp,
       "Cross-Origin-Opener-Policy": "same-origin",
       "Cross-Origin-Resource-Policy": "same-origin"
     });
@@ -201,8 +205,17 @@ const server = http.createServer((req, res) => {
       return invokeApiHandler(req, res, pathname, requestUrl);
     }
 
-    if (req.method === "GET" && (pathname === "/nfl-auction" || pathname === "/nfl-auction/")) {
+    // The game uses relative paths, so its folders need a trailing slash.
+    if (req.method === "GET" && (pathname === "/nfl-auction" || pathname === "/nfl-auction/tester")) {
+      applySecurityHeaders(res);
+      res.writeHead(302, { Location: `${pathname}/${requestUrl.search}` });
+      return res.end();
+    }
+    if (req.method === "GET" && pathname === "/nfl-auction/") {
       return sendFile(res, path.join(GAME_DIR, "index.html"));
+    }
+    if (req.method === "GET" && pathname === "/nfl-auction/tester/") {
+      return sendFile(res, path.join(TESTER_DIR, "index.html"));
     }
 
     if (req.method === "GET") {

@@ -9,7 +9,8 @@ import { renderShareCard } from "./share.mjs";
 import { faceUrl, wantFaces, markBroken, initials, teamColor } from "./faces.mjs";
 
 const root = document.getElementById("app");
-const BASE = "/nfl-auction/";
+// Where the game lives: /nfl-auction/ inside the PAM site, / on its own site.
+const BASE = new URL(".", import.meta.url).pathname;
 const PROFILE_KEY = "nflad:profile:v1";
 const HOST_KEY = "nflad:host:v1";
 const CLIENT_KEY = "nflad:client:v1";
@@ -567,6 +568,7 @@ function renderHome() {
           <button class="btn" data-act="local" ${ready ? "" : "disabled"}>Start</button>
         </div>
       </details>
+      <a class="btn ghost block linkbtn" href="${BASE}tester/">Practice vs the computer</a>
     </section>
     <aside class="stack">
       <section class="card stack"><h3>Your legacy</h3>${legacyBlock(p)}

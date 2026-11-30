@@ -3,7 +3,7 @@
 // show initials in team colors instead, so nobody ever gets someone else's face.
 import { getTeam } from "./data.mjs";
 
-const INDEX_URL = "/nfl-auction/faces-index.json";
+const INDEX_URL = new URL("faces-index.json", import.meta.url).href;
 const UNIT_POSITIONS = new Set(["OL", "DST"]);
 const SAFE_URL = /^https:\/\/a\.espncdn\.com\/i\/headshots\/nfl\/players\/full\/\d+\.png$/;
 
