@@ -1,4 +1,4 @@
-// Online play. The host's browser runs the game; the guest sends actions and receives state.
+// Online play. The host's browser runs the game; up to three guests send actions and receive state.
 // Default transport is PeerJS (WebRTC data channel, no game server needed).
 // "?transport=bc" switches to BroadcastChannel so two tabs on one machine can play (used for testing).
 
@@ -56,7 +56,8 @@ function transportKind() {
   }
 }
 
-// A link wraps one live connection: send(), plus onMessage / onStatus callbacks.
+// A link wraps the live connections: send() (to everyone on the other side), sendTo(id, msg) for one
+// guest (host only), plus onMessage(msg, fromId) / onStatus callbacks.
 class Link {
   constructor() {
     this.handlers = { message: () => {}, status: () => {} };
@@ -71,18 +72,18 @@ class Link {
     this.status = status;
     this.handlers.status(status, detail);
   }
-  receive(msg) {
+  receive(msg, from) {
     this.lastSeen = Date.now();
     if (this.status !== "connected") this.emitStatus("connected");
     if (msg && msg.t === "ping") return;
-    this.handlers.message(msg);
+    this.handlers.message(msg, from);
   }
   startPing() {
     clearInterval(this.pinger);
     this.lastSeen = Date.now();
     this.pinger = setInterval(() => {
       this.send({ t: "ping" });
-      if (this.status === "connected" && Date.now() - this.lastSeen > STALE_MS) this.emitStatus("waiting", "Opponent went quiet…");
+      if (this.status === "connected" && Date.now() - this.lastSeen > STALE_MS) this.emitStatus("waiting", "The other players went quiet…");
     }, PING_MS);
   }
   stopPing() {
@@ -95,12 +96,15 @@ class BcHost extends Link {
   constructor(roomId) {
     super();
     this.ch = new BroadcastChannel(`nflad-${roomId}`);
-    this.ch.onmessage = (e) => e.data?.to === "host" && this.receive(e.data.msg);
+    this.ch.onmessage = (e) => e.data?.to === "host" && this.receive(e.data.msg, String(e.data.from || ""));
     setTimeout(() => this.emitStatus("waiting"), 0);
     this.startPing();
   }
   send(msg) {
     this.ch.postMessage({ to: "guest", msg });
+  }
+  sendTo(id, msg) {
+    this.ch.postMessage({ to: "guest", only: id, msg });
   }
   close() {
     this.stopPing();
@@ -111,12 +115,13 @@ class BcGuest extends Link {
   constructor(roomId) {
     super();
     this.ch = new BroadcastChannel(`nflad-${roomId}`);
-    this.ch.onmessage = (e) => e.data?.to === "guest" && this.receive(e.data.msg);
+    this.id = makeRoomId();
+    this.ch.onmessage = (e) => e.data?.to === "guest" && (!e.data.only || e.data.only === this.id) && this.receive(e.data.msg);
     setTimeout(() => this.emitStatus("open"), 0);
     this.startPing();
   }
   send(msg) {
-    this.ch.postMessage({ to: "host", msg });
+    this.ch.postMessage({ to: "host", from: this.id, msg });
   }
   close() {
     this.stopPing();
@@ -129,7 +134,7 @@ class PeerHost extends Link {
   constructor(roomId) {
     super();
     this.roomId = roomId;
-    this.conn = null;
+    this.conns = new Map(); // guest peer id -> connection
     this.retries = 0;
     this.start();
   }
@@ -149,10 +154,16 @@ class PeerHost extends Link {
       this.startPing();
     });
     this.peer.on("connection", (conn) => {
-      if (this.conn && this.conn.open && this.conn !== conn) this.conn.close();
-      this.conn = conn;
-      conn.on("data", (msg) => this.receive(msg));
-      conn.on("close", () => this.conn === conn && this.emitStatus("waiting", "Opponent disconnected. They can reopen the link to rejoin."));
+      const old = this.conns.get(conn.peer);
+      if (old && old !== conn) old.close();
+      this.conns.set(conn.peer, conn);
+      conn.on("data", (msg) => this.receive(msg, conn.peer));
+      conn.on("close", () => {
+        if (this.conns.get(conn.peer) !== conn) return;
+        this.conns.delete(conn.peer);
+        this.handlers.message({ t: "_gone" }, conn.peer);
+        if (!this.conns.size) this.emitStatus("waiting", "Everyone disconnected. They can reopen the link to rejoin.");
+      });
     });
     this.peer.on("disconnected", () => {
       if (!this.peer.destroyed) setTimeout(() => this.peer.reconnect(), 1500);
@@ -170,7 +181,11 @@ class PeerHost extends Link {
     });
   }
   send(msg) {
-    if (this.conn && this.conn.open) this.conn.send(msg);
+    for (const conn of this.conns.values()) if (conn.open) conn.send(msg);
+  }
+  sendTo(id, msg) {
+    const conn = this.conns.get(id);
+    if (conn && conn.open) conn.send(msg);
   }
   close() {
     this.stopPing();

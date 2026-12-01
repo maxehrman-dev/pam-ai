@@ -416,3 +416,25 @@ test("multiplayer legacy: winners gain, losers drop, and two players match the c
   assert.ok(four[2] > four[0] && four[0] > four[3] && four[3] > four[1], "order follows the places");
   assert.ok(Math.abs(four.reduce((a, b) => a + b, 0) - 4000) <= 2, "points are conserved");
 });
+
+test("computer players finish drafts at every table size and every level", async () => {
+  const { cpuDecide, LEVELS } = await import("../nfl-auction/cpu.mjs");
+  const whoActsForTest = (g) => (g.step === "bid" ? g.auction.turn : g.step === "choose" ? g.pick.player : g.step === "open" ? openerOf(g) : g.starter);
+  const levels = Object.keys(LEVELS);
+  for (const n of [2, 3, 4]) {
+    for (let seed = 1; seed <= 12; seed += 1) {
+      const g = createGame({ mode: seed % 2 ? "current" : "alltime", players: Array.from({ length: n }, (_, i) => ({ name: `CPU ${i}` })), seed: seed * 31 + n });
+      let r = seed;
+      const rng = () => ((r = (r * 1103515245 + 12345) >>> 0) / 4294967296);
+      let guard = 0;
+      while (g.phase === "draft" && guard++ < 3000) {
+        const who = whoActsForTest(g);
+        const move = cpuDecide(g, who, levels[(who + seed) % levels.length], rng);
+        assert.ok(move, `no move for seat ${who} at step ${g.step}`);
+        const res = applyAction(g, move.action, who);
+        assert.equal(res.ok, true, `${n} players, seed ${seed}: ${res.error}`);
+      }
+      assert.equal(g.phase, "results", `${n} CPU players, seed ${seed} never finished`);
+    }
+  }
+});

@@ -7,7 +7,7 @@ const W = 1080;
 const H = 1350;
 const HEAD = "'Oswald', 'Impact', 'Arial Narrow', sans-serif";
 const BODY = "'Inter', 'Helvetica Neue', Arial, sans-serif";
-const P_COLORS = ["#38bdf8", "#fb923c"];
+const P_COLORS = ["#38bdf8", "#fb923c", "#2dd4bf", "#f472b6"];
 
 function loadImage(url) {
   return new Promise((resolve) => {
@@ -124,6 +124,12 @@ export async function renderShareCard(game, { legacy = null, siteUrl = "" } = {}
   ctx.font = `500 30px ${BODY}`;
   ctx.fillText(res.reason, 60, 226);
 
+  if (!res.showdown) {
+    drawMultiplayer(ctx, game, res, lineups, logos, faces);
+    drawFooter(ctx, res, legacy, siteUrl);
+    return canvas;
+  }
+
   // Showdown scoreboard
   const sd = res.showdown;
   roundRect(ctx, 60, 262, W - 120, 150, 24);
@@ -226,7 +232,11 @@ export async function renderShareCard(game, { legacy = null, siteUrl = "" } = {}
     }
   }
 
-  // Footer
+  drawFooter(ctx, res, legacy, siteUrl);
+  return canvas;
+}
+
+function drawFooter(ctx, res, legacy, siteUrl) {
   ctx.textAlign = "left";
   ctx.fillStyle = "#facc15";
   ctx.font = `700 30px ${HEAD}`;
@@ -239,5 +249,123 @@ export async function renderShareCard(game, { legacy = null, siteUrl = "" } = {}
   ctx.fillText(legacyText, 60, 1280);
   ctx.textAlign = "right";
   ctx.fillText(siteUrl, W - 60, 1280);
-  return canvas;
+}
+
+function drawAvatar(ctx, e, logos, faces, x, y, size) {
+  const logo = logos[e.team];
+  const face = faces[e.id];
+  if (e.pos === "OL" || e.pos === "DST") {
+    if (logo) ctx.drawImage(logo, x, y, size, size);
+    else badge(ctx, e.team, x, y, size);
+    return;
+  }
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
+  ctx.fillStyle = teamColor(e.team);
+  ctx.fill();
+  ctx.clip();
+  if (face) {
+    ctx.fillStyle = "#e7ecf3";
+    ctx.fill();
+    ctx.drawImage(face, x - 4, y, size + 8, (size + 8) * (face.naturalHeight / face.naturalWidth || 0.73));
+  } else {
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `700 ${Math.round(size * 0.42)}px ${HEAD}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(initials(e.name), x + size / 2, y + size / 2 + 1);
+  }
+  ctx.restore();
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+}
+
+// 3-4 players: final places across the top, then every lineup in finishing order.
+function drawMultiplayer(ctx, game, res, lineups, logos, faces) {
+  const n = game.players.length;
+  roundRect(ctx, 60, 262, W - 120, 150, 24);
+  ctx.fillStyle = "rgba(255,255,255,0.06)";
+  ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,0.6)";
+  ctx.font = `600 22px ${BODY}`;
+  ctx.textAlign = "center";
+  ctx.fillText(`FINAL PLACES · ${n} PLAYERS`, W / 2, 300);
+  const slotW = (W - 120) / n;
+  res.places.forEach((i, k) => {
+    const cx = 60 + slotW * k + slotW / 2;
+    ctx.fillStyle = k === 0 ? "#facc15" : "rgba(255,255,255,0.75)";
+    ctx.font = `700 44px ${HEAD}`;
+    ctx.fillText(String(k + 1), cx, 356);
+    ctx.fillStyle = P_COLORS[i];
+    ctx.font = `600 24px ${BODY}`;
+    ctx.fillText(fit(ctx, game.players[i].name, slotW - 20), cx, 392);
+  });
+
+  const colW = (W - 120 - 30) / 2;
+  const boxH = 375;
+  res.places.forEach((i, k) => {
+    const x = 60 + (k % 2) * (colW + 30);
+    const y = 432 + Math.floor(k / 2) * (boxH + 16);
+    const season = res.seasons[i];
+    roundRect(ctx, x, y, colW, boxH, 20);
+    ctx.fillStyle = "rgba(255,255,255,0.05)";
+    ctx.fill();
+    ctx.fillStyle = P_COLORS[i];
+    ctx.fillRect(x, y + 18, 6, 44);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `700 30px ${HEAD}`;
+    ctx.fillText(fit(ctx, `${k + 1}. ${game.players[i].name.toUpperCase()}`, colW - 120), x + 24, y + 50);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#facc15";
+    ctx.fillText(`${res.ratings[i].ovr}`, x + colW - 24, y + 50);
+    ctx.textAlign = "left";
+    ctx.fillStyle = season.finishLevel === 5 ? "#facc15" : season.finishLevel > 0 ? "#86efac" : "#fca5a5";
+    ctx.font = `600 18px ${BODY}`;
+    const rec = `${season.w}-${season.l}${season.t ? `-${season.t}` : ""}`;
+    ctx.fillText(fit(ctx, `${rec} · ${season.finish}`, colW - 48), x + 24, y + 80);
+    let ry = y + 96;
+    for (const e of lineups[i]) {
+      drawAvatar(ctx, e, logos, faces, x + 22, ry, 26);
+      ctx.fillStyle = "rgba(255,255,255,0.55)";
+      ctx.font = `700 13px ${BODY}`;
+      ctx.fillText(e.pos, x + 56, ry + 18);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `600 16px ${BODY}`;
+      ctx.fillText(fit(ctx, e.name, colW - 170), x + 92, ry + 18);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#facc15";
+      ctx.font = `700 16px ${HEAD}`;
+      ctx.fillText(String(e.ovr), x + colW - 62, ry + 19);
+      ctx.fillStyle = "rgba(255,255,255,0.6)";
+      ctx.font = `600 15px ${BODY}`;
+      ctx.fillText(`$${e.price}`, x + colW - 22, ry + 18);
+      ctx.textAlign = "left";
+      ry += 30;
+    }
+  });
+
+  // Three players leave one cell free: the round-robin table goes there.
+  if (n === 3) {
+    const x = 60 + colW + 30;
+    const y = 432 + boxH + 16;
+    roundRect(ctx, x, y, colW, boxH, 20);
+    ctx.fillStyle = "rgba(255,255,255,0.05)";
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.6)";
+    ctx.font = `600 18px ${BODY}`;
+    ctx.fillText("ROUND ROBIN", x + 24, y + 44);
+    const table = res.roundRobin.table.slice().sort((a, b) => b.w + b.t / 2 - (a.w + a.t / 2) || b.pf - b.pa - (a.pf - a.pa));
+    table.forEach((r, k) => {
+      const ry = y + 96 + k * 64;
+      ctx.fillStyle = P_COLORS[r.p];
+      ctx.font = `700 26px ${HEAD}`;
+      ctx.fillText(fit(ctx, game.players[r.p].name.toUpperCase(), colW - 150), x + 24, ry);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(`${r.w}-${r.l}${r.t ? `-${r.t}` : ""}`, x + colW - 24, ry);
+      ctx.textAlign = "left";
+    });
+  }
 }
