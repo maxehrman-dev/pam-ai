@@ -5,6 +5,7 @@
     "seeded": "2026-11-23",
     "last_reviewed": null,
     "reviewed_by": null,
+    "contact_email": null,
     "coverage_note": "Seed data was compiled from public reporting and records available through mid-2026. It has not been checked by a human editor. Every position and status is labeled 'Needs verification'. Results of the November 2026 elections, and any statements made after mid-2026, are not yet reflected.",
     "value_scale": "0-4 per issue; see data/issues.json for what each value means. null means no clear position and the issue is left out of that candidate's score.",
     "provenance_values": [

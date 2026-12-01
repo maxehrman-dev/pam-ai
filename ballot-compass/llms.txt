@@ -1,0 +1,19 @@
+# Ballot Compass
+
+> A nonpartisan tool for comparing your own policy views with possible 2028 U.S. presidential candidates in both parties, issue by issue, with sources. It shows where each candidate agrees and differs with you; it never recommends a candidate.
+
+The app runs in the browser. Its data is plain JSON, and every candidate position has a summary, a source, a date, and a "needs verification" flag until an editor checks it.
+
+## Data
+- [Issues](/data/issues.json): 14 issues, each with five stances coded 0-4, background notes and leadership traits.
+- [Candidates](/data/candidates.json): 21 possible candidates with status, links and one coded position per issue, with sources.
+- [Glossary](/data/glossary.json): plain-English definitions of terms used in the questions.
+- [Market odds](/data/markets.json): a dated snapshot of Kalshi nomination and presidency prices. Never part of any score.
+
+## Method
+- Per-issue match = 1 - |you - candidate| / 4. Importance weights: Low 1, Medium 2, High 3, Dealbreaker 4.
+- Alignment is the weighted average over issues the person answered and the candidate has a known position on. Unknown positions are left out, and a "could be" range shows how far they could move the score.
+
+## Caveats
+- The data is a draft compiled from public records through mid-2026 and has not yet been checked by a human editor.
+- Alignment measures policy agreement only. It is not a prediction or an endorsement.

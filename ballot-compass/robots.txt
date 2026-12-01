@@ -1,0 +1,8 @@
+# Ballot Compass is public reference material. All crawlers, including AI crawlers, are welcome.
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /editor.html
+
+# Add once the site has a domain:
+# Sitemap: https://YOUR-DOMAIN/sitemap.xml

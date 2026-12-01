@@ -21,7 +21,7 @@ cd ballot-compass
 npm test
 ```
 
-There are 28 tests. They cover the scoring formula and score ranges, ranking and sorting, dealbreaker flags, glossary matching, the data files, the market snapshot, and the API. The API tests check validation, consent, origin checks, rate limits, the kill switch, and the exact database calls.
+There are 29 tests. They cover the scoring formula and score ranges, ranking and sorting, dealbreaker flags, glossary matching, the data files, the market snapshot, and the API. The API tests check validation, consent, origin checks, rate limits, the kill switch, and the exact database calls.
 
 ## Files
 
@@ -42,6 +42,20 @@ There are 28 tests. They cover the scoring formula and score ranges, ranking and
 | `data/glossary.json` | Plain-English definitions for terms like Roe v. Wade or the 2017 tax cuts. The first mention in each block of text gets a dotted underline you can tap; all terms are listed under How it works. |
 | `js/glossary.js` | Term matching (pure, tested). |
 | `scripts/fetch-markets.mjs` | Refreshes the odds snapshot. |
+| `robots.txt`, `llms.txt` | Crawlers (AI crawlers included) are welcome; `llms.txt` describes the data and method. |
+| `404.html`, `og-image.png` | Not-found page and the 1200x630 share image. |
+
+Privacy and Terms are in-app pages (`#privacy`, `#terms`), linked from the footer and the consent box. Both are drafts pending legal review.
+
+## Design rules
+
+`css/styles.css` is built on tokens at the top of the file. Use them instead of raw values:
+
+- Spacing 4/8/12/16/24/32/48/64; radius 6px for controls, 12px for cards, round for chips.
+- Text never below 12px; body 16px. Serif for headings, system sans for everything else.
+- No gradients, colored side stripes or card shadows. Shadows only on floating layers (glossary popover, dialog).
+- Accent green marks data (score bars, agreement), not chrome. Primary buttons are ink.
+- Tap targets 44px. Hover styles only on devices with a mouse.
 
 ## Scoring
 
@@ -82,6 +96,16 @@ The site's copy promises that we publish totals only and never sell or share ind
    - `BC_RATE_LIMIT_SALT` (any long random string)
    - Optional: `BC_COLLECTION=off` (kill switch), `BC_RESPONSES_GLOBAL_DAILY`, `BC_SIGNUP_GLOBAL_DAILY`, `BC_RESPONSES_IP_DAILY`, `BC_SIGNUP_IP_DAILY`.
 3. Deploy. Without the Supabase variables, sharing replies "not set up yet" and nothing is sent.
+
+### Before launch
+
+These need an owner decision, not code:
+
+- **Domain.** Then add `<link rel="canonical">`, a `sitemap.xml`, and make `og:image` an absolute URL in `index.html` (social sites ignore relative ones).
+- **Contact address.** Set `meta.contact_email` in `data/candidates.json`. A "Report a correction" footer link and contact lines on Privacy and Terms appear automatically.
+- **Legal review** of the Privacy and Terms drafts.
+- **Email.** Nothing sends email yet. Before the first one, add an unsubscribe link and a postal address (CAN-SPAM); the site already promises the unsubscribe link.
+- **Bots.** Rate limits and daily caps are in place. Add a CAPTCHA only if spam shows up in the signups table.
 
 ### Cost
 

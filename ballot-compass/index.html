@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ballot Compass</title>
   <meta name="description" content="Compare your own policy views, issue by issue and with sources, against the possible 2028 U.S. presidential candidates in both parties.">
+  <meta name="theme-color" content="#faf8f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161513" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ballot Compass">
+  <meta property="og:title" content="Ballot Compass: where the 2028 contenders stand">
+  <meta property="og:description" content="Answer 14 issues and compare yourself with 21 possible candidates from both parties, issue by issue, with sources.">
+  <meta property="og:image" content="og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ballot Compass: see where the 2028 contenders stand on what matters to you.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Ballot Compass","applicationCategory":"ReferenceApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"A nonpartisan tool for comparing your own policy views with possible 2028 U.S. presidential candidates in both parties, issue by issue, with sources."}</script>
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -31,7 +43,15 @@
   </header>
 
   <main id="main" class="site-main" tabindex="-1">
-    <div class="wrap"><p>Loading&hellip;</p></div>
+    <!-- Pre-rendered intro so the first paint and crawlers see real content; the app replaces it. -->
+    <div class="wrap">
+      <div class="intro measure">
+        <h1>See where the 2028 contenders stand on what matters to you</h1>
+        <p class="lede">Compare yourself with 21 possible candidates from both parties, issue by issue, with sources.</p>
+        <ul class="meta-row"><li>14 issues</li><li>Skip any</li><li>No account</li></ul>
+        <div class="actions"><a class="btn btn-primary" href="#profile">Start</a><a href="#how-it-works">How scoring works</a></div>
+      </div>
+    </div>
   </main>
 
   <div class="sr-only" aria-live="polite" aria-atomic="true" data-live></div>
@@ -39,10 +59,13 @@
   <footer class="site-footer">
     <div class="wrap">
       <p class="footer-disclaimer">This tool is independent and not affiliated with any campaign or party. Candidate positions change; verify with primary sources before deciding.</p>
-      <p class="footer-privacy">No account. No tracking cookies. Answers stay in your browser unless you choose to share them.</p>
+      <p class="footer-privacy">No account. No cookies. Answers stay in your browser unless you choose to share them.</p>
       <div class="footer-actions">
         <button type="button" class="btn btn-quiet" data-clear>Clear my answers</button>
         <a href="#how-it-works">How it works</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#terms">Terms</a>
+        <a data-contact hidden>Report a correction</a>
       </div>
     </div>
   </footer>

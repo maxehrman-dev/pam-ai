@@ -324,8 +324,11 @@ function shareFailureText(r) {
   return 'Your answers could not be shared right now. Nothing was sent.';
 }
 
+/** Today's date in the visitor's own time zone (toISOString would give UTC's date). */
 function todayIso() {
-  return new Date().toISOString().slice(0, 10);
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 /* ---------- data stamp ---------- */
@@ -427,12 +430,11 @@ function viewIntro() {
     title: null,
     html: `
     <div class="intro measure">
-      <p class="kicker">2028 presidential field</p>
       <h1 tabindex="-1">See where the 2028 contenders stand on what matters to you</h1>
-      <p class="lede">Answer ${total} issues. Compare yourself with ${state.candidates.length} possible candidates from both parties, issue by issue, with sources.</p>
+      <p class="lede">Compare yourself with ${state.candidates.length} possible candidates from both parties, issue by issue, with sources.</p>
       <ul class="meta-row">
-        <li>About 8 minutes</li>
-        <li>Skip anything</li>
+        <li>${total} issues</li>
+        <li>Skip any</li>
         <li>No account</li>
       </ul>
       <div class="actions">${primary}<a href="#how-it-works">How scoring works</a></div>
@@ -706,8 +708,9 @@ function viewAboutYou() {
     ? ''
     : `<div class="field">
         <label for="d-email">Email for updates <span class="muted">(optional)</span></label>
-        <input type="email" id="d-email" name="email" autocomplete="email" inputmode="email" spellcheck="false" aria-describedby="email-hint">
-        <p class="field-hint" id="email-hint">Kept apart from your answers. Unsubscribe anytime.</p>
+        <input type="email" id="d-email" name="email" autocomplete="email" inputmode="email" spellcheck="false" aria-describedby="email-hint email-error">
+        <p class="field-hint" id="email-hint">Kept apart from your answers. Every email has an unsubscribe link.</p>
+        <p class="form-error" id="email-error"></p>
       </div>`;
   return {
     title: 'About you (optional)',
@@ -731,7 +734,7 @@ function viewAboutYou() {
         ${email}
         <label class="consent" ${PREVIEW ? 'hidden' : ''}>
           <input type="checkbox" id="d-consent" ${state.share ? 'checked' : ''}>
-          <span>Share my answers anonymously. We publish totals only and never sell responses. <a href="#how-it-works">Details</a></span>
+          <span>I'm 18 or older. Share my answers anonymously. We publish totals only and never sell responses. <a href="#privacy">Privacy</a></span>
         </label>
         <div class="actions actions-split">
           <button type="button" class="btn" data-a-back>Back</button>
@@ -759,6 +762,9 @@ function wireAboutYou() {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     error.textContent = '';
+    const emailError = document.getElementById('email-error');
+    if (emailError) emailError.textContent = '';
+    form.querySelector('#d-email')?.removeAttribute('aria-invalid');
     if (PREVIEW) {
       state.flash = { kind: 'warn', text: 'Preview: nothing was sent.' };
       location.hash = nextAfterAbout();
@@ -773,7 +779,8 @@ function wireAboutYou() {
       return;
     }
     if (email && !isValidEmail(email)) {
-      error.textContent = 'Check that email address, or leave it blank.';
+      emailInput.setAttribute('aria-invalid', 'true');
+      document.getElementById('email-error').textContent = 'Check this address, or leave it blank. Example: name@example.com';
       emailInput.focus();
       return;
     }
@@ -823,7 +830,7 @@ function engageBox() {
   const signup = state.signedUp || PREVIEW ? '' : `
     <form id="su-form" class="inline-form" novalidate>
       <label for="su-email" class="sr-only">Email address for updates</label>
-      <input type="email" id="su-email" autocomplete="email" inputmode="email" spellcheck="false" placeholder="Email for updates">
+      <input type="email" id="su-email" autocomplete="email" inputmode="email" spellcheck="false" placeholder="Email for updates" aria-describedby="su-status">
       <button class="btn btn-primary" type="submit">Get updates</button>
     </form>
     <p class="form-status" id="su-status" role="status"></p>`;
@@ -839,10 +846,12 @@ function wireSignup() {
     const input = form.querySelector('#su-email');
     const email = input.value.trim();
     if (!isValidEmail(email)) {
-      status.textContent = 'Enter a valid email address.';
+      input.setAttribute('aria-invalid', 'true');
+      status.textContent = 'Enter a full email address, like name@example.com.';
       input.focus();
       return;
     }
+    input.removeAttribute('aria-invalid');
     const btn = form.querySelector('button');
     btn.disabled = true;
     const r = await postJson('api/signup', { email, consent: true });
@@ -1104,7 +1113,7 @@ function featuredCard(entry, runnerUp) {
       </div>
       ${scoreBar(r)}
       <p class="tcard-basis">${r.scored} of ${r.answered} issues${r.range ? ` &middot; could be ${r.range.low}&ndash;${r.range.high}%` : ''}</p>
-      <p class="tcard-foot">${esc(c.status)} <span class="muted">&middot; ${esc(fmtDate(c.status_date))}</span></p>
+      <p class="tcard-foot"><span>${esc(c.status)} <span class="muted">&middot; ${esc(fmtDate(c.status_date))}</span></span></p>
     </div>
     <div class="fcard-back">
       <p class="fcard-why">${esc(matchSentence(r))}</p>
@@ -1127,7 +1136,7 @@ function featuredCard(entry, runnerUp) {
         <div><dt>Legislative</dt><dd>${esc(leg || 'None')}</dd></div>
       </dl>
       <p class="fcard-actions">
-        <a class="btn btn-primary" href="#candidate-${esc(c.id)}">Full issue breakdown</a>
+        <a class="btn" href="#candidate-${esc(c.id)}">Full issue breakdown</a>
         ${runnerUp ? `<a class="btn" href="#compare-${esc(c.id)}--${esc(runnerUp.candidate.id)}">Compare with ${esc(runnerUp.candidate.name)}</a>` : ''}
       </p>
     </div>
@@ -1162,7 +1171,9 @@ function cardGridHtml() {
   const rankOf = new Map(rankedByAlignment().map((e, i) => [e.candidate.id, i + 1]));
   const list = filtered(rankedNow());
   const count = `<p class="sr-only" id="result-count">Showing ${list.length} of ${state.candidates.length} candidates.</p>`;
-  if (!list.length) return `${count}<p>No candidates match.</p>`;
+  if (!list.length) {
+    return `${count}<div class="empty-state"><p>No candidates match these filters.</p><button type="button" class="btn btn-small" data-reset-filters>Show all candidates</button></div>`;
+  }
   return `${count}<div class="card-grid">${list.map((e) => tradingCard(e, { rank: rankOf.get(e.candidate.id) })).join('')}</div>`;
 }
 
@@ -1214,8 +1225,8 @@ function viewResults() {
       <p><strong>Ballot Compass</strong>, ${esc(new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }))}</p>
     </div>
     <header class="res-head">
-      <p class="kicker">Your results &middot; ${answered} of ${state.issues.length} issues &middot; <a href="#review" class="no-print">Edit answers</a></p>
       <h1 tabindex="-1">${lead ? `Your closest match is <span class="hl-name">${esc(lead.candidate.name)}</span>` : 'No candidate has known positions on your issues yet'}</h1>
+      <p class="res-sub">Based on ${answered} of ${state.issues.length} issues<span class="no-print"> &middot; <a href="#review">Edit answers</a></span></p>
     </header>
     ${flashHtml}
     ${tieNote}
@@ -1281,6 +1292,15 @@ function wireResults() {
   };
   const root = main.querySelector('.wrap');
   root.addEventListener('click', (e) => {
+    if (e.target.closest('[data-reset-filters]')) {
+      state.filters.party = 'all';
+      state.filters.status = 'all';
+      main.querySelectorAll('.fchip').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.party === 'all')));
+      const st = document.getElementById('f-status');
+      if (st) st.value = 'all';
+      update();
+      return;
+    }
     const jump = e.target.closest('[data-open-card]');
     if (jump) { openGridCard(jump.dataset.openCard); return; }
     const close = e.target.closest('.tm-close');
@@ -1730,6 +1750,64 @@ alignment = &Sigma;(weight &times; match) &divide; &Sigma;(weight)</p>
   };
 }
 
+/* ---------- privacy and terms (drafts pending legal review) ---------- */
+
+const LEGAL_UPDATED = '2026-12-01';
+
+function contactLine(what) {
+  const email = state.meta.contact_email;
+  return email ? ` ${what} <a href="mailto:${esc(email)}">${esc(email)}</a>.` : '';
+}
+
+function legalPage(title, body) {
+  return {
+    title,
+    html: `
+    <article class="prose">
+      <h1 tabindex="-1">${title}</h1>
+      <p class="muted small">Last updated ${esc(fmtDate(LEGAL_UPDATED))}. Draft, pending legal review.</p>
+      ${body}
+    </article>`,
+  };
+}
+
+function viewPrivacy() {
+  return legalPage('Privacy', `
+      <p>Ballot Compass works without an account, cookies or analytics. This page lists everything that is stored and where.</p>
+      <h2>In your browser</h2>
+      <p>Your answers, profile answers and settings are saved in this browser's local storage so you can come back to them. They are not sent anywhere unless you choose to share. "Clear my answers" in the footer erases them.</p>
+      <h2>If you share your answers</h2>
+      <p>Sharing is optional and only for people 18 or older. We store your issue answers, leadership ranking, any profile questions you answered, the consent version and the date (not the time), under a random code that only your browser keeps. We do not store your name, email or IP address with them.</p>
+      <p>We use shared answers to publish totals, such as how many people chose each position. We never sell or share individual responses. "Clear my answers" also deletes your shared copy.</p>
+      <h2>If you join the updates list</h2>
+      <p>We store your email, the consent version and the signup time, in a separate list that is never linked to your answers. Every email includes an unsubscribe link.${contactLine('To be removed sooner, write to')}</p>
+      <h2>Services we use</h2>
+      <ul>
+        <li><strong>Vercel</strong> hosts the site and keeps standard request logs, which include IP addresses, for a short period.</li>
+        <li><strong>Supabase</strong> stores shared answers and the updates list.</li>
+      </ul>
+      <p>To stop abuse, we count requests per visitor using a salted hash of the IP address that changes every day. Those counters are deleted after two days. Your browser never contacts Kalshi or any other third party: market odds are a file we refresh ourselves.</p>
+      <h2>Changes</h2>
+      <p>If what we collect changes, we will update this page and the consent wording, and ask again before anything new is shared.${contactLine('Questions:')}</p>`);
+}
+
+function viewTerms() {
+  return legalPage('Terms of use', `
+      <p>By using Ballot Compass you agree to these terms.</p>
+      <h2>What this is</h2>
+      <p>Ballot Compass is an independent, educational tool for comparing your views with possible candidates. It does not endorse anyone and is not affiliated with any campaign, party or prediction market.</p>
+      <h2>Accuracy</h2>
+      <p>Candidate positions are summaries of public sources and may be incomplete, out of date or wrong. Statuses change. Check primary sources before you decide anything.${contactLine('Report a correction to')}</p>
+      <h2>Market odds</h2>
+      <p>Odds are a snapshot of prices on Kalshi, shown for context only. They are not advice to trade or bet.</p>
+      <h2>Fair use</h2>
+      <p>Do not send automated or bulk submissions, try to break the service, or misrepresent the results as an endorsement. We may block traffic that does.</p>
+      <h2>No warranty</h2>
+      <p>The service is provided as is, without warranties of any kind. To the extent the law allows, we are not liable for decisions made using it.</p>
+      <h2>Changes</h2>
+      <p>We may update these terms. The date at the top shows the latest version.</p>`);
+}
+
 function viewNotFound() {
   return {
     title: 'Page not found',
@@ -1795,6 +1873,8 @@ function render() {
     case 'candidate': view = viewCandidate(arg); break;
     case 'compare': view = viewCompare(a, b); break;
     case 'how-it-works': view = viewMethodology(); break;
+    case 'privacy': view = viewPrivacy(); break;
+    case 'terms': view = viewTerms(); break;
     default: view = viewNotFound();
   }
   closeTerm();
@@ -1909,6 +1989,11 @@ async function boot() {
   }
   loadSaved();
   renderStamp();
+  const contact = document.querySelector('[data-contact]');
+  if (contact && state.meta.contact_email) {
+    contact.href = `mailto:${state.meta.contact_email}?subject=${encodeURIComponent('Ballot Compass correction')}`;
+    contact.hidden = false;
+  }
   render();
 }
 
