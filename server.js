@@ -60,9 +60,9 @@ function sendText(res, statusCode, body, contentType = "text/plain; charset=utf-
 
 const APP_CSP =
   "default-src 'self'; script-src 'self' https://cdn.plaid.com; style-src 'self'; img-src 'self' data: https:; connect-src 'self'; frame-src https://cdn.plaid.com https://*.plaid.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
-// The NFL Auction Draft mini-game loads PeerJS for online play, Google Fonts, and team logos.
+// The NFL Auction Draft mini-game loads PeerJS for online play and ESPN team logos and headshots.
 const GAME_CSP =
-  "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.peerjs.com wss://*.peerjs.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
+  "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://*.peerjs.com wss://*.peerjs.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
 const GAME_DIR = path.join(APP_DIR, "nfl-auction");
 // The vs-computer page is a single self-contained file with its script inline.
 const TESTER_CSP = GAME_CSP.replace("script-src 'self'", "script-src 'self' 'unsafe-inline'");

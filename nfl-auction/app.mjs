@@ -131,6 +131,14 @@ function badgeHtml(teamId) {
   return `<div class="fallback-badge" style="background:${t.colors[0]}">${t.id}</div>`;
 }
 document.addEventListener(
+  "load",
+  (e) => {
+    const img = e.target;
+    if (img && img.tagName === "IMG" && img.dataset.face) img.classList.add("ok");
+  },
+  true
+);
+document.addEventListener(
   "error",
   (e) => {
     const img = e.target;
@@ -514,7 +522,7 @@ function leaveGame() {
 // ---------- rendering: shell ----------
 function topbar(extra = "") {
   return `<header class="topbar">
-    <button class="brand" data-act="home" aria-label="NFL Auction Draft home"><span class="ball" aria-hidden="true">🏈</span>Auction Draft</button>
+    <button class="brand" data-act="home" aria-label="NFL Auction Draft home"><span class="ball" aria-hidden="true"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="13" ry="8.5" transform="rotate(-35 16 16)" fill="#7c3f17"/><path d="M11.5 20.5l9-9M13.2 17.6l1.5 1.5M15.4 15.4l1.5 1.5M17.6 13.2l1.5 1.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></span>Auction Draft</button>
     <div class="chips">${extra}<span id="net-status">${statusChip()}</span></div>
   </header>`;
 }
@@ -709,7 +717,7 @@ function ensureDraftSkeleton() {
   if (view.querySelector(".draft")) return;
   view.innerHTML = `<div class="draft">
     <section class="card wheel-card">
-      <div class="wheel-wrap"><div class="pointer" aria-hidden="true"></div><canvas id="wheel" width="340" height="340" aria-label="Team wheel"></canvas><div class="hub" id="hub">🏈</div></div>
+      <div class="wheel-wrap"><div class="pointer" aria-hidden="true"></div><canvas id="wheel" width="340" height="340" aria-label="Team wheel"></canvas><div class="hub" id="hub"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="13" ry="8.5" transform="rotate(-35 16 16)" fill="#7c3f17"/><path d="M11.5 20.5l9-9M13.2 17.6l1.5 1.5M15.4 15.4l1.5 1.5M17.6 13.2l1.5 1.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></div></div>
       <div class="turn-line" id="turn-line"></div>
       <div class="wheel-actions" id="wheel-actions"></div>
     </section>
@@ -762,7 +770,7 @@ function setHub(teamId) {
   const key = teamId || "";
   if (hub.dataset.team === key) return;
   hub.dataset.team = key;
-  hub.innerHTML = teamId ? logoImg(teamId) : "🏈";
+  hub.innerHTML = teamId ? logoImg(teamId) : '<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="13" ry="8.5" transform="rotate(-35 16 16)" fill="#7c3f17"/><path d="M11.5 20.5l9-9M13.2 17.6l1.5 1.5M15.4 15.4l1.5 1.5M17.6 13.2l1.5 1.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
 }
 
 function renderDraftPanels(g) {
@@ -1283,7 +1291,21 @@ document.addEventListener("click", async (e) => {
   switch (act) {
     case "home":
       if (app.screen === "home") return;
-      if (app.screen === "game" && g && g.phase === "draft" && !confirm("Leave this game?")) return;
+      if (app.screen === "game" && g && g.phase === "draft") {
+        const modal = document.getElementById("modal");
+        modal.innerHTML = `<div class="sheet stack" role="dialog" aria-modal="true" aria-labelledby="leave-title">
+          <h3 id="leave-title">Leave this draft?</h3>
+          <p class="muted">${app.role === "local" ? "This draft will be lost." : "Your opponent will see that you left, and this draft ends."}</p>
+          <div class="row"><button class="btn" data-act="close-modal" autofocus>Keep drafting</button><button class="btn danger" data-act="confirm-leave">Leave draft</button></div>
+        </div>`;
+        modal.hidden = false;
+        modal.querySelector("[autofocus]")?.focus();
+        return;
+      }
+      leaveGame();
+      break;
+    case "confirm-leave":
+      document.getElementById("modal").hidden = true;
       leaveGame();
       break;
     case "mode":
