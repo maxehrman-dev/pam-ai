@@ -1,7 +1,7 @@
 // NFL Auction Draft — UI and game flow.
 import { TEAMS, MODES, getTeam, logoUrl, teamEntries, getEntry } from "./data.mjs";
 import {
-  createGame, applyAction, replayGame, teamUseful, spinnableTeams, cleanName, cleanElo, maxBid, totalOpen, openSlots, canTake, isTaken, lineupEntries,
+  createGame, applyAction, replayGame, teamUseful, openerOf, declineOutcome, spinnableTeams, cleanName, cleanElo, maxBid, totalOpen, openSlots, canTake, isTaken, lineupEntries,
   eloUpdate, legacyTier, LEGACY_START, STARTING_BUDGET, TOTAL_SLOTS, RESPINS_PER_PLAYER
 } from "./engine.mjs";
 import { hostRoom, joinRoom, makeRoomId } from "./net.mjs";
@@ -94,7 +94,7 @@ const app = {
   ui: freshUi()
 };
 function freshUi() {
-  return { sel: null, bid: 1, raise: null, raiseTouched: false, stage: 0, spinning: false, shownSpin: 0, shownAward: 0, legacy: null, resultsKey: null, accepted: false, helloTimer: null };
+  return { sel: null, bid: 1, raise: null, raiseTouched: false, stage: 0, spinning: false, shownSpin: 0, shownAward: 0, popKey: null, popShown: null, legacy: null, resultsKey: null, accepted: false, helloTimer: null };
 }
 
 // ---------- helpers ----------
@@ -167,6 +167,7 @@ function whoActs(g) {
   if (!g || g.phase !== "draft") return null;
   if (g.step === "bid") return g.auction.turn;
   if (g.step === "choose") return g.pick.player;
+  if (g.step === "open") return openerOf(g);
   return g.starter;
 }
 let toastTimer = null;
@@ -584,7 +585,7 @@ function renderHome() {
       <section class="card"><h3 style="margin-bottom:10px">How it plays</h3>
         <ol class="rules">
           <li><b>Spin</b> the wheel to land on one of the 32 teams and see its roster with overalls.</li>
-          <li>Players <b>take turns opening the bidding</b> for that team's pick.</li>
+          <li>Players <b>take turns opening the bidding</b> for that team's pick, or <b>pass</b> and let the other player open it.</li>
           <li>The other player <b>raises or passes</b>. The winner <b>chooses any player</b> on that team who fits their lineup.</li>
           <li>Fill <b>QB, RB, 3 WR, TE, O-Line, K and Defense</b> with $${STARTING_BUDGET}. You always keep $1 per empty slot.</li>
           <li>Then a <b>head-to-head game</b>, a <b>17-game season</b> against the real NFL, and the <b>playoffs</b>.</li>
@@ -747,21 +748,134 @@ function renderDraft(g) {
   } else if (!app.ui.spinning) {
     setHub(g.team);
   }
-  // Pick won: tell both players who gets to choose.
   if (g.step === "choose" && app.ui.shownPick !== g.spin.id) {
     app.ui.shownPick = g.spin.id;
     app.ui.sel = null;
-    toast(`${pname(g.pick.player)} won the ${getTeam(g.team).name} pick for $${g.pick.price}`);
   }
-  // Award toast
   if (g.lastAward && g.lastAward.id > app.ui.shownAward) {
     app.ui.shownAward = g.lastAward.id;
-    const e = getEntry(g.lastAward.entryId);
-    toast(`${pname(g.lastAward.player)} gets ${e.name} for $${g.lastAward.price}`);
     app.ui.sel = null;
     app.ui.raise = null;
   }
   renderDraftPanels(g);
+  if (!app.ui.spinning) updatePopup(g);
+}
+
+// ---------- popups ----------
+// One popup at a time, for the moment that needs a decision (or a quick heads-up).
+// Each carries the real buttons, so you can act straight from it.
+function popupFor(g) {
+  if (g.phase !== "draft") return null;
+  const local = app.role === "local";
+  const you = (i) => (local ? esc(pname(i)) : "You");
+  const team = g.team ? esc(getTeam(g.team).name) : "";
+  const last = g.history[g.history.length - 1];
+  const lastBy = last ? last.by : null;
+  const logo = g.team ? `<div class="pop-logo">${logoImg(g.team, false)}</div>` : "";
+
+  if (g.step === "bid") {
+    const a = g.auction;
+    const t = a.turn;
+    if (!canAct(t) || lastBy === t) return null;
+    const max = maxBid(g.players[t]);
+    const steps = [1, 2, 5].map((d) => a.high + d).filter((v) => v <= max);
+    const verb = last.type === "open" ? `opened the ${team} pick at` : "raised to";
+    const title = last.type === "open" ? `${esc(pname(lastBy))} opened at $${a.high}` : `${esc(pname(lastBy))} outbid ${local ? esc(pname(t)) : "you"}!`;
+    return {
+      key: `bid:${g.rev}`,
+      tone: "alert",
+      html: `${logo}<h3>${title}</h3>
+        <p>${esc(pname(lastBy))} ${verb} <b class="gold">$${a.high}</b>. ${local ? `${esc(pname(t))}, want` : "Want"} to go up? You can bid up to $${max}.</p>
+        <div class="pop-actions">${steps.map((v, i) => `<button class="btn ${i === 0 ? "primary" : ""}" data-act="raise" data-v="${v}">Raise to $${v}</button>`).join("")}</div>
+        <button class="btn danger block" data-act="pass">Pass · ${esc(pname(a.leader))} gets it at $${a.high}</button>
+        <button class="btn ghost block" data-act="pop-focus">Pick my own amount</button>`
+    };
+  }
+  if (g.step === "open") {
+    const o = openerOf(g);
+    if (!canAct(o)) return null;
+    if (o !== g.starter) {
+      const outcome = declineOutcome(g);
+      return {
+        key: `handoff:${g.rev}`,
+        tone: "alert",
+        html: `${logo}<h3>${esc(pname(g.starter))} passed</h3>
+          <p>Nobody has bid on the ${team} pick. ${you(o)} can open the bidding, or pass and it goes unclaimed.</p>
+          <div class="pop-actions"><button class="btn primary" data-act="open-bid" data-v="1">Open at $1</button><button class="btn" data-act="pop-focus">Pick an amount</button></div>
+          ${outcome ? `<button class="btn ghost block" data-act="decline">Pass on it too</button>` : ""}`
+      };
+    }
+    return null;
+  }
+  if (g.step === "choose") {
+    const c = g.pick.player;
+    const note = g.pick.note ? ` (${esc(g.pick.note)})` : "";
+    if (canAct(c)) {
+      return {
+        key: `won:${g.spin.id}:${g.rev}`,
+        tone: "win",
+        html: `${logo}<h3>${local ? `${esc(pname(c))} wins` : "You won"} the ${team} pick!</h3>
+          <p>Yours for <b class="gold">$${g.pick.price}</b>${note}. Now choose any player on the ${team} who fits ${local ? "the" : "your"} lineup.</p>
+          <button class="btn primary big block" data-act="pop-focus">Choose a player</button>`
+      };
+    }
+    return {
+      key: `lost:${g.spin.id}:${g.rev}`,
+      tone: "info",
+      html: `${logo}<h3>${esc(pname(c))} won the ${team} pick</h3>
+        <p>${esc(pname(c))} paid <b class="gold">$${g.pick.price}</b>${note} and is choosing a player now.</p>
+        <button class="btn block" data-act="pop-close">Got it</button>`
+    };
+  }
+  if (g.step === "spin") {
+    const s = g.starter;
+    const skipped = g.lastSkip && last?.type === "decline" ? g.lastSkip : null;
+    // Online, you already know what you just picked: only the opponent's pick gets a popup.
+    const award = !skipped && g.lastAward && last?.type === "choose" && (local || g.lastAward.player !== app.me) ? g.lastAward : null;
+    let lead = "";
+    if (skipped) lead = `<p class="pop-note">Nobody took the ${esc(getTeam(skipped.team).name)} pick.</p>`;
+    if (award) {
+      const e = getEntry(award.entryId);
+      lead = `<div class="pop-pick">${faceHtml(e)}<div><b>${esc(pname(award.player))}</b> took <b>${esc(e.name)}</b><div class="small muted">${e.pos} · ${e.ovr} OVR · $${award.price}</div></div></div>`;
+    }
+    if (!canAct(s)) {
+      if (!lead) return null;
+      return { key: `spin:${g.rev}`, tone: "info", html: `${lead}<p>${esc(pname(s))} spins next.</p><button class="btn block" data-act="pop-close">OK</button>` };
+    }
+    const p = g.players[s];
+    return {
+      key: `spin:${g.rev}`,
+      tone: "turn",
+      html: `${lead}<h3>${local ? `${esc(pname(s))}, your spin` : "Your spin"}</h3>
+        <p>$${p.budget} left for ${totalOpen(p)} open slot${totalOpen(p) === 1 ? "" : "s"}. Max bid $${maxBid(p)}.</p>
+        <button class="btn primary big block" data-act="spin">Spin the wheel</button>
+        <button class="btn ghost block" data-act="pop-close">Not yet</button>`
+    };
+  }
+  return null;
+}
+
+function updatePopup(g) {
+  const want = popupFor(g);
+  const el = document.getElementById("popup");
+  if (!el) return;
+  if (!want) {
+    if (!el.hidden && app.ui.popShown && app.ui.popShown !== app.ui.popKey) closePopup();
+    else if (!el.hidden) closePopup();
+    return;
+  }
+  if (want.key === app.ui.popKey) return; // already shown (or dismissed) for this moment
+  app.ui.popKey = want.key;
+  app.ui.popShown = want.key;
+  el.className = `popup ${want.tone}`;
+  el.innerHTML = `<div class="pop-card" role="dialog" aria-modal="false" aria-live="assertive">${want.html}</div>`;
+  el.hidden = false;
+  el.querySelector(".btn.primary, .btn")?.focus({ preventScroll: true });
+}
+function closePopup() {
+  const el = document.getElementById("popup");
+  if (el) el.hidden = true;
+  app.ui.popShown = null;
 }
 
 function setHub(teamId) {
@@ -794,11 +908,14 @@ function renderDraftPanels(g) {
       ? `<button class="btn primary big block" data-act="spin">Spin${local ? ` · ${sName}` : ""}</button>`
       : `<p class="waiting"><span class="spinner-dot"></span>Waiting for ${sName} to spin</p>`;
   } else if (g.step === "open") {
-    turnLine.innerHTML = canAct(s) && !local ? "Open the bidding for this pick" : `${sName} is opening the bidding`;
+    const o = openerOf(g);
+    const oName = esc(pname(o));
+    turnLine.innerHTML = canAct(o) && !local ? "Open the bidding or pass" : `${oName} is deciding: open or pass`;
     const left = g.players[s].respins;
-    actions.innerHTML = canAct(s)
-      ? `<button class="btn block" data-act="respin" ${left > 0 ? "" : "disabled"}>Re-spin · ${left} of ${RESPINS_PER_PLAYER} left</button>`
-      : "";
+    actions.innerHTML =
+      canAct(s) && o === s
+        ? `<button class="btn block" data-act="respin" ${left > 0 ? "" : "disabled"}>Re-spin · ${left} of ${RESPINS_PER_PLAYER} left</button>`
+        : "";
   } else if (g.step === "bid") {
     const t = g.auction.turn;
     turnLine.innerHTML = canAct(t) && !local ? "Your call: raise or pass" : `${esc(pname(t))}'s call: raise or pass`;
@@ -835,7 +952,7 @@ function spinPanel(g) {
       last
         ? `<div class="auction-card">${faceHtml(last, "lg")}<div><div class="small muted">${esc(pname(g.lastAward.player))} won</div><strong>${esc(last.name)}</strong><span class="det small muted"> · ${last.pos}</span></div><div class="${ovrClass(last.ovr)}">${last.ovr}</div></div>
            <p class="muted small">Chosen for $${g.lastAward.price}${g.lastAward.note ? ` · ${esc(g.lastAward.note)}` : ""}.</p>`
-        : `<p class="muted">Each spin lands on a team. Whoever spun opens the bidding for that team's pick. The winner then chooses any player on that team who fits their lineup. Each team comes up only once per draft; used teams, and teams that can't help the spinner, are dimmed on the wheel.</p>`
+        : `<p class="muted">Each spin lands on a team. Whoever spun opens the bidding for that team's pick or passes it to the other player. The winner then chooses any player on that team who fits their lineup. Each team comes up only once per draft; used teams, and teams that can't help the spinner, are dimmed on the wheel.</p>`
     }
     <p class="muted small">Every lineup needs QB · RB · 3 WR · TE · OL · K · DST. Bid big where it matters — but every empty slot costs at least $1.</p>
   </div>`;
@@ -889,27 +1006,34 @@ function entryCard(e, right = "") {
 }
 
 function openPanel(g) {
-  const s = g.starter;
+  const s = openerOf(g);
   const opp = 1 - s;
+  const handed = s !== g.starter;
   if (!canAct(s)) {
     const peek = livePeek(g, s);
     return `<div class="stack live p${s}">${pickCard(g)}${
       peek?.bid
         ? `<p class="live-line"><span class="live-dot"></span>${esc(pname(s))} is thinking about opening at <b class="amt-sm">$${peek.bid}</b></p>`
-        : `<p class="waiting"><span class="live-dot"></span>${esc(pname(s))} is sizing up the ${esc(getTeam(g.team).name)}…</p>`
+        : `<p class="waiting"><span class="live-dot"></span>${esc(pname(s))} is ${handed ? `deciding whether to open after ${esc(pname(g.starter))} passed` : `sizing up the ${esc(getTeam(g.team).name)}`}…</p>`
     }</div>`;
   }
   const max = maxBid(g.players[s]);
   app.ui.bid = Math.max(1, Math.min(max, app.ui.bid || 1));
   const oppUseful = teamUseful(g, opp, g.team) && maxBid(g.players[opp]) >= 2;
   const who = app.role === "local" ? ` (${esc(pname(s))})` : "";
+  const outcome = declineOutcome(g);
+  const passBtn = outcome
+    ? `<button class="btn block" data-act="decline">Pass · ${outcome === "handoff" ? `${esc(pname(opp))} can open instead` : "nobody takes this pick"}</button>`
+    : `<p class="hint">Too few teams are left on the wheel to pass, so this pick has to be opened.</p>`;
   return `<div class="stack">
+    ${handed ? `<p class="choose-line"><b>${esc(pname(g.starter))}</b> passed. ${app.role === "local" ? esc(pname(s)) : "You"} can open the bidding, or pass too.</p>` : ""}
     ${pickCard(g)}
     <div class="row" style="justify-content:space-between">
       <div class="stepper"><button data-act="bid-dec" aria-label="Lower opening bid">−</button><output id="bid-out">$${app.ui.bid}</output><button data-act="bid-inc" aria-label="Raise opening bid">+</button></div>
       <div class="row"><button class="btn" data-act="bid-set" data-v="1">$1</button><button class="btn" data-act="bid-set" data-v="${max}">Max $${max}</button></div>
     </div>
     <button class="btn primary big block" data-act="open-bid">Open bidding at $${app.ui.bid}${who}</button>
+    ${passBtn}
     <p class="hint">${
       oppUseful
         ? `${esc(pname(opp))} can raise up to $${maxBid(g.players[opp])}. Win it and you choose any player here who fits your lineup.`
@@ -1120,6 +1244,7 @@ function applyLegacy(g) {
 }
 
 function renderResults(g) {
+  closePopup();
   const view = document.getElementById("view");
   const res = g.results;
   const key = `${g.seed}`;
@@ -1347,6 +1472,7 @@ document.addEventListener("click", async (e) => {
       leaveGame();
       break;
     case "spin":
+      closePopup();
       dispatch({ type: "spin" }, g.starter);
       break;
     case "respin":
@@ -1360,7 +1486,7 @@ document.addEventListener("click", async (e) => {
     case "bid-inc":
     case "bid-dec":
     case "bid-set": {
-      const max = maxBid(g.players[g.starter]);
+      const max = maxBid(g.players[openerOf(g)]);
       const v = act === "bid-set" ? Number(btn.dataset.v) : app.ui.bid + (act === "bid-inc" ? 1 : -1);
       app.ui.bid = Math.max(1, Math.min(max, v));
       app.ui.bidTouched = true;
@@ -1369,9 +1495,24 @@ document.addEventListener("click", async (e) => {
       break;
     }
     case "open-bid":
-      dispatch({ type: "open", bid: app.ui.bid }, g.starter);
+      if (btn.dataset.v) app.ui.bid = Number(btn.dataset.v);
+      closePopup();
+      dispatch({ type: "open", bid: app.ui.bid }, openerOf(g));
       app.ui.bid = 1;
       app.ui.bidTouched = false;
+      break;
+    case "decline":
+      closePopup();
+      dispatch({ type: "decline" }, openerOf(g));
+      app.ui.bid = 1;
+      app.ui.bidTouched = false;
+      break;
+    case "pop-close":
+      closePopup();
+      break;
+    case "pop-focus":
+      closePopup();
+      document.getElementById("team-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
       break;
     case "choose":
       if (app.ui.sel) dispatch({ type: "choose", entryId: app.ui.sel }, g.pick.player);
@@ -1389,11 +1530,14 @@ document.addEventListener("click", async (e) => {
       break;
     }
     case "raise":
+      if (btn.dataset.v) app.ui.raise = Number(btn.dataset.v);
+      closePopup();
       dispatch({ type: "raise", bid: app.ui.raise }, g.auction.turn);
       app.ui.raise = null;
       app.ui.raiseTouched = false;
       break;
     case "pass":
+      closePopup();
       dispatch({ type: "pass" }, g.auction.turn);
       break;
     case "stage":

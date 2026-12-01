@@ -101,6 +101,7 @@ export function createGame({ mode, players, seed = newSeed(), ranked = false }) 
       respins: RESPINS_PER_PLAYER
     })),
     starter: 0,
+    opener: 0,
     team: null,
     usedTeams: [],
     spin: { id: 0, team: null },
@@ -114,6 +115,7 @@ export function createGame({ mode, players, seed = newSeed(), ranked = false }) 
     rev: 0
   };
   state.starter = rand(state) < 0.5 ? 0 : 1;
+  state.opener = state.starter;
   addLog(state, `Coin toss: ${state.players[state.starter].name} starts the first bid.`);
   return state;
 }
@@ -131,11 +133,43 @@ export function spinnableTeams(state) {
   return fresh.length ? fresh : eligible;
 }
 
+// Who may open the bidding right now: the spinner first; if they pass, the other player.
+export function openerOf(state) {
+  return state.opener ?? state.starter;
+}
+
+// Passing on a pick uses up a team, so it's only allowed while the wheel has more unseen
+// teams than picks still to make. That keeps every draft finite.
+export function canSkipTeam(state) {
+  const left = TEAMS.length - state.usedTeams.length;
+  return left > state.players.reduce((n, p) => n + totalOpen(p), 0);
+}
+
+// What happens if the current opener passes: "handoff" (the other player may open),
+// "skip" (nobody takes this pick), or null (not allowed: they have to open).
+export function declineOutcome(state) {
+  if (state.phase !== "draft" || state.step !== "open") return null;
+  const o = openerOf(state);
+  const other = 1 - o;
+  if (o === state.starter && teamUseful(state, other, state.team) && maxBid(state.players[other]) >= 1) return "handoff";
+  return canSkipTeam(state) ? "skip" : null;
+}
+
+function passTurn(state) {
+  // Take turns starting the bid. A player with a full lineup is skipped.
+  let next = 1 - state.starter;
+  if (totalOpen(state.players[next]) === 0) next = 1 - next;
+  state.starter = next;
+  state.opener = next;
+  state.step = "spin";
+}
+
 function doSpin(state) {
   const team = pick(state, spinnableTeams(state));
   state.usedTeams.push(team);
   state.team = team;
   state.spin = { id: state.spin.id + 1, team, by: state.starter };
+  state.opener = state.starter;
   state.step = "open";
   const t = getTeam(team);
   addLog(state, `${state.players[state.starter].name} spun the ${t.city} ${t.name}.`);
@@ -169,11 +203,7 @@ function award(state, idx, entry, price, note) {
     state.results = simulateAll(state);
     return;
   }
-  // Take turns starting the bid. A player with a full lineup is skipped.
-  let next = 1 - state.starter;
-  if (totalOpen(state.players[next]) === 0) next = 1 - next;
-  state.starter = next;
-  state.step = "spin";
+  passTurn(state);
 }
 
 export function applyAction(state, action, actor) {
@@ -193,14 +223,14 @@ export function applyAction(state, action, actor) {
       break;
     }
     case "respin": {
-      if (state.step !== "open" || actor !== state.starter) return fail("You can only re-spin before you open the bid.");
+      if (state.step !== "open" || actor !== state.starter || openerOf(state) !== actor) return fail("You can only re-spin before you open the bid.");
       if (me.respins <= 0) return fail("No re-spins left.");
       me.respins -= 1;
       doSpin(state);
       break;
     }
     case "open": {
-      if (state.step !== "open" || actor !== state.starter) return fail("It's not your turn to open the bid.");
+      if (state.step !== "open" || actor !== openerOf(state)) return fail("It's not your turn to open the bid.");
       const bid = Math.floor(Number(action.bid));
       if (!(bid >= 1 && bid <= maxBid(me))) return fail(`Opening bid must be $1–$${maxBid(me)}.`);
       const t = getTeam(state.team);
@@ -210,6 +240,23 @@ export function applyAction(state, action, actor) {
         state.auction = { team: state.team, high: bid, leader: actor, turn: opp, history: [{ p: actor, bid }] };
         state.step = "bid";
         addLog(state, `${me.name} opened the bidding on the ${t.name} pick at $${bid}.`);
+      }
+      break;
+    }
+    case "decline": {
+      if (state.step !== "open" || actor !== openerOf(state)) return fail("It's not your turn to open the bid.");
+      const outcome = declineOutcome(state);
+      const t = getTeam(state.team);
+      if (outcome === "handoff") {
+        state.opener = opp;
+        addLog(state, `${me.name} passed on the ${t.name} pick. ${state.players[opp].name} can open the bidding.`);
+      } else if (outcome === "skip") {
+        addLog(state, `${me.name} passed. Nobody takes the ${t.name} pick.`);
+        state.lastSkip = { id: (state.lastSkip?.id || 0) + 1, team: state.team, by: actor };
+        state.team = null;
+        passTurn(state);
+      } else {
+        return fail("Not enough teams left on the wheel to pass. Open the bidding.");
       }
       break;
     }

@@ -353,6 +353,24 @@ details > summary { min-height: 44px; display: flex; align-items: center; gap: 6
 .btn:not(:disabled):active { transform: scale(0.97); }
 .modal .sheet h3 { margin-bottom: 4px; }
 
+/* Decision popups: a sheet at the bottom on phones, a card near the bottom on desktop. */
+.popup { position: fixed; inset: 0; z-index: 45; display: grid; align-items: end; justify-items: center; padding: 16px; padding-bottom: max(16px, env(safe-area-inset-bottom)); background: rgba(2, 6, 14, 0.55); }
+.popup .pop-card { width: min(440px, 100%); background: var(--card2); border: 1px solid var(--line); border-radius: 18px; padding: 18px; display: grid; gap: 12px; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5); animation: pop-in 0.2s ease-out; }
+.popup.alert .pop-card { border-color: rgba(250, 204, 21, 0.55); }
+.popup.win .pop-card { border-color: rgba(74, 222, 128, 0.6); }
+.popup.turn .pop-card { border-color: rgba(56, 189, 248, 0.5); }
+.popup h3 { font-size: 22px; }
+.popup p { margin: 0; color: var(--muted); }
+.popup p b { color: var(--text); }
+.pop-logo { width: 48px; height: 48px; }
+.pop-logo img, .pop-logo .fallback-badge { width: 100%; height: 100%; object-fit: contain; }
+.pop-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.pop-actions .btn { flex: 1 1 0; min-width: 110px; }
+.pop-note { font-weight: 600; }
+.pop-pick { display: flex; align-items: center; gap: 12px; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(12px) scale(0.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .popup .pop-card { animation: none; } }
+
 /* Tester build additions: one deliberate night-game look, so the page sets every color itself. */
 #app { max-width: 1180px; margin: 0 auto; padding-block: 16px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .tag { font-family: var(--body); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; padding: 3px 7px; border-radius: 6px; background: var(--gold); color: #1a1400; }
@@ -429,13 +447,14 @@ button.chip.danger { border-color: rgba(248, 113, 113, 0.6); color: #fecaca; }
 <main id="app"><p class="boot">Loading…</p></main>
 <div id="toast" class="toast" role="status" hidden></div>
 <div id="modal" class="modal" hidden></div>
+<div id="popup" class="popup" hidden></div>
 <script>
 (() => {
 "use strict";
 const TESTER_IMAGE_SOURCE = "web";
 // Team metadata and roster pools for the NFL Auction Draft game.
 // OVR values are this game's own 0-99 estimates, not an official ratings source.
-// "current" = 2026 season rosters (researched Nov 2026). "alltime" = franchise legends.
+// "current" = 2026 season rosters (checked Dec 1, 2026). "alltime" = franchise legends.
 // Compact format per position: [name, ovr] or, for OL/DST units, [unitName, ovr, notablePlayers].
 
 const LOGO_BASE = "https://a.espncdn.com/i/teamlogos/nfl/500/";
@@ -475,41 +494,42 @@ const TEAMS = [
   { id: "WAS", espn: "wsh", city: "Washington", name: "Commanders", conf: "NFC", colors: ["#5A1414", "#FFB612"] }
 ];
 
-// Current = 2026 season, researched late November 2026 (after the Nov. 10 trade deadline).
-// Players out for the season are left off. Where the starting QB job is contested, both are listed.
+// Current = 2026 season, checked against ESPN team rosters and depth charts on Dec 1, 2026 (Week 13).
+// Players on injured reserve or no longer with the team are left off; week-to-week injuries stay.
+// Re-check any time with: NODE_USE_ENV_PROXY=1 node nfl-auction/tools/check-rosters.mjs
 const CURRENT = {
-  ARI: { QB: [["Gardner Minshew", 72], ["Carson Beck", 68]], RB: [["Jeremiyah Love", 80], ["Tyler Allgeier", 74]], WR: [["Marvin Harrison Jr.", 82], ["Michael Wilson", 76], ["Kendrick Bourne", 72]], TE: [["Trey McBride", 92]], OL: [["Cardinals O-Line", 74, "Paris Johnson Jr. · Jonah Williams"]], K: [["Chad Ryland", 75]], DST: [["Cardinals D/ST", 74, "Budda Baker · Josh Sweat"]] },
-  ATL: { QB: [["Michael Penix Jr.", 78], ["Tua Tagovailoa", 76]], RB: [["Bijan Robinson", 96]], WR: [["Drake London", 89], ["Jahan Dotson", 72], ["Olamide Zaccheaus", 70]], TE: [["Kyle Pitts", 80]], OL: [["Falcons O-Line", 82, "Chris Lindstrom · Jake Matthews"]], K: [["Nick Folk", 82]], DST: [["Falcons D/ST", 75, "Jalon Walker · A.J. Terrell"]] },
-  BAL: { QB: [["Lamar Jackson", 94]], RB: [["Derrick Henry", 90]], WR: [["Zay Flowers", 86], ["Rashod Bateman", 77], ["Devontez Walker", 70]], TE: [["Mark Andrews", 84]], OL: [["Ravens O-Line", 81, "Ronnie Stanley · Andrew Vorhees"]], K: [["Tyler Loop", 84]], DST: [["Ravens D/ST", 87, "Kyle Hamilton · Trey Hendrickson"]] },
+  ARI: { QB: [["Carson Beck", 68]], RB: [["Tyler Allgeier", 74]], WR: [["Simi Fehoko", 70], ["Harrison Wallace III", 68], ["Devin Duvernay", 68]], TE: [["Trey McBride", 92]], OL: [["Cardinals O-Line", 71, "Isaac Seumalo · Hjalte Froholdt"]], K: [["Chad Ryland", 75]], DST: [["Cardinals D/ST", 74, "Budda Baker · Josh Sweat"]] },
+  ATL: { QB: [["Michael Penix Jr.", 78]], RB: [["Bijan Robinson", 96]], WR: [["Drake London", 89], ["Jahan Dotson", 72], ["Olamide Zaccheaus", 70]], TE: [["Kyle Pitts", 80]], OL: [["Falcons O-Line", 82, "Chris Lindstrom · Jake Matthews"]], K: [["Jake Moody", 78]], DST: [["Falcons D/ST", 74, "A.J. Terrell Jr. · James Pearce Jr."]] },
+  BAL: { QB: [["Jacoby Brissett", 74]], RB: [["Derrick Henry", 90]], WR: [["Zay Flowers", 86], ["Rashod Bateman", 77], ["Ja'Kobi Lane", 71]], TE: [["Mark Andrews", 84]], OL: [["Ravens O-Line", 81, "Ronnie Stanley · Cam Jurgens"]], K: [["Riley Patterson", 78]], DST: [["Ravens D/ST", 87, "Kyle Hamilton · Trey Hendrickson"]] },
   BUF: { QB: [["Josh Allen", 96]], RB: [["James Cook", 89]], WR: [["DJ Moore", 83], ["Khalil Shakir", 80], ["Keon Coleman", 75]], TE: [["Dalton Kincaid", 80]], OL: [["Bills O-Line", 84, "Dion Dawkins · Spencer Brown"]], K: [["Tyler Bass", 80]], DST: [["Bills D/ST", 82, "Greg Rousseau · Bradley Chubb"]] },
-  CAR: { QB: [["Bryce Young", 83]], RB: [["Chuba Hubbard", 77], ["Trevor Etienne", 72]], WR: [["Tetairoa McMillan", 86], ["Jalen Coker", 74], ["Xavier Legette", 72]], TE: [["Tommy Tremble", 70]], OL: [["Panthers O-Line", 80, "Ikem Ekwonu · Taylor Moton"]], K: [["Ryan Fitzgerald", 76]], DST: [["Panthers D/ST", 77, "Derrick Brown · Jaelan Phillips"]] },
+  CAR: { QB: [["Bryce Young", 83]], RB: [["Chuba Hubbard", 77], ["Trevor Etienne", 72]], WR: [["Tetairoa McMillan", 86], ["Jalen Coker", 74], ["John Metchie III", 71]], TE: [["Tommy Tremble", 70]], OL: [["Panthers O-Line", 77, "Robert Hunt · Damien Lewis"]], K: [["Ryan Fitzgerald", 76]], DST: [["Panthers D/ST", 77, "Derrick Brown · Jaelan Phillips"]] },
   CHI: { QB: [["Caleb Williams", 85]], RB: [["D'Andre Swift", 78]], WR: [["Rome Odunze", 82], ["Luther Burden III", 81], ["Kalif Raymond", 70]], TE: [["Colston Loveland", 84]], OL: [["Bears O-Line", 85, "Joe Thuney · Jonah Jackson"]], K: [["Cairo Santos", 82]], DST: [["Bears D/ST", 84, "Jeffery Simmons · Montez Sweat"]] },
   CIN: { QB: [["Joe Burrow", 96]], RB: [["Chase Brown", 84]], WR: [["Ja'Marr Chase", 98], ["Tee Higgins", 88], ["Andrei Iosivas", 72]], TE: [["Mike Gesicki", 73]], OL: [["Bengals O-Line", 77, "Orlando Brown Jr. · Ted Karras"]], K: [["Evan McPherson", 82]], DST: [["Bengals D/ST", 78, "Dexter Lawrence · B.J. Hill"]] },
-  CLE: { QB: [["Shedeur Sanders", 73], ["Deshaun Watson", 71]], RB: [["Quinshon Judkins", 82]], WR: [["Jerry Jeudy", 78], ["Cedric Tillman", 72], ["Isaiah Bond", 69]], TE: [["Harold Fannin Jr.", 78]], OL: [["Browns O-Line", 74, "Tytus Howard · Wyatt Teller"]], K: [["Andre Szmyt", 74]], DST: [["Browns D/ST", 82, "Jared Verse · Denzel Ward"]] },
-  DAL: { QB: [["Dak Prescott", 87]], RB: [["Javonte Williams", 80]], WR: [["CeeDee Lamb", 93], ["George Pickens", 87], ["Ryan Flournoy", 70]], TE: [["Jake Ferguson", 80]], OL: [["Cowboys O-Line", 84, "Tyler Smith · Tyler Booker"]], K: [["Brandon Aubrey", 94]], DST: [["Cowboys D/ST", 75, "DaRon Bland · Kenny Clark"]] },
-  DEN: { QB: [["Bo Nix", 85]], RB: [["J.K. Dobbins", 80], ["RJ Harvey", 78]], WR: [["Jaylen Waddle", 85], ["Courtland Sutton", 83], ["Marvin Mims Jr.", 75]], TE: [["Evan Engram", 77]], OL: [["Broncos O-Line", 90, "Garett Bolles · Quinn Meinerz"]], K: [["Wil Lutz", 84]], DST: [["Broncos D/ST", 90, "Pat Surtain II · Nik Bonitto"]] },
-  DET: { QB: [["Jared Goff", 90]], RB: [["Jahmyr Gibbs", 96]], WR: [["Amon-Ra St. Brown", 95], ["Jameson Williams", 85], ["Isaac TeSlaa", 74]], TE: [["Sam LaPorta", 84]], OL: [["Lions O-Line", 86, "Penei Sewell · Taylor Decker"]], K: [["Jake Bates", 84]], DST: [["Lions D/ST", 84, "Aidan Hutchinson · Kerby Joseph"]] },
-  GB: { QB: [["Jordan Love", 87]], RB: [["Josh Jacobs", 87]], WR: [["Matthew Golden", 80], ["Jayden Reed", 80], ["Christian Watson", 79]], TE: [["Tucker Kraft", 86]], OL: [["Packers O-Line", 82, "Zach Tom · Jordan Morgan"]], K: [["Brandon McManus", 82]], DST: [["Packers D/ST", 89, "Micah Parsons · Javon Hargrave"]] },
-  HOU: { QB: [["C.J. Stroud", 83]], RB: [["David Montgomery", 82], ["Woody Marks", 76]], WR: [["Nico Collins", 91], ["Jayden Higgins", 77], ["Jaylin Noel", 72]], TE: [["Dalton Schultz", 76]], OL: [["Texans O-Line", 75, "Braden Smith · Aireontae Ersery"]], K: [["Ka'imi Fairbairn", 88]], DST: [["Texans D/ST", 93, "Will Anderson Jr. · Derek Stingley Jr."]] },
-  IND: { QB: [["Daniel Jones", 81]], RB: [["Jonathan Taylor", 94]], WR: [["Alec Pierce", 81], ["Josh Downs", 80], ["Keenan Allen", 76]], TE: [["Tyler Warren", 85]], OL: [["Colts O-Line", 86, "Quenton Nelson · Bernhard Raimann"]], K: [["Spencer Shrader", 78]], DST: [["Colts D/ST", 80, "DeForest Buckner · Sauce Gardner"]] },
+  CLE: { QB: [["Shedeur Sanders", 73], ["Dillon Gabriel", 69]], RB: [["Quinshon Judkins", 82]], WR: [["Jerry Jeudy", 78], ["Denzel Boston", 75], ["KC Concepcion", 74]], TE: [["Harold Fannin Jr.", 78]], OL: [["Browns O-Line", 73, "Tytus Howard · Zion Johnson"]], K: [["Andre Szmyt", 74]], DST: [["Browns D/ST", 82, "Jared Verse · Denzel Ward"]] },
+  DAL: { QB: [["Dak Prescott", 87]], RB: [["Javonte Williams", 80]], WR: [["CeeDee Lamb", 93], ["George Pickens", 87], ["Ryan Flournoy", 70]], TE: [["Jake Ferguson", 80]], OL: [["Cowboys O-Line", 84, "Tyler Smith · Tyler Booker"]], K: [["Brandon Aubrey", 94]], DST: [["Cowboys D/ST", 77, "Quinnen Williams · Kenny Clark"]] },
+  DEN: { QB: [["Bo Nix", 85]], RB: [["J.K. Dobbins", 79], ["Jonah Coleman", 77]], WR: [["Jaylen Waddle", 85], ["Courtland Sutton", 83], ["Pat Bryant", 72]], TE: [["Evan Engram", 77]], OL: [["Broncos O-Line", 90, "Garett Bolles · Quinn Meinerz"]], K: [["Wil Lutz", 84]], DST: [["Broncos D/ST", 90, "Pat Surtain II · Nik Bonitto"]] },
+  DET: { QB: [["Jared Goff", 90]], RB: [["Jahmyr Gibbs", 96]], WR: [["Amon-Ra St. Brown", 95], ["Jameson Williams", 85], ["Isaac TeSlaa", 74]], TE: [["Sam LaPorta", 84]], OL: [["Lions O-Line", 84, "Penei Sewell · Tate Ratledge"]], K: [["Jake Bates", 84]], DST: [["Lions D/ST", 80, "Brian Branch · Alim McNeill"]] },
+  GB: { QB: [["Jordan Love", 87]], RB: [["Josh Jacobs", 87]], WR: [["Matthew Golden", 80], ["Christian Watson", 79], ["Savion Williams", 72]], TE: [["Tucker Kraft", 86]], OL: [["Packers O-Line", 80, "Jordan Morgan · Sean Rhyan"]], K: [["Trey Smack", 76]], DST: [["Packers D/ST", 88, "Micah Parsons · Xavier McKinney"]] },
+  HOU: { QB: [["C.J. Stroud", 83]], RB: [["David Montgomery", 82], ["Woody Marks", 76]], WR: [["Nico Collins", 91], ["Marvin Harrison Jr.", 82], ["Kayshon Boutte", 75]], TE: [["Dalton Schultz", 76]], OL: [["Texans O-Line", 77, "Braden Smith · Wyatt Teller"]], K: [["Ka'imi Fairbairn", 88]], DST: [["Texans D/ST", 93, "Will Anderson Jr. · Derek Stingley Jr."]] },
+  IND: { QB: [["Anthony Richardson Sr.", 74]], RB: [["Jonathan Taylor", 94]], WR: [["Laquon Treadwell", 68], ["Anthony Gould", 68], ["Deion Burks", 68]], TE: [["Tyler Warren", 85]], OL: [["Colts O-Line", 80, "Bernhard Raimann · Tanor Bortolini"]], K: [["Spencer Shrader", 78]], DST: [["Colts D/ST", 78, "Sauce Gardner · Laiatu Latu"]] },
   JAX: { QB: [["Trevor Lawrence", 83]], RB: [["Bhayshul Tuten", 77], ["Chris Rodriguez Jr.", 74]], WR: [["Brian Thomas Jr.", 85], ["Travis Hunter", 84], ["Jakobi Meyers", 79]], TE: [["Brenton Strange", 77]], OL: [["Jaguars O-Line", 74, "Ezra Cleveland · Robert Hainsey"]], K: [["Cam Little", 87]], DST: [["Jaguars D/ST", 84, "Josh Hines-Allen · Jessie Bates III"]] },
-  KC: { QB: [["Patrick Mahomes", 93]], RB: [["Kenneth Walker III", 85]], WR: [["Rashee Rice", 85], ["Xavier Worthy", 80], ["Jalen Royals", 70]], TE: [["Travis Kelce", 84]], OL: [["Chiefs O-Line", 88, "Creed Humphrey · Trey Smith"]], K: [["Harrison Butker", 86]], DST: [["Chiefs D/ST", 82, "Chris Jones · George Karlaftis"]] },
-  LV: { QB: [["Fernando Mendoza", 74]], RB: [["Ashton Jeanty", 88]], WR: [["Tre Tucker", 76], ["Jack Bech", 72], ["Jalen Nailor", 72]], TE: [["Brock Bowers", 94]], OL: [["Raiders O-Line", 82, "Kolton Miller · Tyler Linderbaum"]], K: [["Daniel Carlson", 85]], DST: [["Raiders D/ST", 77, "Maxx Crosby · Malcolm Koonce"]] },
-  LAC: { QB: [["Justin Herbert", 90]], RB: [["Omarion Hampton", 83]], WR: [["Ladd McConkey", 87], ["Quentin Johnston", 80], ["Tre' Harris", 74]], TE: [["David Njoku", 77]], OL: [["Chargers O-Line", 85, "Joe Alt · Rashawn Slater"]], K: [["Cameron Dicker", 93]], DST: [["Chargers D/ST", 84, "Derwin James Jr. · Tuli Tuipulotu"]] },
-  LAR: { QB: [["Matthew Stafford", 91]], RB: [["Kyren Williams", 85], ["Blake Corum", 74]], WR: [["Puka Nacua", 96], ["Davante Adams", 85], ["Jordan Whittington", 70]], TE: [["Colby Parkinson", 72]], OL: [["Rams O-Line", 80, "Rob Havenstein · Steve Avila"]], K: [["Joshua Karty", 80]], DST: [["Rams D/ST", 90, "Myles Garrett · Trent McDuffie"]] },
-  MIA: { QB: [["Malik Willis", 75]], RB: [["De'Von Achane", 91]], WR: [["Malik Washington", 75], ["Caleb Douglas", 70], ["Chris Bell", 70]], TE: [["Greg Dulcich", 70]], OL: [["Dolphins O-Line", 74, "Austin Jackson · Aaron Brewer"]], K: [["Dolphins Kicking Unit", 66, "Job unsettled after November moves"]], DST: [["Dolphins D/ST", 72, "Zach Sieler · Jordyn Brooks"]] },
-  MIN: { QB: [["Kyler Murray", 80], ["Kirk Cousins", 79]], RB: [["Aaron Jones", 80], ["Jordan Mason", 77]], WR: [["Justin Jefferson", 96], ["Jordan Addison", 83], ["Jauan Jennings", 77]], TE: [["T.J. Hockenson", 79]], OL: [["Vikings O-Line", 84, "Christian Darrisaw · Brian O'Neill"]], K: [["Will Reichard", 84]], DST: [["Vikings D/ST", 91, "Andrew Van Ginkel · Jonathan Greenard"]] },
-  NE: { QB: [["Drake Maye", 91]], RB: [["TreVeyon Henderson", 82], ["Rhamondre Stevenson", 77]], WR: [["A.J. Brown", 89], ["Romeo Doubs", 78], ["Kayshon Boutte", 75]], TE: [["Hunter Henry", 79]], OL: [["Patriots O-Line", 80, "Will Campbell · Mike Onwenu"]], K: [["Andy Borregales", 78]], DST: [["Patriots D/ST", 84, "Christian Gonzalez · Milton Williams"]] },
-  NO: { QB: [["Tyler Shough", 74]], RB: [["Travis Etienne Jr.", 81], ["Alvin Kamara", 78]], WR: [["Chris Olave", 85], ["Jordyn Tyson", 76], ["Devaughn Vele", 72]], TE: [["Juwan Johnson", 75]], OL: [["Saints O-Line", 77, "Erik McCoy · Kelvin Banks Jr."]], K: [["Charlie Smyth", 77]], DST: [["Saints D/ST", 75, "Chase Young · Bryan Bresee"]] },
-  NYG: { QB: [["Jameis Winston", 72], ["J.J. McCarthy", 70]], RB: [["Cam Skattebo", 81]], WR: [["Malik Nabers", 91], ["Darius Slayton", 74], ["Jalin Hyatt", 68]], TE: [["Isaiah Likely", 78], ["Theo Johnson", 74]], OL: [["Giants O-Line", 78, "Andrew Thomas · Jermaine Eluemunor"]], K: [["Graham Gano", 76]], DST: [["Giants D/ST", 82, "Brian Burns · Abdul Carter"]] },
-  NYJ: { QB: [["Geno Smith", 77]], RB: [["Breece Hall", 84]], WR: [["Garrett Wilson", 88], ["Omar Cooper Jr.", 74], ["Adonai Mitchell", 72]], TE: [["Mason Taylor", 75]], OL: [["Jets O-Line", 80, "Olu Fashanu · Armand Membou"]], K: [["Blake Grupe", 76]], DST: [["Jets D/ST", 80, "Minkah Fitzpatrick · Jermaine Johnson"]] },
-  PHI: { QB: [["Tanner McKee", 71], ["Joe Milton III", 69]], RB: [["Saquon Barkley", 92]], WR: [["DeVonta Smith", 87], ["Makai Lemon", 76], ["Darius Cooper", 72]], TE: [["Dallas Goedert", 80]], OL: [["Eagles O-Line", 92, "Lane Johnson · Jordan Mailata"]], K: [["Jake Elliott", 82]], DST: [["Eagles D/ST", 87, "Jalen Carter · Quinyon Mitchell"]] },
-  PIT: { QB: [["Aaron Rodgers", 79]], RB: [["Jaylen Warren", 79], ["Rico Dowdle", 79]], WR: [["DK Metcalf", 85], ["Michael Pittman Jr.", 80], ["Roman Wilson", 72]], TE: [["Pat Freiermuth", 76]], OL: [["Steelers O-Line", 78, "Troy Fautanu · Zach Frazier"]], K: [["Chris Boswell", 92]], DST: [["Steelers D/ST", 88, "T.J. Watt · Jalen Ramsey"]] },
-  SF: { QB: [["Brock Purdy", 89]], RB: [["Christian McCaffrey", 92]], WR: [["Mike Evans", 87], ["Christian Kirk", 74], ["De'Zhaun Stribling", 72]], TE: [["George Kittle", 91]], OL: [["49ers O-Line", 86, "Trent Williams · Dominick Puni"]], K: [["Eddy Piñeiro", 82]], DST: [["49ers D/ST", 88, "Nick Bosa · Fred Warner"]] },
-  SEA: { QB: [["Sam Darnold", 85]], RB: [["Zach Charbonnet", 80]], WR: [["Jaxon Smith-Njigba", 95], ["Rashid Shaheed", 79], ["Cooper Kupp", 78]], TE: [["AJ Barner", 74]], OL: [["Seahawks O-Line", 78, "Charles Cross · Grey Zabel"]], K: [["Jason Myers", 84]], DST: [["Seahawks D/ST", 90, "Devon Witherspoon · Leonard Williams"]] },
-  TB: { QB: [["Baker Mayfield", 88]], RB: [["Bucky Irving", 85]], WR: [["Emeka Egbuka", 86], ["Chris Godwin", 82], ["Jalen McMillan", 77]], TE: [["Cade Otton", 76]], OL: [["Buccaneers O-Line", 88, "Tristan Wirfs · Graham Barton"]], K: [["Chase McLaughlin", 86]], DST: [["Buccaneers D/ST", 87, "Vita Vea · Antoine Winfield Jr."]] },
-  TEN: { QB: [["Cam Ward", 75]], RB: [["Tony Pollard", 78], ["Tyjae Spears", 74]], WR: [["Wan'Dale Robinson", 79], ["Calvin Ridley", 78], ["Carnell Tate", 77]], TE: [["Gunnar Helm", 72]], OL: [["Titans O-Line", 74, "JC Latham · Peter Skoronski"]], K: [["Joey Slye", 80]], DST: [["Titans D/ST", 72, "Cedric Gray · T'Vondre Sweat"]] },
-  WAS: { QB: [["Jayden Daniels", 89]], RB: [["Jacory Croskey-Merritt", 78], ["Rachaad White", 75]], WR: [["Terry McLaurin", 86], ["Stefon Diggs", 78], ["Dyami Brown", 72]], TE: [["Chig Okonkwo", 74]], OL: [["Commanders O-Line", 82, "Laremy Tunsil · Sam Cosmi"]], K: [["Matt Gay", 78]], DST: [["Commanders D/ST", 77, "Frankie Luvu · Dorance Armstrong"]] }
+  KC: { QB: [["Patrick Mahomes", 93]], RB: [["Kenneth Walker III", 85]], WR: [["Rashee Rice", 85], ["Xavier Worthy", 80], ["Josh Downs", 80]], TE: [["Travis Kelce", 84]], OL: [["Chiefs O-Line", 88, "Creed Humphrey · Trey Smith"]], K: [["Justin Tucker", 85]], DST: [["Chiefs D/ST", 82, "Chris Jones · George Karlaftis"]] },
+  LV: { QB: [["Fernando Mendoza", 74]], RB: [["Ashton Jeanty", 88]], WR: [["Tre Tucker", 76], ["Jack Bech", 72], ["Jalen Nailor", 72]], TE: [["Brock Bowers", 94]], OL: [["Raiders O-Line", 82, "Kolton Miller · Tyler Linderbaum"]], K: [["Matt Gay", 78]], DST: [["Raiders D/ST", 77, "Maxx Crosby · Malcolm Koonce"]] },
+  LAC: { QB: [["Justin Herbert", 90]], RB: [["Omarion Hampton", 83]], WR: [["Ladd McConkey", 87], ["Quentin Johnston", 80], ["Tre' Harris", 74]], TE: [["David Njoku", 77], ["Charlie Kolar", 70]], OL: [["Chargers O-Line", 81, "Joe Alt · Jake Slaughter"]], K: [["Cameron Dicker", 93]], DST: [["Chargers D/ST", 82, "Khalil Mack · Tuli Tuipulotu"]] },
+  LAR: { QB: [["Matthew Stafford", 91]], RB: [["Kyren Williams", 85], ["Blake Corum", 74]], WR: [["Tutu Atwell", 74], ["Konata Mumpfield", 72], ["CJ Daniels", 70]], TE: [["Tyler Higbee", 74], ["Colby Parkinson", 72]], OL: [["Rams O-Line", 79, "Steve Avila · Kevin Dotson"]], K: [["Brandon McManus", 82]], DST: [["Rams D/ST", 90, "Myles Garrett · Trent McDuffie"]] },
+  MIA: { QB: [["Kyle McCord", 66]], RB: [["Ollie Gordon II", 72], ["Jaylen Wright", 72]], WR: [["Caleb Douglas", 72], ["Chris Bell", 71], ["Kevin Coleman Jr.", 68]], TE: [["Greg Dulcich", 70]], OL: [["Dolphins O-Line", 74, "Austin Jackson · Aaron Brewer"]], K: [["Daniel Carlson", 85]], DST: [["Dolphins D/ST", 72, "Jordyn Brooks · Chop Robinson"]] },
+  MIN: { QB: [["Kirk Cousins", 80], ["Kyler Murray", 79]], RB: [["Aaron Jones", 80], ["Jordan Mason", 77]], WR: [["Justin Jefferson", 96], ["Jordan Addison", 83], ["Tai Felton", 70]], TE: [["T.J. Hockenson", 79]], OL: [["Vikings O-Line", 84, "Christian Darrisaw · Brian O'Neill"]], K: [["Will Reichard", 84]], DST: [["Vikings D/ST", 88, "Andrew Van Ginkel · Dallas Turner"]] },
+  NE: { QB: [["Drake Maye", 91], ["Tommy DeVito", 68]], RB: [["Rhamondre Stevenson", 77]], WR: [["DeMario Douglas", 72], ["Kyle Williams", 71], ["Mack Hollins", 70]], TE: [["Hunter Henry", 79]], OL: [["Patriots O-Line", 78, "Will Campbell · Morgan Moses"]], K: [["Andy Borregales", 78]], DST: [["Patriots D/ST", 84, "Christian Gonzalez · Milton Williams"]] },
+  NO: { QB: [["Tyler Shough", 74]], RB: [["Travis Etienne Jr.", 81], ["Alvin Kamara", 78]], WR: [["Chris Olave", 85], ["Jordyn Tyson", 76], ["Devaughn Vele", 72]], TE: [["Juwan Johnson", 75]], OL: [["Saints O-Line", 77, "Erik McCoy · Kelvin Banks Jr."]], K: [["Charlie Smyth", 77]], DST: [["Saints D/ST", 75, "Chase Young · Carl Granderson"]] },
+  NYG: { QB: [["J.J. McCarthy", 72], ["Jameis Winston", 71]], RB: [["Cam Skattebo", 81]], WR: [["Malik Nabers", 91], ["Darnell Mooney", 72], ["Malachi Fields", 70]], TE: [["Isaiah Likely", 78], ["Theo Johnson", 74]], OL: [["Giants O-Line", 78, "Andrew Thomas · Jermaine Eluemunor"]], K: [["Dominic Zvada", 74]], DST: [["Giants D/ST", 80, "Abdul Carter · Kayvon Thibodeaux"]] },
+  NYJ: { QB: [["Geno Smith", 77]], RB: [["Breece Hall", 84]], WR: [["Garrett Wilson", 88], ["Omar Cooper Jr.", 74], ["Adonai Mitchell", 72]], TE: [["Mason Taylor", 75]], OL: [["Jets O-Line", 80, "Olu Fashanu · Armand Membou"]], K: [["Jason Sanders", 80]], DST: [["Jets D/ST", 80, "Minkah Fitzpatrick · T'Vondre Sweat"]] },
+  PHI: { QB: [["Joe Milton III", 71], ["Tanner McKee", 70]], RB: [["Saquon Barkley", 92]], WR: [["DeVonta Smith", 87], ["Makai Lemon", 76], ["Darius Cooper", 72]], TE: [["Dallas Goedert", 80]], OL: [["Eagles O-Line", 90, "Jordan Mailata · Landon Dickerson"]], K: [["Jake Elliott", 82]], DST: [["Eagles D/ST", 87, "Jalen Carter · Quinyon Mitchell"]] },
+  PIT: { QB: [["Mason Rudolph", 70]], RB: [["Jaylen Warren", 79], ["Rico Dowdle", 79]], WR: [["DK Metcalf", 85], ["Michael Pittman Jr.", 80], ["Germie Bernard", 71]], TE: [["Pat Freiermuth", 76]], OL: [["Steelers O-Line", 78, "Troy Fautanu · Zach Frazier"]], K: [["Chris Boswell", 92]], DST: [["Steelers D/ST", 88, "T.J. Watt · Jalen Ramsey"]] },
+  SF: { QB: [["Brock Purdy", 89]], RB: [["Christian McCaffrey", 92]], WR: [["Mike Evans", 87], ["Deebo Samuel Sr.", 80], ["Keenan Allen", 76]], TE: [["George Kittle", 91]], OL: [["49ers O-Line", 86, "Trent Williams · Dominick Puni"]], K: [["Eddy Piñeiro", 82]], DST: [["49ers D/ST", 88, "Nick Bosa · Fred Warner"]] },
+  SEA: { QB: [["Sam Darnold", 85]], RB: [["Zach Charbonnet", 80]], WR: [["Jaxon Smith-Njigba", 95], ["Rashid Shaheed", 79], ["Cooper Kupp", 78]], TE: [["AJ Barner", 74]], OL: [["Seahawks O-Line", 82, "Charles Cross · Quenton Nelson"]], K: [["Jason Myers", 84]], DST: [["Seahawks D/ST", 90, "Devon Witherspoon · Leonard Williams"]] },
+  TB: { QB: [["Baker Mayfield", 88]], RB: [["Bucky Irving", 85]], WR: [["Emeka Egbuka", 86], ["Chris Godwin", 82], ["Ted Hurst III", 70]], TE: [["Cade Otton", 76]], OL: [["Buccaneers O-Line", 88, "Tristan Wirfs · Graham Barton"]], K: [["Chase McLaughlin", 86]], DST: [["Buccaneers D/ST", 87, "Vita Vea · Antoine Winfield Jr."]] },
+  TEN: { QB: [["Cam Ward", 75]], RB: [["Tony Pollard", 78], ["Nicholas Singleton", 74]], WR: [["Calvin Ridley", 78], ["Carnell Tate", 77], ["Chimere Dike", 72]], TE: [["Gunnar Helm", 72]], OL: [["Titans O-Line", 73, "JC Latham · Dan Moore Jr."]], K: [["Joey Slye", 80]], DST: [["Titans D/ST", 73, "Jermaine Johnson II · Cedric Gray"]] },
+  WAS: { QB: [["Jayden Daniels", 89]], RB: [["Jacory Croskey-Merritt", 78], ["Austin Ekeler", 72]], WR: [["Stefon Diggs", 78], ["Treylon Burks", 70], ["Antonio Williams", 69]], TE: [["Chig Okonkwo", 74]], OL: [["Commanders O-Line", 79, "Sam Cosmi · Brandon Coleman"]], K: [["Drew Stevens", 74]], DST: [["Commanders D/ST", 77, "Frankie Luvu · Dorance Armstrong"]] }
 };
 
 const ALLTIME = {
@@ -690,6 +710,7 @@ function createGame({ mode, players, seed = newSeed(), ranked = false }) {
       respins: RESPINS_PER_PLAYER
     })),
     starter: 0,
+    opener: 0,
     team: null,
     usedTeams: [],
     spin: { id: 0, team: null },
@@ -703,6 +724,7 @@ function createGame({ mode, players, seed = newSeed(), ranked = false }) {
     rev: 0
   };
   state.starter = rand(state) < 0.5 ? 0 : 1;
+  state.opener = state.starter;
   addLog(state, `Coin toss: ${state.players[state.starter].name} starts the first bid.`);
   return state;
 }
@@ -720,11 +742,43 @@ function spinnableTeams(state) {
   return fresh.length ? fresh : eligible;
 }
 
+// Who may open the bidding right now: the spinner first; if they pass, the other player.
+function openerOf(state) {
+  return state.opener ?? state.starter;
+}
+
+// Passing on a pick uses up a team, so it's only allowed while the wheel has more unseen
+// teams than picks still to make. That keeps every draft finite.
+function canSkipTeam(state) {
+  const left = TEAMS.length - state.usedTeams.length;
+  return left > state.players.reduce((n, p) => n + totalOpen(p), 0);
+}
+
+// What happens if the current opener passes: "handoff" (the other player may open),
+// "skip" (nobody takes this pick), or null (not allowed: they have to open).
+function declineOutcome(state) {
+  if (state.phase !== "draft" || state.step !== "open") return null;
+  const o = openerOf(state);
+  const other = 1 - o;
+  if (o === state.starter && teamUseful(state, other, state.team) && maxBid(state.players[other]) >= 1) return "handoff";
+  return canSkipTeam(state) ? "skip" : null;
+}
+
+function passTurn(state) {
+  // Take turns starting the bid. A player with a full lineup is skipped.
+  let next = 1 - state.starter;
+  if (totalOpen(state.players[next]) === 0) next = 1 - next;
+  state.starter = next;
+  state.opener = next;
+  state.step = "spin";
+}
+
 function doSpin(state) {
   const team = pick(state, spinnableTeams(state));
   state.usedTeams.push(team);
   state.team = team;
   state.spin = { id: state.spin.id + 1, team, by: state.starter };
+  state.opener = state.starter;
   state.step = "open";
   const t = getTeam(team);
   addLog(state, `${state.players[state.starter].name} spun the ${t.city} ${t.name}.`);
@@ -758,11 +812,7 @@ function award(state, idx, entry, price, note) {
     state.results = simulateAll(state);
     return;
   }
-  // Take turns starting the bid. A player with a full lineup is skipped.
-  let next = 1 - state.starter;
-  if (totalOpen(state.players[next]) === 0) next = 1 - next;
-  state.starter = next;
-  state.step = "spin";
+  passTurn(state);
 }
 
 function applyAction(state, action, actor) {
@@ -782,14 +832,14 @@ function applyAction(state, action, actor) {
       break;
     }
     case "respin": {
-      if (state.step !== "open" || actor !== state.starter) return fail("You can only re-spin before you open the bid.");
+      if (state.step !== "open" || actor !== state.starter || openerOf(state) !== actor) return fail("You can only re-spin before you open the bid.");
       if (me.respins <= 0) return fail("No re-spins left.");
       me.respins -= 1;
       doSpin(state);
       break;
     }
     case "open": {
-      if (state.step !== "open" || actor !== state.starter) return fail("It's not your turn to open the bid.");
+      if (state.step !== "open" || actor !== openerOf(state)) return fail("It's not your turn to open the bid.");
       const bid = Math.floor(Number(action.bid));
       if (!(bid >= 1 && bid <= maxBid(me))) return fail(`Opening bid must be $1–$${maxBid(me)}.`);
       const t = getTeam(state.team);
@@ -799,6 +849,23 @@ function applyAction(state, action, actor) {
         state.auction = { team: state.team, high: bid, leader: actor, turn: opp, history: [{ p: actor, bid }] };
         state.step = "bid";
         addLog(state, `${me.name} opened the bidding on the ${t.name} pick at $${bid}.`);
+      }
+      break;
+    }
+    case "decline": {
+      if (state.step !== "open" || actor !== openerOf(state)) return fail("It's not your turn to open the bid.");
+      const outcome = declineOutcome(state);
+      const t = getTeam(state.team);
+      if (outcome === "handoff") {
+        state.opener = opp;
+        addLog(state, `${me.name} passed on the ${t.name} pick. ${state.players[opp].name} can open the bidding.`);
+      } else if (outcome === "skip") {
+        addLog(state, `${me.name} passed. Nobody takes the ${t.name} pick.`);
+        state.lastSkip = { id: (state.lastSkip?.id || 0) + 1, team: state.team, by: actor };
+        state.team = null;
+        passTurn(state);
+      } else {
+        return fail("Not enough teams left on the wheel to pass. Open the bidding.");
       }
       break;
     }
@@ -1449,6 +1516,17 @@ function cpuDecide(g, cpu, levelKey, rand = Math.random) {
   if (g.step === "open") {
     const mine = pickValue(g, cpu, lvl, noise);
     const theirs = pickValue(g, human, LEVELS.pro).value;
+    const outcome = declineOutcome(g);
+    const handed = openerOf(g) !== g.starter;
+    // The human passed on this pick: take it for $1 if anything here helps, otherwise pass too.
+    if (handed) {
+      if (mine.value >= 2 || !outcome) return { action: { type: "open", bid: 1 }, peek: { bid: 1 } };
+      return { action: { type: "decline" } };
+    }
+    // Nothing worth a dollar and no re-spin left: pass and let the human have a look.
+    if (outcome && mine.value <= 1 && g.players[cpu].respins === 0 && rand() < (lvl.smart ? 0.7 : 0.3)) {
+      return { action: { type: "decline" } };
+    }
     // Re-spin when nothing here is worth more than a dollar and there's a better team to find.
     if (g.players[cpu].respins > 0 && mine.value <= 1 && mine.e && mine.e.ovr < positionBase(g.mode, mine.e.pos) && rand() < (lvl.smart ? 0.85 : 0.4)) {
       return { action: { type: "respin" } };
@@ -1513,7 +1591,7 @@ function loadProfile() {
 
 const app = { screen: "home", profile: loadProfile(), mode: null, level: "pro", game: null, ui: freshUi(), peek: null, cpuTimer: null };
 function freshUi() {
-  return { sel: null, bid: 1, raise: null, stage: 0, spinning: false, shownSpin: 0, shownAward: 0, legacy: null, resultsKey: null, confirmQuit: false };
+  return { sel: null, bid: 1, raise: null, stage: 0, spinning: false, shownSpin: 0, shownAward: 0, popKey: null, legacy: null, resultsKey: null, confirmQuit: false };
 }
 
 // ---------- helpers ----------
@@ -1587,6 +1665,7 @@ function whoActs(g) {
   if (!g || g.phase !== "draft") return null;
   if (g.step === "bid") return g.auction.turn;
   if (g.step === "choose") return g.pick.player;
+  if (g.step === "open") return openerOf(g);
   return g.starter;
 }
 function canAct(idx) {
@@ -1699,7 +1778,7 @@ function renderHome() {
       <section class="card"><h3 style="margin-bottom:10px">How it plays</h3>
         <ol class="rules">
           <li><b>Spin</b> the wheel to land on a team and see its roster with overalls.</li>
-          <li>You and the CPU <b>take turns opening the bidding</b> for that team's pick.</li>
+          <li>You and the CPU <b>take turns opening the bidding</b> for that team's pick, or <b>pass</b> and let the other side open it.</li>
           <li>The other side <b>raises or passes</b>. The winner <b>chooses any player</b> on that team who fits their lineup.</li>
           <li>Fill <b>QB, RB, 3 WR, TE, O-Line, K and Defense</b>. You always keep $1 per empty slot.</li>
           <li><b>Winner:</b> whoever goes further in the playoffs. Tied? Better record, then the head-to-head.</li>
@@ -1790,16 +1869,99 @@ function renderDraft(g) {
   if (g.step === "choose" && app.ui.shownPick !== g.spin.id) {
     app.ui.shownPick = g.spin.id;
     app.ui.sel = null;
-    toast(`${g.pick.player === HUMAN ? "You win" : "CPU wins"} the ${getTeam(g.team).name} pick for $${g.pick.price}`);
   }
   if (g.lastAward && g.lastAward.id > app.ui.shownAward) {
     app.ui.shownAward = g.lastAward.id;
     const e = getEntry(g.lastAward.entryId);
-    toast(`${g.lastAward.player === HUMAN ? "You take" : "CPU takes"} ${e.name} for $${g.lastAward.price}`);
+    if (g.lastAward.player === HUMAN) toast(`You take ${e.name} for $${g.lastAward.price}`);
     app.ui.sel = null;
     app.ui.raise = null;
   }
   renderDraftPanels(g);
+  if (!app.ui.spinning) updatePopup(g);
+}
+
+// ---------- popups: the moments that need a decision, with the real buttons on them ----------
+function popupFor(g) {
+  if (g.phase !== "draft") return null;
+  const team = g.team ? esc(getTeam(g.team).name) : "";
+  const last = g.history[g.history.length - 1];
+  const badge = g.team ? `<div class="pop-logo">${teamBadge(g.team)}</div>` : "";
+  if (g.step === "bid") {
+    const a = g.auction;
+    if (a.turn !== HUMAN || !last || last.by !== CPU) return null;
+    const max = maxBid(g.players[HUMAN]);
+    const steps = [1, 2, 5].map((d) => a.high + d).filter((v) => v <= max);
+    const opened = last.type === "open";
+    return {
+      key: `bid:${g.rev}`,
+      tone: "alert",
+      html: `${badge}<h3>${opened ? `CPU opened at $${a.high}` : "The CPU outbid you!"}</h3>
+        <p>The CPU ${opened ? `opened the ${team} pick at` : "raised to"} <b class="gold">$${a.high}</b>. Want to go up? You can bid up to $${max}.</p>
+        <div class="pop-actions">${steps.map((v, i) => `<button class="btn ${i === 0 ? "primary" : ""}" data-act="raise" data-v="${v}">Raise to $${v}</button>`).join("")}</div>
+        <button class="btn danger block" data-act="pass">Pass · CPU gets it at $${a.high}</button>
+        <button class="btn ghost block" data-act="pop-focus">Pick my own amount</button>`
+    };
+  }
+  if (g.step === "open" && openerOf(g) === HUMAN && g.starter === CPU) {
+    return {
+      key: `handoff:${g.rev}`,
+      tone: "alert",
+      html: `${badge}<h3>The CPU passed</h3>
+        <p>Nobody has bid on the ${team} pick. Open the bidding, or pass and it goes unclaimed.</p>
+        <div class="pop-actions"><button class="btn primary" data-act="open-bid" data-v="1">Open at $1</button><button class="btn" data-act="pop-focus">Pick an amount</button></div>
+        ${declineOutcome(g) ? `<button class="btn ghost block" data-act="decline">Pass on it too</button>` : ""}`
+    };
+  }
+  if (g.step === "choose") {
+    const note = g.pick.note ? ` (${esc(g.pick.note)})` : "";
+    if (g.pick.player === HUMAN) {
+      return {
+        key: `won:${g.rev}`,
+        tone: "win",
+        html: `${badge}<h3>You won the ${team} pick!</h3><p>Yours for <b class="gold">$${g.pick.price}</b>${note}. Now choose any player on the ${team} who fits your lineup.</p>
+          <button class="btn primary big block" data-act="pop-focus">Choose a player</button>`
+      };
+    }
+    return null;
+  }
+  if (g.step === "spin") {
+    let lead = "";
+    if (last?.type === "decline" && g.lastSkip) lead = `<p class="pop-note">Nobody took the ${esc(getTeam(g.lastSkip.team).name)} pick.</p>`;
+    if (last?.type === "choose" && g.lastAward?.player === CPU) {
+      const e = getEntry(g.lastAward.entryId);
+      lead = `<div class="pop-pick">${avatar(e)}<div>The CPU took <b>${esc(e.name)}</b><div class="small muted">${e.pos} · ${e.ovr} OVR · $${g.lastAward.price}</div></div></div>`;
+    }
+    if (g.starter !== HUMAN) return lead ? { key: `spin:${g.rev}`, tone: "info", html: `${lead}<p>The CPU spins next.</p><button class="btn block" data-act="pop-close">OK</button>` } : null;
+    const p = g.players[HUMAN];
+    return {
+      key: `spin:${g.rev}`,
+      tone: "turn",
+      html: `${lead}<h3>Your spin</h3><p>$${p.budget} left for ${totalOpen(p)} open slot${totalOpen(p) === 1 ? "" : "s"}. Max bid $${maxBid(p)}.</p>
+        <button class="btn primary big block" data-act="spin">Spin the wheel</button>
+        <button class="btn ghost block" data-act="pop-close">Not yet</button>`
+    };
+  }
+  return null;
+}
+function updatePopup(g) {
+  const el = document.getElementById("popup");
+  if (!el) return;
+  const want = popupFor(g);
+  if (!want) {
+    el.hidden = true;
+    return;
+  }
+  if (want.key === app.ui.popKey) return;
+  app.ui.popKey = want.key;
+  el.className = `popup ${want.tone}`;
+  el.innerHTML = `<div class="pop-card" role="dialog" aria-modal="false" aria-live="assertive">${want.html}</div>`;
+  el.hidden = false;
+  el.querySelector(".btn")?.focus({ preventScroll: true });
+}
+function closePopup() {
+  const el = document.getElementById("popup");
+  if (el) el.hidden = true;
 }
 function renderDraftPanels(g) {
   if (g.phase !== "draft" || !document.getElementById("team-panel")) return;
@@ -1807,7 +1969,7 @@ function renderDraftPanels(g) {
   const line = document.getElementById("turn-line");
   const actions = document.getElementById("wheel-actions");
   const panel = document.getElementById("team-panel");
-  const s = g.starter;
+  const s = g.step === "open" ? openerOf(g) : g.starter;
   if (app.ui.spinning) {
     line.innerHTML = `<span class="spinner-dot"></span>Spinning…`;
     actions.innerHTML = "";
@@ -1818,9 +1980,9 @@ function renderDraftPanels(g) {
     panel.innerHTML = spinPanel(g);
   } else {
     if (g.step === "open") {
-      line.textContent = s === HUMAN ? "Open the bidding for this pick" : "CPU is opening the bidding";
-      const left = g.players[s].respins;
-      actions.innerHTML = s === HUMAN ? `<button class="btn block" data-act="respin" ${left > 0 ? "" : "disabled"}>Re-spin · ${left} of ${RESPINS_PER_PLAYER} left</button>` : "";
+      line.textContent = s === HUMAN ? "Open the bidding or pass" : "CPU is deciding: open or pass";
+      const left = g.players[HUMAN].respins;
+      actions.innerHTML = s === HUMAN && g.starter === HUMAN ? `<button class="btn block" data-act="respin" ${left > 0 ? "" : "disabled"}>Re-spin · ${left} of ${RESPINS_PER_PLAYER} left</button>` : "";
     } else if (g.step === "bid") {
       line.textContent = g.auction.turn === HUMAN ? "Your call: raise or pass" : "CPU's call: raise or pass";
       actions.innerHTML = "";
@@ -1839,7 +2001,7 @@ function spinPanel(g) {
   return `<div class="stack"><h2>${picks === 0 ? "Draft day" : `Pick ${picks + 1} of ${TOTAL_SLOTS * 2}`}</h2>${
     last
       ? `${entryCard(last, `<div class="sold">${g.lastAward.player === HUMAN ? "Yours" : "CPU's"}<b>$${g.lastAward.price}</b></div>`)}<p class="muted small">${g.lastAward.note ? esc(g.lastAward.note) : ""}</p>`
-      : `<p class="muted">Each spin lands on a team. Whoever spun opens the bidding for that team's pick, and the winner chooses any player on it who fits their lineup. Each team comes up only once per draft; used teams, and teams with nothing left for the spinner, are dimmed on the wheel.</p>`
+      : `<p class="muted">Each spin lands on a team. Whoever spun opens the bidding for that team's pick (or passes it to the other side), and the winner chooses any player on it who fits their lineup. Each team comes up only once per draft; used teams, and teams with nothing left for the spinner, are dimmed on the wheel.</p>`
   }<p class="muted small">Every lineup needs QB · RB · 3 WR · TE · OL · K · DST. Spend big where it matters, but every empty slot costs at least $1.</p></div>`;
 }
 function entryCard(e, right = "") {
@@ -1881,7 +2043,7 @@ function pickCard(g, right = "") {
   return `<div class="auction-card">${teamBadge(g.team)}<div class="min0"><div class="small muted">Up for bid</div><strong class="nm-lg">The ${esc(t.name)} pick</strong><div class="small muted">Winner chooses 1 of ${left} players left on this roster</div></div>${right}</div>`;
 }
 function openPanel(g) {
-  if (g.starter === CPU) {
+  if (openerOf(g) === CPU) {
     const peek = livePeek(g);
     return `<div class="stack live">${pickCard(g)}${
       peek?.bid ? `<p class="live-line"><span class="live-dot"></span>CPU is opening at <b class="amt-sm">$${peek.bid}</b></p>` : `<p class="waiting"><span class="live-dot"></span>CPU is sizing up the ${esc(getTeam(g.team).name)}…</p>`
@@ -1890,10 +2052,16 @@ function openPanel(g) {
   const max = maxBid(g.players[HUMAN]);
   app.ui.bid = Math.max(1, Math.min(max, app.ui.bid || 1));
   const cpuUseful = teamUseful(g, CPU, g.team) && maxBid(g.players[CPU]) >= 2;
-  return `<div class="stack">${pickCard(g)}
+  const outcome = declineOutcome(g);
+  const handed = g.starter === CPU;
+  const passBtn = outcome
+    ? `<button class="btn block" data-act="decline">Pass · ${outcome === "handoff" ? "the CPU can open instead" : "nobody takes this pick"}</button>`
+    : `<p class="hint">Too few teams are left on the wheel to pass, so this pick has to be opened.</p>`;
+  return `<div class="stack">${handed ? `<p class="choose-line">The CPU passed. You can open the bidding, or pass too.</p>` : ""}${pickCard(g)}
     <div class="row between"><div class="stepper"><button data-act="bid-dec" aria-label="Lower opening bid">−</button><output>$${app.ui.bid}</output><button data-act="bid-inc" aria-label="Raise opening bid">+</button></div>
     <div class="row"><button class="btn" data-act="bid-set" data-v="1">$1</button><button class="btn" data-act="bid-set" data-v="${max}">Max $${max}</button></div></div>
     <button class="btn primary big block" data-act="open-bid">Open bidding at $${app.ui.bid}</button>
+    ${passBtn}
     <p class="hint">${cpuUseful ? `The CPU can raise up to $${maxBid(g.players[CPU])}. Win it and you choose any player here who fits your lineup.` : `The CPU has no use for anyone on this team, so the pick is yours at your opening price. Open at $1.`}</p></div>`;
 }
 function choosePanel(g) {
@@ -2050,6 +2218,7 @@ function applyLegacy(g) {
   return { before: pm, after: prof.elo, tier: legacyTier(prof.elo) };
 }
 function renderResults(g) {
+  closePopup();
   const view = document.getElementById("view");
   const res = g.results;
   if (app.ui.resultsKey !== g.seed) {
@@ -2175,6 +2344,7 @@ document.addEventListener("click", async (e) => {
       if (app.mode) startGame();
       break;
     case "spin":
+      closePopup();
       dispatch({ type: "spin" }, HUMAN);
       break;
     case "respin":
@@ -2194,8 +2364,22 @@ document.addEventListener("click", async (e) => {
       break;
     }
     case "open-bid":
+      if (btn.dataset.v) app.ui.bid = Number(btn.dataset.v);
+      closePopup();
       dispatch({ type: "open", bid: app.ui.bid }, HUMAN);
       app.ui.bid = 1;
+      break;
+    case "decline":
+      closePopup();
+      dispatch({ type: "decline" }, HUMAN);
+      app.ui.bid = 1;
+      break;
+    case "pop-close":
+      closePopup();
+      break;
+    case "pop-focus":
+      closePopup();
+      document.getElementById("team-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
       break;
     case "choose":
       if (app.ui.sel) dispatch({ type: "choose", entryId: app.ui.sel }, HUMAN);
@@ -2210,10 +2394,13 @@ document.addEventListener("click", async (e) => {
       break;
     }
     case "raise":
+      if (btn.dataset.v) app.ui.raise = Number(btn.dataset.v);
+      closePopup();
       dispatch({ type: "raise", bid: app.ui.raise }, HUMAN);
       app.ui.raise = null;
       break;
     case "pass":
+      closePopup();
       dispatch({ type: "pass" }, HUMAN);
       break;
     case "stage":

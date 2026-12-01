@@ -2,13 +2,16 @@
 
 A standalone two-player game at `/nfl-auction/`. It is separate from the PAM app and shares only the server.
 
-Spin a wheel of all 32 teams and take turns opening the bidding for that team's pick. The winner
+Spin a wheel of all 32 teams and take turns opening the bidding for that team's pick, or pass it to the other player. The winner
 then chooses any player on that team who fits their lineup. Fill QB · RB · 3 WR · TE · OL · K · DST with $22. Then the two lineups play a head-to-head game,
 a 17-game season against the real league, and the playoffs.
 
 ## Files
 
 - `data.mjs`: team metadata, logos, and both roster pools (`CURRENT`, `ALLTIME`).
+- `tools/check-rosters.mjs`: compares the Current rosters with ESPN's live rosters, injuries and depth charts
+  (`NODE_USE_ENV_PROXY=1 node nfl-auction/tools/check-rosters.mjs --depth`). Rebuild photos after roster edits with
+  `node nfl-auction/tools/build-faces.mjs`.
 - `engine.mjs`: rules, seeded randomness, game/season/playoff simulation, Elo-style legacy rating. Pure, so it runs in Node tests.
 - `net.mjs`: online play over PeerJS (WebRTC). `?transport=bc` swaps in BroadcastChannel so two tabs on one machine can play (used for testing).
 - `app.mjs`: UI and game flow.
