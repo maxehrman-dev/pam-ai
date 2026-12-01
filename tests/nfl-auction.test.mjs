@@ -3,11 +3,12 @@ import assert from "node:assert/strict";
 import { TEAMS, CURRENT, ALLTIME, POSITION_ORDER, teamEntries } from "../nfl-auction/data.mjs";
 import {
   createGame, applyAction, maxBid, totalOpen, canTake, eligibleTeams, SLOTS, STARTING_BUDGET,
-  eloUpdate, legacyTier, simGame, leagueTeam, openerOf, declineOutcome, canSkipTeam, replayGame
+  eloUpdate, legacyTier, simGame, leagueTeam, openerOf, declineOutcome, canSkipTeam, replayGame,
+  auctionRivals, nextOpener, eloUpdateMulti, MAX_PLAYERS
 } from "../nfl-auction/engine.mjs";
 
-function playRandomDraft(mode, seed) {
-  const state = createGame({ mode, players: [{ name: "A" }, { name: "B" }], seed });
+function playRandomDraft(mode, seed, n = 2) {
+  const state = createGame({ mode, players: Array.from({ length: n }, (_, i) => ({ name: `P${i + 1}` })), seed });
   let guard = 0;
   let r = seed;
   const coin = () => ((r = (r * 1103515245 + 12345) >>> 0) / 4294967296);
@@ -310,4 +311,108 @@ test("a passed pick replays identically for the online guest", () => {
   assert.equal(copy.ok, true);
   assert.deepEqual(copy.state.history, state.history);
   assert.equal(copy.state.team, state.team);
+});
+
+test("three and four player drafts finish with full lineups, every team plays 17 games, and everyone is ranked", () => {
+  for (const n of [3, 4]) {
+    for (let seed = 1; seed <= 30; seed += 1) {
+      const state = playRandomDraft(seed % 2 ? "current" : "alltime", seed * 7 + n, n);
+      assert.equal(state.phase, "results", `${n} players, seed ${seed} didn't finish`);
+      for (const p of state.players) {
+        assert.equal(totalOpen(p), 0);
+        assert.ok(p.budget >= 0);
+      }
+      const r = state.results;
+      assert.equal(r.seasons.length, n);
+      for (const season of r.seasons) assert.equal(season.games.length, 17, "drafted teams never get a bye");
+      assert.deepEqual([...r.places].sort(), Array.from({ length: n }, (_, i) => i));
+      assert.equal(r.winner, r.places[0]);
+      assert.equal(r.showdown, null);
+      assert.equal(r.roundRobin.games.length, (n * (n - 1)) / 2);
+      for (let k = 0; k < n - 1; k += 1) {
+        const a = r.seasons[r.places[k]], b = r.seasons[r.places[k + 1]];
+        assert.ok(a.finishLevel >= b.finishLevel, "ranked by playoff run first");
+      }
+      const ids = new Set(Object.values(state.taken));
+      assert.ok(ids.size <= n);
+    }
+  }
+});
+
+test("bidding goes around the table: drop out and the last bidder standing wins", () => {
+  const state = createGame({ mode: "current", players: [{ name: "A" }, { name: "B" }, { name: "C" }, { name: "D" }], seed: 11 });
+  applyAction(state, { type: "spin" }, state.starter);
+  const s = state.starter;
+  const seat = (k) => (s + k) % 4;
+  assert.equal(applyAction(state, { type: "open", bid: 1 }, s).ok, true);
+  if (state.step !== "bid") return; // team useless to everyone else: covered by "uncontested"
+  const order = [];
+  let guard = 0;
+  while (state.step === "bid" && guard++ < 50) {
+    const a = state.auction;
+    order.push(a.turn);
+    assert.notEqual(a.turn, a.leader, "the leader never bids against themselves");
+    assert.ok(auctionRivals(state).includes(a.turn));
+    // Everyone after the opener raises once by $1, then passes.
+    const raised = a.history.some((x) => x.p === a.turn && !x.pass);
+    const r = raised ? applyAction(state, { type: "pass" }, a.turn) : applyAction(state, { type: "raise", bid: a.high + 1 }, a.turn);
+    assert.equal(r.ok, true);
+  }
+  assert.equal(state.step, "choose");
+  assert.equal(order[0], [seat(1), seat(2), seat(3)].find((i) => order.includes(i)), "the first call goes to the next seat");
+  const last = state.auction === null && state.history.filter((x) => x.type === "raise").pop();
+  if (last) assert.equal(state.pick.player, last.by, "the last raiser wins");
+  assert.equal(applyAction(state, { type: "raise", bid: 9 }, seat(1)).ok, false, "no bids once the pick is won");
+});
+
+test("with three players a pass goes to the next seat, and only an all-round pass leaves the pick unclaimed", () => {
+  let chains = 0;
+  for (let seed = 1; seed < 60; seed += 1) {
+    const state = createGame({ mode: seed % 2 ? "current" : "alltime", players: [{ name: "A" }, { name: "B" }, { name: "C" }], seed });
+    applyAction(state, { type: "spin" }, state.starter);
+    const seen = [state.starter];
+    let guard = 0;
+    while (state.step === "open" && guard++ < 5) {
+      const o = openerOf(state);
+      const next = nextOpener(state);
+      assert.equal(applyAction(state, { type: "decline" }, o).ok, true);
+      if (state.step === "open") {
+        assert.equal(openerOf(state), next);
+        assert.ok(!seen.includes(next), "nobody is offered the same pick twice");
+        seen.push(next);
+      }
+    }
+    if (seen.length === 3) chains += 1;
+    assert.equal(state.step, "spin");
+    assert.equal(state.skips, 1);
+    for (const p of state.players) assert.equal(p.budget, 22);
+  }
+  assert.ok(chains > 20, `full pass chains: ${chains}`);
+});
+
+test("a four player online game replays exactly for every guest", () => {
+  const state = playRandomDraft("alltime", 4242, 4);
+  const copy = replayGame(state.init, state.history);
+  assert.equal(copy.ok, true);
+  assert.deepEqual(copy.state.results.places, state.results.places);
+  assert.deepEqual(copy.state.results.seasons.map((x) => [x.w, x.l, x.finishLevel]), state.results.seasons.map((x) => [x.w, x.l, x.finishLevel]));
+});
+
+test("player count is limited to 2–4", () => {
+  const make = (n) => () => createGame({ mode: "current", players: Array.from({ length: n }, () => ({ name: "X" })) });
+  assert.throws(make(1));
+  assert.throws(make(MAX_PLAYERS + 1));
+  assert.doesNotThrow(make(3));
+  const g = createGame({ mode: "current", players: [{ name: "A" }, { name: "B" }, { name: "C" }] });
+  assert.equal(applyAction(g, { type: "spin" }, 3).ok, false, "no fourth seat in a three player game");
+});
+
+test("multiplayer legacy: winners gain, losers drop, and two players match the classic rating", () => {
+  const two = eloUpdateMulti([1000, 1100], [0, 1]);
+  assert.equal(two[0], eloUpdate(1000, 1100, 1));
+  assert.equal(two[1], eloUpdate(1100, 1000, 0));
+  const four = eloUpdateMulti([1000, 1000, 1000, 1000], [2, 0, 3, 1]);
+  assert.ok(four[2] > 1000 && four[1] < 1000, "first gains, last loses");
+  assert.ok(four[2] > four[0] && four[0] > four[3] && four[3] > four[1], "order follows the places");
+  assert.ok(Math.abs(four.reduce((a, b) => a + b, 0) - 4000) <= 2, "points are conserved");
 });

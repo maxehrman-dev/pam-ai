@@ -7,6 +7,8 @@ export const SLOTS = { QB: 1, RB: 1, WR: 3, TE: 1, OL: 1, K: 1, DST: 1 };
 export const TOTAL_SLOTS = Object.values(SLOTS).reduce((a, b) => a + b, 0);
 export const STARTING_BUDGET = 22;
 export const RESPINS_PER_PLAYER = 2;
+export const MIN_PLAYERS = 2;
+export const MAX_PLAYERS = 4;
 export const REPLACEMENT_OVR = 68;
 
 // ---------- RNG (mulberry32, state kept as a uint32 in the game state) ----------
@@ -75,7 +77,9 @@ export function cleanElo(value) {
 
 export function createGame({ mode, players, seed = newSeed(), ranked = false }) {
   if (!MODES[mode]) throw new Error("Pick Current or All-Time rosters first.");
-  if (!Array.isArray(players) || players.length !== 2) throw new Error("A game needs exactly two players.");
+  if (!Array.isArray(players) || players.length < MIN_PLAYERS || players.length > MAX_PLAYERS) {
+    throw new Error(`A game needs ${MIN_PLAYERS} to ${MAX_PLAYERS} players.`);
+  }
   seed = Number(seed) >>> 0;
   const init = {
     mode,
@@ -102,6 +106,8 @@ export function createGame({ mode, players, seed = newSeed(), ranked = false }) 
     })),
     starter: 0,
     opener: 0,
+    declined: [],
+    skips: 0,
     team: null,
     usedTeams: [],
     spin: { id: 0, team: null },
@@ -114,9 +120,10 @@ export function createGame({ mode, players, seed = newSeed(), ranked = false }) 
     results: null,
     rev: 0
   };
-  state.starter = rand(state) < 0.5 ? 0 : 1;
+  // Two players: a coin toss. More: draw for the first spin, then go around the table in seat order.
+  state.starter = state.players.length === 2 ? (rand(state) < 0.5 ? 0 : 1) : Math.floor(rand(state) * state.players.length);
   state.opener = state.starter;
-  addLog(state, `Coin toss: ${state.players[state.starter].name} starts the first bid.`);
+  addLog(state, state.players.length === 2 ? `Coin toss: ${state.players[state.starter].name} starts the first bid.` : `Draw: ${state.players[state.starter].name} spins first, then play goes around the table.`);
   return state;
 }
 
@@ -133,35 +140,66 @@ export function spinnableTeams(state) {
   return fresh.length ? fresh : eligible;
 }
 
-// Who may open the bidding right now: the spinner first; if they pass, the other player.
+// Seats go around the table in player order. The next seat after `from` that passes the test, or null.
+export function nextSeat(state, from, ok) {
+  const n = state.players.length;
+  for (let k = 1; k < n; k += 1) {
+    const i = (from + k) % n;
+    if (ok(i)) return i;
+  }
+  return null;
+}
+
+// Who may open the bidding right now: the spinner first; if they pass, the next player around the table.
 export function openerOf(state) {
   return state.opener ?? state.starter;
 }
 
-// Passing on a pick uses up a team, so it's only allowed while the wheel has more unseen
-// teams than picks still to make. That keeps every draft finite.
+// Passing on a pick uses up a team. With two players that's only allowed while the wheel has more
+// unseen teams than picks still to make. Three or four players need more picks than there are teams,
+// so they get a fixed number of unclaimed picks per draft (two per player). Either way drafts always end.
+export const SKIPS_PER_PLAYER = 2;
 export function canSkipTeam(state) {
   const left = TEAMS.length - state.usedTeams.length;
-  return left > state.players.reduce((n, p) => n + totalOpen(p), 0);
+  const picksLeft = state.players.reduce((n, p) => n + totalOpen(p), 0);
+  if (state.players.length === 2) return left > picksLeft;
+  return (state.skips || 0) < SKIPS_PER_PLAYER * state.players.length;
+}
+export function skipsLeft(state) {
+  return state.players.length === 2 ? null : Math.max(0, SKIPS_PER_PLAYER * state.players.length - (state.skips || 0));
 }
 
-// What happens if the current opener passes: "handoff" (the other player may open),
+// The next player who could open this pick if the current opener passes.
+export function nextOpener(state) {
+  const o = openerOf(state);
+  const declined = state.declined || [];
+  return nextSeat(state, o, (i) => !declined.includes(i) && teamUseful(state, i, state.team) && maxBid(state.players[i]) >= 1);
+}
+
+// What happens if the current opener passes: "handoff" (the next player may open),
 // "skip" (nobody takes this pick), or null (not allowed: they have to open).
 export function declineOutcome(state) {
   if (state.phase !== "draft" || state.step !== "open") return null;
-  const o = openerOf(state);
-  const other = 1 - o;
-  if (o === state.starter && teamUseful(state, other, state.team) && maxBid(state.players[other]) >= 1) return "handoff";
+  if (nextOpener(state) !== null) return "handoff";
   return canSkipTeam(state) ? "skip" : null;
 }
 
 function passTurn(state) {
-  // Take turns starting the bid. A player with a full lineup is skipped.
-  let next = 1 - state.starter;
-  if (totalOpen(state.players[next]) === 0) next = 1 - next;
-  state.starter = next;
-  state.opener = next;
+  // Take turns starting the bid, around the table. A player with a full lineup is skipped.
+  const next = nextSeat(state, state.starter, (i) => totalOpen(state.players[i]) > 0);
+  state.starter = next ?? state.starter;
+  state.opener = state.starter;
+  state.declined = [];
   state.step = "spin";
+}
+
+// Players still in an auction besides the leader: they haven't passed, can use this team, and can top the bid.
+export function auctionRivals(state) {
+  const a = state.auction;
+  if (!a) return [];
+  return state.players
+    .map((_, i) => i)
+    .filter((i) => i !== a.leader && !a.out.includes(i) && teamUseful(state, i, a.team) && maxBid(state.players[i]) >= a.high + 1);
 }
 
 function doSpin(state) {
@@ -170,6 +208,7 @@ function doSpin(state) {
   state.team = team;
   state.spin = { id: state.spin.id + 1, team, by: state.starter };
   state.opener = state.starter;
+  state.declined = [];
   state.step = "open";
   const t = getTeam(team);
   addLog(state, `${state.players[state.starter].name} spun the ${t.city} ${t.name}.`);
@@ -210,10 +249,10 @@ export function applyAction(state, action, actor) {
   const fail = (error) => ({ ok: false, error });
   if (state.phase !== "draft") return fail("The draft is over.");
   if (!action || typeof action !== "object") return fail("Unknown action.");
-  if (actor !== 0 && actor !== 1) return fail("Unknown player.");
+  if (!Number.isInteger(actor) || actor < 0 || actor >= state.players.length) return fail("Unknown player.");
   const me = state.players[actor];
   if (!me) return fail("Unknown player.");
-  const opp = 1 - actor;
+  const two = state.players.length === 2;
 
   switch (action.type) {
     case "spin": {
@@ -223,7 +262,7 @@ export function applyAction(state, action, actor) {
       break;
     }
     case "respin": {
-      if (state.step !== "open" || actor !== state.starter || openerOf(state) !== actor) return fail("You can only re-spin before you open the bid.");
+      if (state.step !== "open" || actor !== state.starter || openerOf(state) !== actor || (state.declined || []).length) return fail("You can only re-spin before you open the bid.");
       if (me.respins <= 0) return fail("No re-spins left.");
       me.respins -= 1;
       doSpin(state);
@@ -234,10 +273,12 @@ export function applyAction(state, action, actor) {
       const bid = Math.floor(Number(action.bid));
       if (!(bid >= 1 && bid <= maxBid(me))) return fail(`Opening bid must be $1–$${maxBid(me)}.`);
       const t = getTeam(state.team);
-      if (!teamUseful(state, opp, state.team) || maxBid(state.players[opp]) < bid + 1) {
+      state.auction = { team: state.team, high: bid, leader: actor, turn: null, out: [...(state.declined || [])].filter((i) => i !== actor), history: [{ p: actor, bid }] };
+      const first = nextSeat(state, actor, (i) => auctionRivals(state).includes(i));
+      if (first === null) {
         winPick(state, actor, bid, "uncontested");
       } else {
-        state.auction = { team: state.team, high: bid, leader: actor, turn: opp, history: [{ p: actor, bid }] };
+        state.auction.turn = first;
         state.step = "bid";
         addLog(state, `${me.name} opened the bidding on the ${t.name} pick at $${bid}.`);
       }
@@ -248,10 +289,13 @@ export function applyAction(state, action, actor) {
       const outcome = declineOutcome(state);
       const t = getTeam(state.team);
       if (outcome === "handoff") {
-        state.opener = opp;
-        addLog(state, `${me.name} passed on the ${t.name} pick. ${state.players[opp].name} can open the bidding.`);
+        const next = nextOpener(state);
+        state.declined = [...(state.declined || []), actor];
+        state.opener = next;
+        addLog(state, `${me.name} passed on the ${t.name} pick. ${state.players[next].name} can open the bidding.`);
       } else if (outcome === "skip") {
         addLog(state, `${me.name} passed. Nobody takes the ${t.name} pick.`);
+        state.skips = (state.skips || 0) + 1;
         state.lastSkip = { id: (state.lastSkip?.id || 0) + 1, team: state.team, by: actor };
         state.team = null;
         passTurn(state);
@@ -268,17 +312,26 @@ export function applyAction(state, action, actor) {
       a.high = bid;
       a.leader = actor;
       a.history.push({ p: actor, bid });
-      if (maxBid(state.players[opp]) < bid + 1) {
-        winPick(state, actor, bid, `${state.players[opp].name} can't go higher`);
+      const next = nextSeat(state, actor, (i) => auctionRivals(state).includes(i));
+      if (next === null) {
+        winPick(state, actor, bid, two ? `${state.players[1 - actor].name} can't go higher` : "nobody can go higher");
       } else {
-        a.turn = opp;
+        a.turn = next;
       }
       break;
     }
     case "pass": {
       const a = state.auction;
       if (state.step !== "bid" || !a || a.turn !== actor) return fail("It's not your call.");
-      winPick(state, a.leader, a.high, `${me.name} let it go`);
+      a.out.push(actor);
+      a.history.push({ p: actor, pass: true });
+      const next = nextSeat(state, actor, (i) => auctionRivals(state).includes(i));
+      if (next === null) {
+        winPick(state, a.leader, a.high, two ? `${me.name} let it go` : "everyone else passed");
+      } else {
+        a.turn = next;
+        addLog(state, `${me.name} dropped out at $${a.high}.`);
+      }
       break;
     }
     case "choose": {
@@ -304,7 +357,7 @@ export function applyAction(state, action, actor) {
 // Rebuild a game from its setup and the list of moves. The online guest uses this instead of
 // trusting the host's state, so every move is re-checked against the rules on both devices.
 export function replayGame(init, history) {
-  if (!init || typeof init !== "object" || !Array.isArray(history) || history.length > 500) {
+  if (!init || typeof init !== "object" || !Array.isArray(history) || history.length > 2000) {
     return { ok: false, error: "Bad game data." };
   }
   let state;
@@ -485,23 +538,27 @@ function compareStanding(a, b) {
 
 export function simulateAll(state) {
   const h = state; // advances the shared RNG
-  const users = state.players.map((p) => ({ ...userTeam(p), user: true }));
-  const showdown = simGame(h, users[0], users[1], { detail: true });
+  const n = state.players.length;
+  const users = state.players.map((p, i) => ({ ...userTeam(p), user: true, id: `U${i}`, conf: i % 2 ? "NFC" : "AFC" }));
+  // Two players: one head-to-head showdown. Three or four: a round robin, everyone plays everyone once.
+  const showdown = n === 2 ? simGame(h, users[0], users[1], { detail: true }) : null;
+  const roundRobin = n === 2 ? null : roundRobinOf(h, users);
 
   const league = TEAMS.map((t) => leagueTeam(state.mode, t.id, state.takenNames));
-  users[0].id = "U0";
-  users[0].conf = "AFC";
-  users[1].id = "U1";
-  users[1].conf = "NFC";
-  const all = [...league, users[0], users[1]];
+  const all = [...league, ...users];
   const rec = Object.fromEntries(all.map((t) => [t.id, { id: t.id, name: t.name, conf: t.conf, w: 0, l: 0, t: 0, pf: 0, pa: 0, tb: rand(h) }]));
-  const userGames = { U0: [], U1: [] };
+  const userGames = Object.fromEntries(users.map((u) => [u.id, []]));
 
   for (let week = 1; week <= 17; week += 1) {
     const order = all.map((t) => t);
     for (let i = order.length - 1; i > 0; i -= 1) {
       const j = Math.floor(rand(h) * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];
+    }
+    // An odd number of teams means one real NFL team has a bye this week. Drafted teams always play.
+    if (order.length % 2) {
+      const real = order.map((t, i) => (t.user ? -1 : i)).filter((i) => i >= 0);
+      order.splice(real[Math.floor(rand(h) * real.length)], 1);
     }
     for (let i = 0; i < order.length; i += 2) {
       const A = order[i];
@@ -551,7 +608,7 @@ export function simulateAll(state) {
   const champ = playGame(3, "SB", confChamps.AFC, confChamps.NFC);
   exitRound[champ] = 4;
 
-  const seasons = ["U0", "U1"].map((id) => {
+  const seasons = users.map(({ id }) => {
     const r = rec[id];
     const conf = byId[id].conf;
     const seed = seeds[conf].includes(id) ? seeds[conf].indexOf(id) + 1 : null;
@@ -559,7 +616,7 @@ export function simulateAll(state) {
     return {
       id,
       conf,
-      w: r.w, l: r.l, t: r.t, pf: r.pf, pa: r.pa,
+      w: r.w, l: r.l, t: r.t, pf: r.pf, pa: r.pa, tb: r.tb,
       rank: standings[conf].findIndex((x) => x.id === id) + 1,
       seed,
       games: userGames[id],
@@ -569,31 +626,65 @@ export function simulateAll(state) {
     };
   });
 
-  const s0 = seasons[0];
-  const s1 = seasons[1];
-  let winner;
-  let reason;
-  if (s0.finishLevel !== s1.finishLevel) {
-    winner = s0.finishLevel > s1.finishLevel ? 0 : 1;
-    reason = "Went further in the playoffs";
-  } else if (s0.w !== s1.w) {
-    winner = s0.w > s1.w ? 0 : 1;
-    reason = "Better regular-season record";
-  } else {
-    winner = showdown.winner;
-    reason = "Won the head-to-head showdown";
-  }
-
+  const { places, reasons } = rankPlayers(seasons, showdown, roundRobin);
   return {
     ratings: users.map((u) => ({ off: u.off, def: u.def, k: u.k, ovr: overall(u) })),
     showdown,
+    roundRobin,
     seasons,
     standings,
     playoffGames,
     champion: { id: champ, name: byId[champ].name },
-    winner,
-    reason
+    places,
+    placeReasons: reasons,
+    winner: places[0],
+    reason: reasons[0]
   };
+}
+
+// Every drafted team plays every other once. Ties stand (no overtime decider) like the regular season.
+function roundRobinOf(h, users) {
+  const games = [];
+  const table = users.map((_, i) => ({ p: i, w: 0, l: 0, t: 0, pf: 0, pa: 0 }));
+  for (let a = 0; a < users.length; a += 1) {
+    for (let b = a + 1; b < users.length; b += 1) {
+      const g = simGame(h, users[a], users[b], { allowTie: true });
+      games.push({ a, b, score: g.score, winner: g.winner === 0 ? a : g.winner === 1 ? b : null, ot: g.ot });
+      table[a].pf += g.score[0]; table[a].pa += g.score[1];
+      table[b].pf += g.score[1]; table[b].pa += g.score[0];
+      if (g.winner === 0) { table[a].w += 1; table[b].l += 1; } else if (g.winner === 1) { table[b].w += 1; table[a].l += 1; } else { table[a].t += 1; table[b].t += 1; }
+    }
+  }
+  return { games, table };
+}
+
+// Final order: deeper playoff run, then better record, then the head-to-head (showdown or round robin),
+// then point difference, then the season's coin-flip tiebreak.
+function rankPlayers(seasons, showdown, roundRobin) {
+  const idx = seasons.map((_, i) => i);
+  const rr = roundRobin ? roundRobin.table : null;
+  const h2h = (a, b) => {
+    if (showdown) return showdown.winner === a ? -1 : showdown.winner === b ? 1 : 0;
+    const ra = rr[a].w + rr[a].t / 2;
+    const rb = rr[b].w + rr[b].t / 2;
+    if (ra !== rb) return rb - ra;
+    const g = roundRobin.games.find((x) => (x.a === a && x.b === b) || (x.a === b && x.b === a));
+    return g && g.winner === a ? -1 : g && g.winner === b ? 1 : 0;
+  };
+  const why = (a, b) => {
+    const A = seasons[a], B = seasons[b];
+    if (A.finishLevel !== B.finishLevel) return "Went further in the playoffs";
+    if (A.w !== B.w) return "Better regular-season record";
+    if (h2h(a, b)) return showdown ? "Won the head-to-head showdown" : "Better round-robin record";
+    if (A.pf - A.pa !== B.pf - B.pa) return "Better point difference";
+    return "Won the tiebreak";
+  };
+  idx.sort((a, b) => {
+    const A = seasons[a], B = seasons[b];
+    return B.finishLevel - A.finishLevel || B.w - A.w || h2h(a, b) || (B.pf - B.pa) - (A.pf - A.pa) || A.tb - B.tb;
+  });
+  const reasons = idx.map((p, k) => (k < idx.length - 1 ? why(p, idx[k + 1]) : null));
+  return { places: idx, reasons };
 }
 
 // ---------- Legacy rating (Elo, like chess ratings) ----------
@@ -603,6 +694,21 @@ export function eloExpected(ra, rb) {
 }
 export function eloUpdate(ra, rb, scoreA, k = 32) {
   return Math.round(ra + k * (scoreA - eloExpected(ra, rb)));
+}
+// Three or four players: every pair is a mini Elo match (finishing above someone counts as a win),
+// with K split across opponents so one game moves a rating about as much as a two-player game.
+export function eloUpdateMulti(ratings, places, k = 32) {
+  const n = ratings.length;
+  const placeOf = places.map((_, i) => places.indexOf(i));
+  return ratings.map((ra, i) => {
+    let delta = 0;
+    for (let j = 0; j < n; j += 1) {
+      if (j === i) continue;
+      const score = placeOf[i] < placeOf[j] ? 1 : 0;
+      delta += (k / (n - 1)) * (score - eloExpected(ra, ratings[j]));
+    }
+    return Math.round(ra + delta);
+  });
 }
 export function legacyTier(r) {
   if (r >= 1300) return "Hall of Fame";

@@ -1,12 +1,13 @@
 // NFL Auction Draft — UI and game flow.
 import { TEAMS, MODES, getTeam, logoUrl, teamEntries, getEntry } from "./data.mjs";
 import {
-  createGame, applyAction, replayGame, teamUseful, openerOf, declineOutcome, spinnableTeams, cleanName, cleanElo, maxBid, totalOpen, openSlots, canTake, isTaken, lineupEntries,
+  createGame, applyAction, replayGame, teamUseful, openerOf, declineOutcome, nextOpener, auctionRivals, skipsLeft, eloUpdateMulti, MIN_PLAYERS, MAX_PLAYERS, spinnableTeams, cleanName, cleanElo, maxBid, totalOpen, openSlots, canTake, isTaken, lineupEntries,
   eloUpdate, legacyTier, LEGACY_START, STARTING_BUDGET, TOTAL_SLOTS, RESPINS_PER_PLAYER
 } from "./engine.mjs";
 import { hostRoom, joinRoom, makeRoomId } from "./net.mjs";
 import { renderShareCard } from "./share.mjs";
 import { faceUrl, wantFaces, markBroken, initials, teamColor } from "./faces.mjs";
+import { openTutorial, tutorialNeeded } from "./tutorial.mjs";
 
 const root = document.getElementById("app");
 // Where the game lives: /nfl-auction/ inside the PAM site, / on its own site.
@@ -82,6 +83,8 @@ const app = {
   profile: loadProfile(),
   mode: null,
   name2: "",
+  count: 2,
+  names: ["", "", ""],
   role: null, // local | host | guest
   me: 0,
   link: null,
@@ -159,6 +162,20 @@ function ovrClass(o) {
 }
 function pname(i) {
   return app.game ? app.game.players[i].name : "";
+}
+// "Max", "Max and Jordan", "Max, Jordan and Sam"
+function nameList(idxs) {
+  const names = idxs.map((i) => esc(pname(i)));
+  return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+function tutorialUi() {
+  return { face: (e) => faceHtml(e), logo: (id) => logoImg(id, false) };
+}
+// Show the tutorial first when this player hasn't seen it (or hasn't seen the 3-4 player part).
+async function withTutorial(n, finalLabel, then) {
+  const which = tutorialNeeded(n);
+  if (which) await openTutorial(document.getElementById("modal"), { n, which, ui: tutorialUi(), finalLabel });
+  then();
 }
 function canAct(idx) {
   return app.role === "local" || app.me === idx;
@@ -369,12 +386,14 @@ function livePeek(g, player) {
 
 // ---------- flows ----------
 function startLocal() {
-  const n1 = app.profile.name.trim() || "Player 1";
-  const n2 = app.name2.trim() || "Player 2";
-  app.role = "local";
-  app.me = 0;
-  app.room = null;
-  newGame(createGame({ mode: app.mode, players: [{ name: n1 }, { name: n2 }], ranked: false }));
+  const n = Math.max(MIN_PLAYERS, Math.min(MAX_PLAYERS, app.count));
+  const names = [app.profile.name.trim() || "Player 1", ...app.names.slice(0, n - 1).map((v, i) => v.trim() || `Player ${i + 2}`)];
+  withTutorial(n, "Start the draft", () => {
+    app.role = "local";
+    app.me = 0;
+    app.room = null;
+    newGame(createGame({ mode: app.mode, players: names.map((name) => ({ name })), ranked: false }));
+  });
 }
 
 function startHosting() {
@@ -570,11 +589,13 @@ function renderHome() {
       <div><div class="label" id="era-label">Roster era</div>${eraPicker()}
         <p class="hint ${app.mode ? "" : "warn"}" id="era-hint">${app.mode ? `${MODES[app.mode].label} rosters selected.` : "Pick Current or All-Time. The game never picks for you."}</p></div>
       <button class="btn primary big block" data-act="host" ${ready ? "" : "disabled"}>Challenge a friend online</button>
-      <details>
+      <details ${app.ui.localOpen ? "open" : ""} id="local-box">
         <summary class="small muted" style="cursor:pointer">Play on this device instead (unranked)</summary>
-        <div class="row" style="margin-top:10px">
-          <input class="text" id="name2" maxlength="20" placeholder="Player 2 name" value="${esc(app.name2)}" style="flex:1;min-width:160px" />
-          <button class="btn" data-act="local" ${ready ? "" : "disabled"}>Start</button>
+        <div class="stack local-setup">
+          <div><div class="label" id="count-label">Players</div>
+            <div class="seg" role="group" aria-labelledby="count-label">${[2, 3, 4].map((k) => `<button data-act="count" data-v="${k}" aria-pressed="${app.count === k}">${k}</button>`).join("")}</div></div>
+          ${app.names.slice(0, app.count - 1).map((v, i) => `<label class="field"><span>Player ${i + 2}</span><input class="text" id="pname-${i}" data-pname="${i}" maxlength="20" autocomplete="off" placeholder="Player ${i + 2} name" value="${esc(v)}" /></label>`).join("")}
+          <button class="btn block" data-act="local" ${ready ? "" : "disabled"}>Start a ${app.count}-player draft</button>
         </div>
       </details>
       <a class="btn ghost block linkbtn" href="${BASE}tester/">Practice vs the computer</a>
@@ -585,12 +606,13 @@ function renderHome() {
       <section class="card"><h3 style="margin-bottom:10px">How it plays</h3>
         <ol class="rules">
           <li><b>Spin</b> the wheel to land on one of the 32 teams and see its roster with overalls.</li>
-          <li>Players <b>take turns opening the bidding</b> for that team's pick, or <b>pass</b> and let the other player open it.</li>
-          <li>The other player <b>raises or passes</b>. The winner <b>chooses any player</b> on that team who fits their lineup.</li>
+          <li>The spinner <b>opens the bidding</b> for that team's pick, or <b>passes</b> it to the next player.</li>
+          <li>Everyone else <b>raises or passes</b> in turn. The last bidder left <b>chooses any player</b> on that team who fits their lineup.</li>
           <li>Fill <b>QB, RB, 3 WR, TE, O-Line, K and Defense</b> with $${STARTING_BUDGET}. You always keep $1 per empty slot.</li>
-          <li>Then a <b>head-to-head game</b>, a <b>17-game season</b> against the real NFL, and the <b>playoffs</b>.</li>
-          <li><b>Winner:</b> whoever goes further in the playoffs. Tied? Better record, then the head-to-head.</li>
-        </ol></section>
+          <li>Then a <b>head-to-head game</b> (a round robin with 3 or 4 players), a <b>17-game season</b> against the real NFL, and the <b>playoffs</b>.</li>
+          <li><b>Winner:</b> the deepest playoff run. Tied? Better record, then head-to-head.</li>
+        </ol>
+        <button class="btn block" data-act="tutorial" style="margin-top:14px">Show me how to play</button></section>
     </aside>
   </div>`;
 }
@@ -672,7 +694,9 @@ function renderGame() {
   document.getElementById("game-chips").innerHTML = `<span class="chip">${MODES[g.mode].label} rosters</span>${app.role === "local" ? "" : `<span class="chip">${g.ranked ? "Ranked" : "Unranked"}</span>`}`;
   const net = document.getElementById("net-status");
   if (net) net.innerHTML = statusChip();
-  document.getElementById("players").innerHTML = playersHtml(g);
+  const playersEl = document.getElementById("players");
+  playersEl.className = `players n${g.players.length}`;
+  playersEl.innerHTML = playersHtml(g);
   if (g.phase === "draft") renderDraft(g);
   else renderResults(g);
 }
@@ -684,8 +708,8 @@ function teamAvg(p) {
 }
 function avgHtml(g, i) {
   const mine = teamAvg(g.players[i]);
-  const theirs = teamAvg(g.players[1 - i]);
-  const lead = mine != null && theirs != null && mine > theirs;
+  const others = g.players.map((p, k) => (k === i ? null : teamAvg(p))).filter((v) => v != null);
+  const lead = mine != null && others.length > 0 && mine > Math.max(...others);
   return `<div class="avg ${lead ? "lead" : ""}" title="Average overall of drafted players"><b>${mine == null ? "—" : mine.toFixed(1)}</b><span>Avg OVR</span></div>`;
 }
 
@@ -704,7 +728,7 @@ function playersHtml(g) {
         } else lineup.push(`<div class="slot empty"><span class="pos">${pos}</span><span class="who">—</span></div>`);
       }
       const you = app.role !== "local" && app.me === i ? " (you)" : "";
-      return `<div class="pbox p${i} ${acting === i ? "active" : ""}">
+      return `<div class="pbox p${i} ${acting === i ? "active" : ""}" aria-current="${acting === i ? "true" : "false"}">
         <div class="top"><div class="nm">${esc(p.name)}${you}</div><div class="top-right">${avgHtml(g, i)}<div class="money">$${p.budget}</div></div></div>
         <div class="sub">${totalOpen(p) ? `<span>${totalOpen(p)} of ${TOTAL_SLOTS} open</span><span>Max bid $${maxBid(p)}</span>` : "<span>Lineup full</span>"}${g.ranked ? `<span>Legacy ${p.elo}</span>` : ""}</div>
         <div class="slots">${lineup.join("")}</div>
@@ -779,15 +803,20 @@ function popupFor(g) {
     if (!canAct(t) || lastBy === t) return null;
     const max = maxBid(g.players[t]);
     const steps = [1, 2, 5].map((d) => a.high + d).filter((v) => v <= max);
+    const dropped = last.type === "pass";
     const verb = last.type === "open" ? `opened the ${team} pick at` : "raised to";
-    const title = last.type === "open" ? `${esc(pname(lastBy))} opened at $${a.high}` : `${esc(pname(lastBy))} outbid ${local ? esc(pname(t)) : "you"}!`;
+    const title = dropped
+      ? `${esc(pname(lastBy))} dropped out`
+      : last.type === "open" ? `${esc(pname(lastBy))} opened at $${a.high}` : `${esc(pname(lastBy))} outbid ${local ? esc(pname(t)) : "you"}!`;
+    const lead = dropped ? `${esc(pname(a.leader))} leads at <b class="gold">$${a.high}</b>.` : `${esc(pname(lastBy))} ${verb} <b class="gold">$${a.high}</b>.`;
+    const lastOne = g.players.length === 2 || auctionRivals(g).length <= 1;
     return {
       key: `bid:${g.rev}`,
       tone: "alert",
       html: `${logo}<h3>${title}</h3>
-        <p>${esc(pname(lastBy))} ${verb} <b class="gold">$${a.high}</b>. ${local ? `${esc(pname(t))}, want` : "Want"} to go up? You can bid up to $${max}.</p>
+        <p>${lead} ${local ? `${esc(pname(t))}, want` : "Want"} to go up? You can bid up to $${max}.</p>
         <div class="pop-actions">${steps.map((v, i) => `<button class="btn ${i === 0 ? "primary" : ""}" data-act="raise" data-v="${v}">Raise to $${v}</button>`).join("")}</div>
-        <button class="btn danger block" data-act="pass">Pass · ${esc(pname(a.leader))} gets it at $${a.high}</button>
+        <button class="btn danger block" data-act="pass">${lastOne ? `Pass · ${esc(pname(a.leader))} gets it at $${a.high}` : `Pass · drop out at $${a.high}`}</button>
         <button class="btn ghost block" data-act="pop-focus">Pick my own amount</button>`
     };
   }
@@ -799,8 +828,8 @@ function popupFor(g) {
       return {
         key: `handoff:${g.rev}`,
         tone: "alert",
-        html: `${logo}<h3>${esc(pname(g.starter))} passed</h3>
-          <p>Nobody has bid on the ${team} pick. ${you(o)} can open the bidding, or pass and it goes unclaimed.</p>
+        html: `${logo}<h3>${nameList(g.declined || [g.starter])} passed</h3>
+          <p>Nobody has bid on the ${team} pick. ${you(o)} can open the bidding, or pass${outcome === "handoff" ? ` and ${esc(pname(nextOpener(g)))} gets the chance` : " and it goes unclaimed"}.</p>
           <div class="pop-actions"><button class="btn primary" data-act="open-bid" data-v="1">Open at $1</button><button class="btn" data-act="pop-focus">Pick an amount</button></div>
           ${outcome ? `<button class="btn ghost block" data-act="decline">Pass on it too</button>` : ""}`
       };
@@ -966,11 +995,11 @@ function entryStatus(g, e) {
     return { text: `${p.name} · $${slot ? slot.price : "?"}`, cls: `p${owner - 1}`, taken: true };
   }
   if (isTaken(g, e)) return { text: "Already drafted", cls: "", taken: true };
-  const need = g.players.map((p) => openSlots(p, e.pos) > 0 && maxBid(p) >= 1);
-  if (need[0] && need[1]) return { text: "Both need", cls: "" };
-  if (need[0]) return { text: `${g.players[0].name} needs`, cls: "p0" };
-  if (need[1]) return { text: `${g.players[1].name} needs`, cls: "p1" };
-  return { text: "No open slot", cls: "" };
+  const need = g.players.map((p, i) => (openSlots(p, e.pos) > 0 && maxBid(p) >= 1 ? i : -1)).filter((i) => i >= 0);
+  if (!need.length) return { text: "No open slot", cls: "" };
+  if (need.length === g.players.length) return { text: g.players.length === 2 ? "Both need" : "Everyone needs", cls: "" };
+  if (need.length === 1) return { text: `${g.players[need[0]].name} needs`, cls: `p${need[0]}` };
+  return { text: `${need.length} players need`, cls: "" };
 }
 
 function rosterList(g) {
@@ -1007,7 +1036,6 @@ function entryCard(e, right = "") {
 
 function openPanel(g) {
   const s = openerOf(g);
-  const opp = 1 - s;
   const handed = s !== g.starter;
   if (!canAct(s)) {
     const peek = livePeek(g, s);
@@ -1019,14 +1047,18 @@ function openPanel(g) {
   }
   const max = maxBid(g.players[s]);
   app.ui.bid = Math.max(1, Math.min(max, app.ui.bid || 1));
-  const oppUseful = teamUseful(g, opp, g.team) && maxBid(g.players[opp]) >= 2;
+  const rivals = g.players.map((_, i) => i).filter((i) => i !== s && !(g.declined || []).includes(i) && teamUseful(g, i, g.team) && maxBid(g.players[i]) >= 2);
   const who = app.role === "local" ? ` (${esc(pname(s))})` : "";
   const outcome = declineOutcome(g);
+  const next = outcome === "handoff" ? nextOpener(g) : null;
+  const left = skipsLeft(g);
   const passBtn = outcome
-    ? `<button class="btn block" data-act="decline">Pass · ${outcome === "handoff" ? `${esc(pname(opp))} can open instead` : "nobody takes this pick"}</button>`
-    : `<p class="hint">Too few teams are left on the wheel to pass, so this pick has to be opened.</p>`;
+    ? `<button class="btn block" data-act="decline">Pass · ${outcome === "handoff" ? `${esc(pname(next))} can open instead` : "nobody takes this pick"}</button>${
+        outcome === "skip" && left != null ? `<p class="hint">${left} unclaimed pick${left === 1 ? "" : "s"} left this draft.</p>` : ""
+      }`
+    : `<p class="hint">${left === 0 ? "This draft is out of unclaimed picks" : "Too few teams are left on the wheel to pass"}, so this pick has to be opened.</p>`;
   return `<div class="stack">
-    ${handed ? `<p class="choose-line"><b>${esc(pname(g.starter))}</b> passed. ${app.role === "local" ? esc(pname(s)) : "You"} can open the bidding, or pass too.</p>` : ""}
+    ${handed ? `<p class="choose-line"><b>${nameList(g.declined || [g.starter])}</b> passed. ${app.role === "local" ? esc(pname(s)) : "You"} can open the bidding, or pass too.</p>` : ""}
     ${pickCard(g)}
     <div class="row" style="justify-content:space-between">
       <div class="stepper"><button data-act="bid-dec" aria-label="Lower opening bid">−</button><output id="bid-out">$${app.ui.bid}</output><button data-act="bid-inc" aria-label="Raise opening bid">+</button></div>
@@ -1035,9 +1067,11 @@ function openPanel(g) {
     <button class="btn primary big block" data-act="open-bid">Open bidding at $${app.ui.bid}${who}</button>
     ${passBtn}
     <p class="hint">${
-      oppUseful
-        ? `${esc(pname(opp))} can raise up to $${maxBid(g.players[opp])}. Win it and you choose any player here who fits your lineup.`
-        : `${esc(pname(opp))} has no use for anyone on this team, so the pick is yours at your opening price. Open at $1.`
+      rivals.length === 1
+        ? `${esc(pname(rivals[0]))} can raise up to $${maxBid(g.players[rivals[0]])}. Win it and you choose any player here who fits your lineup.`
+        : rivals.length
+          ? `${nameList(rivals)} can bid against you. Win it and you choose any player here who fits your lineup.`
+          : `Nobody else can use anyone on this team, so the pick is yours at your opening price. Open at $1.`
     }</p>
   </div>`;
 }
@@ -1063,7 +1097,7 @@ function bidPanel(g) {
   const a = g.auction;
   const t = a.turn;
   const leader = esc(pname(a.leader));
-  const hist = a.history.map((h) => `<span class="p${h.p}">${esc(pname(h.p))} $${h.bid}</span>`).join("");
+  const hist = a.history.map((h) => `<span class="p${h.p}">${esc(pname(h.p))} ${h.pass ? "out" : `$${h.bid}`}</span>`).join("");
   let controls;
   if (canAct(t)) {
     const max = maxBid(g.players[t]);
@@ -1075,7 +1109,7 @@ function bidPanel(g) {
         <div class="stepper"><button data-act="raise-dec" aria-label="Lower raise">−</button><output>$${app.ui.raise}</output><button data-act="raise-inc" aria-label="Increase raise">+</button></div>
         <div class="row">${quick}</div></div>
       <button class="btn primary big block" data-act="raise">Raise to $${app.ui.raise}${who}</button>
-      <button class="btn danger block" data-act="pass">Pass · ${leader} wins it at $${a.high}</button>
+      <button class="btn danger block" data-act="pass">${g.players.length === 2 || auctionRivals(g).length <= 1 ? `Pass · ${leader} wins it at $${a.high}` : `Pass · drop out at $${a.high}`}</button>
       <p class="hint">You can bid up to $${max} (you keep $1 for each other empty slot).</p>`;
   } else {
     const peek = livePeek(g, t);
@@ -1219,10 +1253,13 @@ function applyLegacy(g) {
   const key = `${g.seed}:${g.players.map((p) => p.name).join("|")}`;
   const res = g.results;
   const score = res.winner === me ? 1 : 0;
-  const pm = g.players[me].elo;
-  const po = g.players[1 - me].elo;
-  const myDelta = eloUpdate(pm, po, score) - pm;
-  const oppDelta = eloUpdate(po, pm, 1 - score) - po;
+  const elos = g.players.map((p) => p.elo);
+  const after = eloUpdateMulti(elos, res.places);
+  const pm = elos[me];
+  const myDelta = after[me] - pm;
+  const others = g.players.map((p, i) => ({ i, name: p.name, before: elos[i], after: after[i] })).filter((x) => x.i !== me);
+  const po = others[0].before;
+  const oppDelta = others[0].after - po;
   const prof = app.profile;
   let entry = prof.history.find((h) => h.key === key);
   if (!entry) {
@@ -1235,12 +1272,12 @@ function applyLegacy(g) {
     const season = res.seasons[me];
     if (season.finishLevel > 0) prof.playoffs += 1;
     if (season.finishLevel === 5) prof.titles += 1;
-    entry = { key, date: new Date().toISOString(), opp: g.players[1 - me].name, oppElo: po, mode: g.mode, result: score ? "W" : "L", before, after: prof.elo, delta: myDelta };
+    entry = { key, date: new Date().toISOString(), opp: others.map((x) => x.name).join(", "), oppElo: po, mode: g.mode, result: score ? "W" : "L", place: res.places.indexOf(me) + 1, players: g.players.length, before, after: prof.elo, delta: myDelta };
     prof.history.unshift(entry);
     prof.history = prof.history.slice(0, 50);
     saveProfile();
   }
-  return { before: entry.before, after: entry.after, tier: legacyTier(entry.after), oppBefore: po, oppAfter: po + oppDelta };
+  return { before: entry.before, after: entry.after, tier: legacyTier(entry.after), oppBefore: po, oppAfter: po + oppDelta, others };
 }
 
 function renderResults(g) {
@@ -1259,10 +1296,10 @@ function renderResults(g) {
   const stage = app.ui.stage;
   const steps = `<div class="steps">${[0, 1, 2].map((i) => `<span class="${i <= stage ? "on" : ""}"></span>`).join("")}</div>`;
   let body = "";
-  if (stage === 0) body = showdownHtml(g, res) + `<button class="btn primary big block" data-act="stage" data-v="1" style="margin-top:14px">Simulate the 17-game season →</button>`;
+  if (stage === 0) body = (res.showdown ? showdownHtml(g, res) : roundRobinHtml(g, res)) + `<button class="btn primary big block" data-act="stage" data-v="1" style="margin-top:14px">Simulate the 17-game season →</button>`;
   if (stage === 1) body = seasonHtml(g, res) + `<button class="btn primary big block" data-act="stage" data-v="2" style="margin-top:14px">Simulate the playoffs →</button>`;
   if (stage === 2) body = finalHtml(g, res);
-  const titles = ["The Showdown", "The Season", "The Playoffs"];
+  const titles = [res.showdown ? "The Showdown" : "Round Robin", "The Season", "The Playoffs"];
   view.innerHTML = `<div class="results-head"><h1 style="font-size:clamp(32px,6vw,52px)">${titles[stage]}</h1>${steps}</div>${body}`;
 }
 
@@ -1280,8 +1317,29 @@ function showdownHtml(g, res) {
       ${side(1)}
     </div>
     <table class="qtable"><thead><tr><th></th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>T</th></tr></thead><tbody>${qrow(0)}${qrow(1)}</tbody></table>
-    <ul class="plays">${plays || `<li class="muted" style="opacity:1">A defensive slugfest — no scoring plays.</li>`}</ul>
+    <ul class="plays">${plays || `<li class="muted" style="opacity:1">A defensive slugfest. No scoring plays.</li>`}</ul>
     <p class="hint" style="margin-top:12px">${esc(g.players[sd.winner].name)} takes the head-to-head${sd.ot ? " in overtime" : ""}. Now both teams play a full season against the real NFL (${esc(g.players[0].name)} in the AFC, ${esc(g.players[1].name)} in the NFC).</p>
+  </section>`;
+}
+
+// Three or four players: everyone plays everyone once before the season.
+function roundRobinHtml(g, res) {
+  const rr = res.roundRobin;
+  const order = rr.table.slice().sort((x, y) => y.w + y.t / 2 - (x.w + x.t / 2) || y.pf - y.pa - (x.pf - x.pa));
+  const rows = order
+    .map((r) => `<tr><td><span class="dot-p p${r.p}" aria-hidden="true"></span>${esc(g.players[r.p].name)}</td><td>${r.w}-${r.l}${r.t ? `-${r.t}` : ""}</td><td class="muted">${r.pf - r.pa >= 0 ? "+" : ""}${r.pf - r.pa}</td><td class="muted">${res.ratings[r.p].ovr}</td></tr>`)
+    .join("");
+  const games = rr.games
+    .map((x, k) => {
+      const tie = x.winner == null;
+      const side = (i, pts) => `<span class="${x.winner === i ? "won" : ""}"><span class="dot-p p${i}" aria-hidden="true"></span>${esc(g.players[i].name)} <b>${pts}</b></span>`;
+      return `<li style="animation-delay:${k * 120}ms">${side(x.a, x.score[0])}<span class="muted">${tie ? "tie" : "vs"}</span>${side(x.b, x.score[1])}</li>`;
+    })
+    .join("");
+  return `<section class="card">
+    <table class="standings rr"><thead><tr><th>Team</th><th>W-L</th><th>Diff</th><th>OVR</th></tr></thead><tbody>${rows}</tbody></table>
+    <ul class="rr-games">${games}</ul>
+    <p class="hint" style="margin-top:12px">Round-robin record breaks ties at the end. Now every team plays a full season against the real NFL (${g.players.map((p, i) => `${esc(p.name)} in the ${res.seasons[i].conf}`).join(", ")}).</p>
   </section>`;
 }
 
@@ -1289,9 +1347,9 @@ function seasonHtml(g, res) {
   const card = (i) => {
     const s = res.seasons[i];
     const weeks = s.games.map((w, k) => `<div class="wk ${w.res}" style="animation-delay:${k * 60}ms" title="Week ${w.week}: ${esc(w.oppName)} ${w.us}-${w.them}">${miniLogo(w.opp.startsWith("U") ? null : w.opp)}${w.res}<small>${esc(w.oppName)}</small></div>`).join("");
-    const fin = s.seed ? `<span class="finish in">${s.conf} #${s.seed} seed — in the playoffs</span>` : `<span class="finish out">Missed the playoffs (${s.conf} #${s.rank})</span>`;
+    const fin = s.seed ? `<span class="finish in">In the playoffs as the ${s.conf} #${s.seed} seed</span>` : `<span class="finish out">Missed the playoffs (${s.conf} #${s.rank})</span>`;
     return `<section class="card season p${i}">
-      <h3><span style="color:var(--p${i})">${esc(g.players[i].name)}</span><span class="muted small">${s.conf}</span></h3>
+      <h3><span class="pname p${i}">${esc(g.players[i].name)}</span><span class="muted small">${s.conf}</span></h3>
       <div class="row" style="margin-top:6px;align-items:baseline"><span class="record">${s.w}-${s.l}${s.t ? `-${s.t}` : ""}</span><span class="muted small">PF ${s.pf} · PA ${s.pa}</span></div>
       <div class="weeks">${weeks}</div>
       ${fin}
@@ -1304,7 +1362,7 @@ function seasonHtml(g, res) {
     });
     return `<section class="card"><h3 style="margin-bottom:8px">${conf} standings</h3><table class="standings"><tbody>${rows.join("")}</tbody></table><p class="hint" style="margin-top:6px">Top 7 make the playoffs. #1 seed gets a bye.</p></section>`;
   };
-  return `<div class="two">${card(0)}${card(1)}</div><div class="two" style="margin-top:14px">${table("AFC")}${table("NFC")}</div>`;
+  return `<div class="two">${g.players.map((_, i) => card(i)).join("")}</div><div class="two" style="margin-top:14px">${table("AFC")}${table("NFC")}</div>`;
 }
 
 function finalHtml(g, res) {
@@ -1322,9 +1380,9 @@ function finalHtml(g, res) {
       })
       .join("");
     const cls = s.finishLevel === 5 ? "champ" : s.finishLevel > 0 ? "in" : "out";
-    return `<section class="card"><h3 style="color:var(--p${i})">${esc(g.players[i].name)}</h3>
+    return `<section class="card"><h3 class="pname p${i}">${res.places.length > 2 ? `${res.places.indexOf(i) + 1}. ` : ""}${esc(g.players[i].name)}</h3>
       <div class="muted small">${s.w}-${s.l}${s.t ? `-${s.t}` : ""} · ${s.seed ? `${s.conf} #${s.seed} seed` : `${s.conf} #${s.rank}`}</div>
-      <div class="finish ${cls}" style="margin:8px 0">${s.finishLevel === 5 ? "🏆 " : ""}${esc(s.finish)}</div>
+      <div class="finish ${cls}" style="margin:8px 0">${esc(s.finish)}</div>
       ${games || `<p class="muted small">Watched the playoffs from home.</p>`}</section>`;
   };
   const sb = res.playoffGames.find((p) => p.round === 3);
@@ -1333,8 +1391,12 @@ function finalHtml(g, res) {
   const legacyHtml = L
     ? `<div class="row" style="justify-content:center;margin-top:10px;gap:18px">
         <span>Your legacy: <b>${L.before}</b> → <b>${L.after}</b> <span class="delta ${L.after >= L.before ? "up" : "down"}">${L.after >= L.before ? "+" : ""}${L.after - L.before}</span></span>
-        <span class="muted">${esc(g.players[1 - app.me].name)}: ${L.oppBefore} → ${L.oppAfter}</span></div>`
+        ${(L.others || []).map((o) => `<span class="muted">${esc(o.name)}: ${o.before} → ${o.after}</span>`).join("")}</div>`
     : `<p class="muted small" style="margin-top:8px">Same-device games are unranked.</p>`;
+  const many = res.places.length > 2;
+  const placesHtml = many
+    ? `<ol class="places">${res.places.map((i, k) => `<li class="p${i}"><b>${k + 1}</b><span class="pname p${i}">${esc(g.players[i].name)}</span><span class="muted">${esc(res.seasons[i].finish)}</span>${k < res.places.length - 1 ? `<span class="small muted why">${esc(res.placeReasons[k])}</span>` : ""}</li>`).join("")}</ol>`
+    : "";
   let again = "";
   if (app.role === "guest") {
     again = `<button class="btn block" data-act="ask-rematch">Ask for a rematch</button>`;
@@ -1343,12 +1405,12 @@ function finalHtml(g, res) {
     again = `<div class="row"><button class="btn green" style="flex:1" data-act="rematch" data-mode="${g.mode}">Rematch · ${MODES[g.mode].label}</button><button class="btn" style="flex:1" data-act="rematch" data-mode="${other}">Rematch · ${MODES[other].label}</button></div>`;
   }
   return `<section class="banner">
-      <div class="small muted" style="text-transform:uppercase;letter-spacing:.1em;font-weight:700">Matchup winner</div>
-      <h2>${esc(g.players[w].name)} wins</h2>
-      <div class="muted">${esc(res.reason)} · Showdown ${res.showdown.score[0]}-${res.showdown.score[1]}</div>
+      <h2>${esc(g.players[w].name)} wins the draft</h2>
+      <div class="muted">${esc(res.reason)}${res.showdown ? ` · Showdown ${res.showdown.score[0]}-${res.showdown.score[1]}` : ""}</div>
+      ${placesHtml}
       ${legacyHtml}
     </section>
-    <div class="two" style="margin-top:14px">${path(0)}${path(1)}</div>
+    <div class="two" style="margin-top:14px">${res.places.map((i) => path(i)).join("")}</div>
     <section class="card" style="margin-top:14px;text-align:center">
       <div class="small muted" style="text-transform:uppercase;letter-spacing:.08em;font-weight:700">Super Bowl</div>
       <div style="font-family:var(--head);font-size:26px;text-transform:uppercase">${esc(sb.homeName)} ${sb.score[0]} – ${sb.score[1]} ${esc(sb.awayName)}${sb.ot ? " (OT)" : ""}</div>
@@ -1406,6 +1468,7 @@ root.addEventListener("input", (e) => {
     if (acc) acc.disabled = !ready;
   }
   if (e.target.id === "name2") app.name2 = e.target.value.slice(0, 20);
+  if (e.target.dataset && e.target.dataset.pname != null) app.names[Number(e.target.dataset.pname)] = e.target.value.slice(0, 20);
 });
 
 document.addEventListener("click", async (e) => {
@@ -1445,6 +1508,15 @@ document.addEventListener("click", async (e) => {
     case "local":
       if (!app.mode) return toast("Pick Current or All-Time first");
       startLocal();
+      break;
+    case "count":
+      app.count = Number(btn.dataset.v);
+      app.ui.localOpen = true;
+      renderHome();
+      root.querySelector(`[data-act="count"][data-v="${app.count}"]`)?.focus();
+      break;
+    case "tutorial":
+      openTutorial(document.getElementById("modal"), { n: app.count, which: "full", ui: tutorialUi(), finalLabel: "Done" });
       break;
     case "copy-link":
       try {
@@ -1580,8 +1652,11 @@ document.addEventListener("click", async (e) => {
   }
 });
 
+document.addEventListener("toggle", (e) => {
+  if (e.target.id === "local-box") app.ui.localOpen = e.target.open;
+}, true);
 document.getElementById("modal").addEventListener("click", (e) => {
-  if (e.target.id === "modal") e.target.hidden = true;
+  if (e.target.id === "modal" && !e.target.querySelector(".tut")) e.target.hidden = true;
 });
 
 // ---------- boot ----------

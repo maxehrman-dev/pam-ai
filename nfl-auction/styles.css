@@ -14,6 +14,8 @@
   --red: #f87171;
   --p0: #38bdf8;
   --p1: #fb923c;
+  --p2: #2dd4bf;
+  --p3: #f472b6;
   --head: "Oswald", "Impact", "Arial Narrow", sans-serif;
   --body: "Inter", "Helvetica Neue", Arial, sans-serif;
   color-scheme: dark;
@@ -358,3 +360,89 @@ details > summary { min-height: 44px; display: flex; align-items: center; gap: 6
 .pop-pick { display: flex; align-items: center; gap: 12px; }
 @keyframes pop-in { from { opacity: 0; transform: translateY(12px) scale(0.97); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .popup .pop-card { animation: none; } }
+
+/* Players 3 and 4 (generated from the player 2 rules above) */
+.pcard.p2 { border-top-color: var(--p2); }
+.pcard.p3 { border-top-color: var(--p3); }
+.pbox.p2 { border-left-color: var(--p2); }
+.pbox.p3 { border-left-color: var(--p3); }
+.prow .st.p2 { color: var(--p2); }
+.prow .st.p3 { color: var(--p3); }
+.history span.p2 { color: var(--p2); }
+.history span.p3 { color: var(--p3); }
+.live.p2 .auction-card { box-shadow: inset 0 0 0 2px var(--p2); }
+.live.p3 .auction-card { box-shadow: inset 0 0 0 2px var(--p3); }
+.prow.eyed.p2 { border-color: var(--p2); }
+.prow.eyed.p3 { border-color: var(--p3); }
+.scoreboard .side.p2 .nm { color: var(--p2); }
+.scoreboard .side.p3 .nm { color: var(--p3); }
+.plays li.p2 .t { color: var(--p2); }
+.plays li.p3 .t { color: var(--p3); }
+
+/* Player colors as one token per player, for names, dots and lists */
+.pname.p0, .places .pname.p0 { color: var(--p0); }
+.pname.p1, .places .pname.p1 { color: var(--p1); }
+.pname.p2, .places .pname.p2 { color: var(--p2); }
+.pname.p3, .places .pname.p3 { color: var(--p3); }
+.dot-p { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: middle; background: var(--p0); }
+.dot-p.p1 { background: var(--p1); } .dot-p.p2 { background: var(--p2); } .dot-p.p3 { background: var(--p3); }
+.pbox.p2 { border-left-color: var(--p2); } .pbox.p3 { border-left-color: var(--p3); }
+
+/* 3 and 4 player boards */
+.players.n3 { grid-template-columns: repeat(3, 1fr); }
+.players.n4 { grid-template-columns: repeat(4, 1fr); }
+.players.n3 .slots, .players.n4 .slots { grid-template-columns: 1fr 1fr; }
+.players.n4 .pbox .money { font-size: 24px; }
+@media (max-width: 720px) {
+  .players.n3, .players.n4 { grid-template-columns: 1fr 1fr; }
+  /* On phones the lineup grids would crowd out the draft: show money, slots left and average instead. */
+  .players.n3 .slots, .players.n4 .slots { display: none; }
+  .players.n3 .pbox, .players.n4 .pbox { padding: 8px 10px; }
+}
+
+/* Player count picker */
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.seg button { min-width: 56px; min-height: 44px; padding: 8px 16px; background: transparent; border: 0; font-weight: 700; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--gold); color: #1a1400; }
+.local-setup { margin-top: 12px; }
+
+/* Round robin */
+.standings.rr th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 700; padding: 4px 6px; }
+.rr-games { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
+.rr-games li { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; background: var(--bg2); border-radius: 12px; padding: 10px 12px; font-variant-numeric: tabular-nums; opacity: 0; animation: rise 0.25s ease-out forwards; }
+.rr-games li > span:last-child { text-align: right; }
+.rr-games .won b { color: var(--gold); }
+
+/* Final places */
+.places { list-style: none; padding: 0; margin: 14px auto 0; max-width: 520px; display: grid; gap: 8px; text-align: left; }
+.places li { display: grid; grid-template-columns: 32px 1fr auto; gap: 4px 10px; align-items: baseline; background: var(--bg2); border-radius: 12px; padding: 10px 12px; }
+.places li b { font-family: var(--head); font-size: 22px; }
+.places .why { grid-column: 2 / -1; }
+
+/* Tutorial */
+.modal .sheet.tut { width: min(480px, 100%); display: grid; gap: 12px; }
+.tut-top { display: flex; justify-content: space-between; align-items: center; }
+.tut-skip { background: none; border: 0; color: var(--muted); font-weight: 600; min-height: 44px; padding: 0 4px; text-decoration: underline; text-underline-offset: 3px; }
+.tut-pic { background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 8px; pointer-events: none; user-select: none; }
+.tut-pic .prow { cursor: default; }
+.tut h3 { font-size: 22px; }
+.tut p { margin: 0; color: var(--muted); line-height: 1.5; }
+.tut-btn { border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; text-align: center; font-weight: 700; background: var(--card2); }
+.tut-btn.primary { background: var(--gold); color: #1a1400; border-color: transparent; }
+.tut-key { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--card2); font-weight: 700; }
+.tut-row { display: flex; justify-content: center; }
+.tut-dots { display: flex; gap: 6px; justify-content: center; }
+.tut-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.tut-dots span.on { background: var(--gold); }
+.tut-nav { display: flex; justify-content: space-between; gap: 8px; }
+.tut-nav .btn { min-width: 120px; }
+.tut-pbox { border-left-color: var(--gold); }
+.tut-flow { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; counter-reset: flow; }
+.tut-flow li { display: grid; gap: 2px; background: var(--card2); border-radius: 10px; padding: 10px 12px; }
+.tut-flow span { color: var(--muted); font-size: 13px; }
+.tut-table { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; }
+.tut-table .seat { font-weight: 700; padding: 6px 10px; border-radius: 10px; background: var(--card2); }
+.tut-table .seat.p0 { color: var(--p0); } .tut-table .seat.p1 { color: var(--p1); } .tut-table .seat.p2 { color: var(--p2); } .tut-table .seat.p3 { color: var(--p3); }
+.tut-table .arrow { color: var(--muted); }
+.nm-lg { font-size: 18px; display: block; }
