@@ -562,10 +562,6 @@ input:disabled {
   color: var(--mint-5);
 }
 
-.legal-disclaimer-banner strong {
-  color: var(--mint-2);
-}
-
 .disclaimer-compact {
   display: none;
 }
@@ -8474,6 +8470,7 @@ textarea::placeholder {
 .button-primary,
 .ask-pam-card .decision-question-form .button-primary,
 .ask-pam-card.decision-ask-card .decision-question-form .button-primary,
+.inline-action-button,
 .workspace-tab.active,
 .auth-switch.active,
 .theme-toggle-row button.active,
