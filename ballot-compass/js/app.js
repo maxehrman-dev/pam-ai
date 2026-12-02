@@ -430,7 +430,7 @@ function viewIntro() {
     title: null,
     html: `
     <div class="intro measure">
-      <h1 tabindex="-1">See where the 2028 contenders stand on what matters to you</h1>
+      <h1 tabindex="-1">See where the 2028 contenders stand on <mark class="hl">what matters to you</mark></h1>
       <p class="lede">Compare yourself with ${state.candidates.length} possible candidates from both parties, issue by issue, with sources.</p>
       <ul class="meta-row">
         <li>${total} issues</li>

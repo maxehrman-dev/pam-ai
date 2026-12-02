@@ -53,8 +53,8 @@ Privacy and Terms are in-app pages (`#privacy`, `#terms`), linked from the foote
 
 - Spacing 4/8/12/16/24/32/48/64; radius 6px for controls, 12px for cards, round for chips.
 - Text never below 12px; body 16px. Serif for headings, system sans for everything else.
-- No gradients, colored side stripes or card shadows. Shadows only on floating layers (glossary popover, dialog).
-- Accent green marks data (score bars, agreement), not chrome. Primary buttons are ink.
+- Pop style: cards and primary buttons get a 2px ink border and a hard offset shadow (`--pop-shadow`), never a soft blurred one. Soft shadows only on floating layers (glossary popover, dialog). No gradients or colored side stripes.
+- Yellow (`--pop`) is the highlighter: your top match, the featured card and key phrases. Green (`--accent`) marks scores, agreement and primary buttons. Party red and blue appear only on candidate tags and badges.
 - Tap targets 44px. Hover styles only on devices with a mouse.
 
 ## Scoring
