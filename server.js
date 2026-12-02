@@ -58,23 +58,13 @@ function sendText(res, statusCode, body, contentType = "text/plain; charset=utf-
   res.end(body);
 }
 
-const APP_CSP =
-  "default-src 'self'; script-src 'self' https://cdn.plaid.com; style-src 'self'; img-src 'self' data: https:; connect-src 'self'; frame-src https://cdn.plaid.com https://*.plaid.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
-// The NFL Auction Draft mini-game loads PeerJS for online play and ESPN team logos and headshots.
-const GAME_CSP =
-  "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self' https://*.peerjs.com wss://*.peerjs.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
-const GAME_DIR = path.join(APP_DIR, "nfl-auction");
-// The vs-computer page is a single self-contained file with its script inline.
-const TESTER_CSP = GAME_CSP.replace("script-src 'self'", "script-src 'self' 'unsafe-inline'");
-const TESTER_DIR = path.join(GAME_DIR, "tester");
-
 function sendFile(res, filePath) {
   try {
     const stat = fs.statSync(filePath);
     const extension = path.extname(filePath).toLowerCase();
-    const csp = filePath.startsWith(TESTER_DIR) ? TESTER_CSP : filePath.startsWith(GAME_DIR) ? GAME_CSP : APP_CSP;
     applySecurityHeaders(res, {
-      "Content-Security-Policy": csp,
+      "Content-Security-Policy":
+        "default-src 'self'; script-src 'self' https://cdn.plaid.com; style-src 'self'; img-src 'self' data: https:; connect-src 'self'; frame-src https://cdn.plaid.com https://*.plaid.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
       "Cross-Origin-Opener-Policy": "same-origin",
       "Cross-Origin-Resource-Policy": "same-origin"
     });
@@ -205,17 +195,13 @@ const server = http.createServer((req, res) => {
       return invokeApiHandler(req, res, pathname, requestUrl);
     }
 
-    // The game uses relative paths, so its folders need a trailing slash.
-    if (req.method === "GET" && (pathname === "/nfl-auction" || pathname === "/nfl-auction/tester")) {
+    // The NFL Auction Draft moved to its own site (same redirects as vercel.json).
+    if (req.method === "GET" && (pathname === "/nfl-auction" || pathname.startsWith("/nfl-auction/"))) {
+      const tester = /^\/nfl-auction\/tester(\/|$)/.test(pathname);
+      const rest = tester ? "?practice=1" : `${pathname.replace(/^\/nfl-auction\/?/, "")}${requestUrl.search}`;
       applySecurityHeaders(res);
-      res.writeHead(302, { Location: `${pathname}/${requestUrl.search}` });
+      res.writeHead(302, { Location: `https://draft-chi-one.vercel.app/${rest}` });
       return res.end();
-    }
-    if (req.method === "GET" && pathname === "/nfl-auction/") {
-      return sendFile(res, path.join(GAME_DIR, "index.html"));
-    }
-    if (req.method === "GET" && pathname === "/nfl-auction/tester/") {
-      return sendFile(res, path.join(TESTER_DIR, "index.html"));
     }
 
     if (req.method === "GET") {
