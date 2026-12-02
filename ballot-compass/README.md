@@ -67,6 +67,7 @@ Privacy and Terms are in-app pages (`#privacy`, `#terms`), linked from the foote
 - **Candidate pages** are player cards: badge, role, status, links, your match and the why, a stat strip (agree/close/differ, known positions, odds), experience, then every issue as a block with your answer beside theirs and the source. Before the survey is finished they show positions and odds only.
 - **Tie-breakers** (`#sharpen`): when the top two are within 5 points (`TIE_THRESHOLD` in `js/scoring.js`), people are offered up to 3 questions on the issues where those two differ most, with the stances shown unnamed. A pick replaces their answer on that issue, and they can re-weight it too. After that the results page links to a side-by-side comparison instead of repeating the questions.
 - Dealbreaker flag: importance Dealbreaker and a gap of 2+ steps.
+- Importance is picked with four pills (Low, Medium, High, Dealbreaker) under each question; Medium is preselected.
 - Each issue offers five positions written as real stances, plus two non-scoring choices: **None of these fit me** (saved as `nofit: true`, and counted in `bc_issue_totals.none_fit` so you can see which issues need better options) and **No opinion / skip**.
 
 ## Collecting answers (optional, anonymous)

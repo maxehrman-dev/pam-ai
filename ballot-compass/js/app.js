@@ -450,7 +450,7 @@ function viewQuestion(n) {
   const ans = state.answers[issue.id];
   const selected = ans ? (ans.value === null ? (ans.nofit ? 'nofit' : 'skip') : String(ans.value)) : '';
   const imp = ans ? ans.importance : DEFAULT_IMPORTANCE;
-  const pct = Math.round(((n - 1) / total) * 100);
+  const pct = Math.round((n / total) * 100);
   const isSkip = selected === 'skip' || selected === 'nofit';
 
   const options = issue.positions.map((p) => `
@@ -464,7 +464,7 @@ function viewQuestion(n) {
     html: `
     <div class="measure">
       <div class="progress">
-        <div class="progress-label"><span>${n} of ${total}</span><a href="#review">All issues</a></div>
+        <div class="progress-label"><span class="progress-count">Issue ${n} of ${total}</span><a href="#review">All issues</a></div>
         <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-width="${pct}"></div></div>
       </div>
       <form id="q-form" data-issue="${esc(issue.id)}" data-n="${n}" novalidate>
@@ -495,9 +495,7 @@ function viewQuestion(n) {
         </fieldset>
         <fieldset class="importance" id="imp-fs" ${isSkip ? 'disabled' : ''}>
           <legend id="imp-legend">How much does it matter?</legend>
-          <output id="imp-out" for="imp" class="importance-value">${importanceLabel(imp)}</output>
-          <input type="range" id="imp" name="importance" min="1" max="4" step="1" value="${imp}" aria-labelledby="imp-legend" aria-valuetext="${importanceLabel(imp)}" aria-describedby="imp-hint">
-          <div class="importance-scale" aria-hidden="true"><span>Low</span><span>Medium</span><span>High</span><span>Dealbreaker</span></div>
+          <div class="imp-pills">${[1, 2, 3, 4].map((v) => `<label class="seg${v === 4 ? ' seg-flag' : ''}"><input type="radio" name="importance" value="${v}" ${v === imp ? 'checked' : ''} aria-describedby="imp-hint"><span>${importanceLabel(v)}</span></label>`).join('')}</div>
           <p class="importance-hint" id="imp-hint">${isSkip ? '' : IMPORTANCE_HINTS[imp]}</p>
         </fieldset>
         <div class="actions actions-split">
@@ -512,7 +510,7 @@ function viewQuestion(n) {
 
 function readQuestionForm(form) {
   const checked = form.querySelector('input[name="position"]:checked');
-  const importance = Number(form.querySelector('#imp').value);
+  const importance = Number(form.querySelector('input[name="importance"]:checked').value);
   if (!checked) return null;
   if (checked.value === 'nofit') return { value: null, importance, nofit: true };
   return { value: checked.value === 'skip' ? null : Number(checked.value), importance };
@@ -522,8 +520,6 @@ function wireQuestion() {
   const form = document.getElementById('q-form');
   const issueId = form.dataset.issue;
   const n = Number(form.dataset.n);
-  const range = form.querySelector('#imp');
-  const out = form.querySelector('#imp-out');
   const hint = form.querySelector('#imp-hint');
   const impFs = form.querySelector('#imp-fs');
   const error = form.querySelector('#q-error');
@@ -533,14 +529,9 @@ function wireQuestion() {
       error.textContent = '';
       const skip = e.target.value === 'skip' || e.target.value === 'nofit';
       impFs.disabled = skip;
-      hint.textContent = skip ? '' : IMPORTANCE_HINTS[Number(range.value)];
+      hint.textContent = skip ? '' : IMPORTANCE_HINTS[Number(form.querySelector('input[name="importance"]:checked').value)];
     }
-  });
-  range.addEventListener('input', () => {
-    const label = importanceLabel(Number(range.value));
-    out.textContent = label;
-    range.setAttribute('aria-valuetext', label);
-    hint.textContent = IMPORTANCE_HINTS[Number(range.value)];
+    if (e.target.name === 'importance') hint.textContent = IMPORTANCE_HINTS[Number(e.target.value)];
   });
   form.querySelector('[data-q-back]').addEventListener('click', () => {
     const a = readQuestionForm(form);
