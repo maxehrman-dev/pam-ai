@@ -21,7 +21,7 @@ cd ballot-compass
 npm test
 ```
 
-There are 29 tests. They cover the scoring formula and score ranges, ranking and sorting, dealbreaker flags, glossary matching, the data files, the market snapshot, and the API. The API tests check validation, consent, origin checks, rate limits, the kill switch, and the exact database calls.
+There are 30 tests. They cover the scoring formula and score ranges, ranking and sorting, dealbreaker flags, glossary matching, the data files, the market snapshot, and the API. The API tests check validation, consent, origin checks, rate limits, the kill switch, and the exact database calls.
 
 ## Files
 
@@ -45,7 +45,7 @@ There are 29 tests. They cover the scoring formula and score ranges, ranking and
 | `robots.txt`, `llms.txt` | Crawlers (AI crawlers included) are welcome; `llms.txt` describes the data and method. |
 | `404.html`, `og-image.png` | Not-found page and the 1200x630 share image. |
 
-Privacy and Terms are in-app pages (`#privacy`, `#terms`), linked from the footer and the consent box. Both are drafts pending legal review.
+Privacy and Terms are in-app pages (`#privacy`, `#terms`), linked from the footer and the tally notice. Both are drafts pending legal review.
 
 ## Design rules
 
@@ -63,9 +63,10 @@ Privacy and Terms are in-app pages (`#privacy`, `#terms`), linked from the foote
 - Alignment = `Σ(weight × match) / Σ(weight)` over issues the user answered and the candidate has a known position on.
 - **Range**: when a candidate has unknown positions on issues the user answered, the card shows "could be X–Y%". X assumes every unknown is a full disagreement and Y a full agreement. The bar is solid to X, shaded to Y, with a tick at the score.
 - Sort by alignment (default) or by issues covered.
-- **Results screen**: the headline names your closest match. The top row shows your overall top 3: a featured card for #1 (why, agree/close/differ/unknown, top issues, odds, experience) with #2 and #3 beside it. A spectrum chart places everyone on one 0-100% line; tapping a dot opens that candidate's card. Below, **By party** shows Democrats and Republicans in two columns side by side, each ranked on its own (cards keep their overall rank number). On phones, where two columns don't fit, a Democrats / Republicans switch shows one party at a time, so you never scroll past one party to reach the other. Tapping a card expands it in place to show everything about that candidate, including all 14 issues with sources. One card is open at a time; Close, Escape or tapping again folds it. Sort and status controls apply to both columns.
+- **Front-runners first**: results default to candidates Kalshi gives 4% or better to win their party's nomination (`FRONT_RUNNER_ODDS` in `js/app.js`), so long shots don't top the list. An **Everyone** switch shows all of them. If the odds file is missing, everyone is shown.
+- **Results screen**: the headline names your closest front-runner (or closest match under Everyone). The top row shows your overall top 3: a featured card for #1 (why, agree/close/differ/unknown, top issues, odds, experience) with #2 and #3 beside it. A spectrum chart places everyone on one 0-100% line; tapping a dot opens that candidate's card. Below, **By party** shows Democrats and Republicans in two columns side by side, each ranked on its own (cards keep their overall rank number). On phones, where two columns don't fit, a Democrats / Republicans switch shows one party at a time, so you never scroll past one party to reach the other. Tapping a card expands it in place to show everything about that candidate, including all 14 issues with sources. One card is open at a time; Close, Escape or tapping again folds it. Sort and status controls apply to both columns.
 - **Candidate pages** are player cards: badge, role, status, links, your match and the why, a stat strip (agree/close/differ, known positions, odds), experience, then every issue as a block with your answer beside theirs and the source. Before the survey is finished they show positions and odds only.
-- **Tie-breakers** (`#sharpen`): when the top two are within 5 points (`TIE_THRESHOLD` in `js/scoring.js`), people are offered up to 3 questions on the issues where those two differ most, with the stances shown unnamed. A pick replaces their answer on that issue, and they can re-weight it too. After that the results page links to a side-by-side comparison instead of repeating the questions.
+- **Tie-breakers** (`#sharpen`): when the top two are within 5 points (`TIE_THRESHOLD` in `js/scoring.js`), people get up to 3 "Which matters more to you?" questions, each pairing an issue where they're closer to one candidate with an issue where they're closer to the other (`priorityPairs`). Answers never change; a pick only raises how much that issue counts (`applyPriority`). If no such pair exists the step is skipped. After that the results page links to a side-by-side comparison instead.
 - Dealbreaker flag: importance Dealbreaker and a gap of 2+ steps.
 - Importance is picked with four pills (Low, Medium, High, Dealbreaker) under each question; Medium is preselected.
 - Each issue offers five positions written as real stances, plus two non-scoring choices: **None of these fit me** (saved as `nofit: true`, and counted in `bc_issue_totals.none_fit` so you can see which issues need better options) and **No opinion / skip**.
@@ -77,7 +78,7 @@ The profile is split in two, and every question is optional with "Prefer not to 
 - **Start** (before the issues): state and age range.
 - **End** (just before results): voter registration, party leaning, marital status, household size and household income range. Party leaning is asked last so it doesn't color the issue answers.
 
-Nothing leaves the browser until the person ticks the consent box and shares. The share step is skippable, not a gate. Profile questions live in `js/survey.js` (`step: 'start'` or `'end'`); the server validates against the same list. Adding a field also needs a column in `supabase/schema.sql`.
+Finished answers are added to the public tally automatically. The last step and the Privacy page say so, and a "Leave my answers out of the tally" box (plus a "Leave them out" button on results) opts out and deletes anything already sent. The `consent: true` the server requires now means "saw the notice and didn't opt out"; `CONSENT_VERSION` is `2026-12-02`. Answers are re-sent only when they change. Check with counsel whether opt-out collection is acceptable where you launch. Profile questions live in `js/survey.js` (`step: 'start'` or `'end'`); the server validates against the same list. Adding a field also needs a column in `supabase/schema.sql`.
 
 How the data is kept apart:
 
@@ -113,8 +114,7 @@ These need an owner decision, not code:
 Per-visitor cost is close to zero:
 
 - Pages, data and odds are static files served from a CDN.
-- A visitor who doesn't share makes no server calls at all.
-- A visitor who shares makes one small database write; joining the email list is a second.
+- A visitor who finishes makes one small database write, and another only if they change answers; joining the email list is a second. Opting out makes none.
 - Market odds are a snapshot an editor refreshes, not a call per visitor.
 
 Free tiers of Vercel and Supabase cover a lot of traffic, and the global daily caps stop a bot from running up a bill.
@@ -136,7 +136,7 @@ Field reference:
 
 The draft data runs through mid-2026 and **no human has checked it**.
 
-1. The November 2026 elections aren't reflected. Every status is "Undecided". Kalshi has Jon Ossoff at 23% for the Democratic nomination, which suggests news the data is missing.
+1. Statuses reflect the November 2026 results (Ossoff and Shapiro re-elected, Pritzker a third term) and Hawley saying he won't run. Raphael Warnock was added because Kalshi prices him as a contender; all his positions are unverified. Tucker Carlson, Wes Moore and Johnny McEntee are priced but not included.
 2. There are no "Stated 2026" entries yet.
 3. Many sources are secondary (Ballotpedia profiles) and should be replaced with primary sources.
 4. Coverage is uneven. The score range makes this visible.

@@ -1,7 +1,7 @@
 // Optional "about you" questions and the consent wording version.
 // Shared by the browser (to render) and the server (to validate).
 
-export const CONSENT_VERSION = '2026-12-01';
+export const CONSENT_VERSION = '2026-12-02';
 
 export const PREFER_NOT = { value: 'na', label: 'Prefer not to say' };
 

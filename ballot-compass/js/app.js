@@ -8,7 +8,8 @@ import {
   scoreCandidate,
   countAnswered,
   closeContest,
-  separatingIssues,
+  priorityPairs,
+  applyPriority,
   TIE_THRESHOLD,
 } from './scoring.js';
 import {
@@ -45,7 +46,8 @@ const state = {
   meta: {},
   markets: null,
   profile: emptyProfile(),
-  share: null, // { id, sharedOn } once answers have been shared anonymously
+  share: null, // { id, sharedOn, sig } once answers are in the anonymous tally
+  shareOff: false, // the visitor chose to leave their answers out of the tally
   signedUp: false,
   tiebreakSeen: false,
   openCard: null, // id of the expanded card on the results screen (not saved)
@@ -53,7 +55,7 @@ const state = {
   scaleNote: '',
   answers: {},
   leadership: { ranking: null, skipped: false },
-  filters: { party: 'all', status: 'all', sort: 'alignment' },
+  filters: { party: 'all', status: 'all', sort: 'alignment', field: 'front' },
 };
 
 const main = document.getElementById('main');
@@ -264,7 +266,8 @@ function loadSaved() {
     const prof = data.profile && typeof data.profile === 'object' ? data.profile : {};
     for (const f of DEMOGRAPHIC_FIELDS) state.profile[f.id] = isValidDemographic(f.id, prof[f.id]) && prof[f.id] ? prof[f.id] : null;
     const sh = data.share;
-    state.share = sh && typeof sh.id === 'string' && /^[0-9a-f-]{36}$/i.test(sh.id) ? { id: sh.id, sharedOn: String(sh.sharedOn || '') } : null;
+    state.share = sh && typeof sh.id === 'string' && /^[0-9a-f-]{36}$/i.test(sh.id) ? { id: sh.id, sharedOn: String(sh.sharedOn || ''), sig: String(sh.sig || '') } : null;
+    state.shareOff = data.shareOff === true;
     state.signedUp = data.signedUp === true;
     state.tiebreakSeen = data.tiebreakSeen === true;
   } catch {
@@ -274,7 +277,7 @@ function loadSaved() {
 
 function save() {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers: state.answers, leadership: state.leadership, profile: state.profile, share: state.share, signedUp: state.signedUp, tiebreakSeen: state.tiebreakSeen }));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers: state.answers, leadership: state.leadership, profile: state.profile, share: state.share, shareOff: state.shareOff, signedUp: state.signedUp, tiebreakSeen: state.tiebreakSeen }));
   } catch {
     /* storage unavailable: answers live only for this page view */
   }
@@ -287,6 +290,7 @@ function clearAll({ keepShareId = false } = {}) {
   state.profile = emptyProfile();
   state.share = share;
   state.signedUp = false;
+  state.shareOff = false;
   state.tiebreakSeen = false;
   state.flash = null;
   try { window.localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
@@ -498,7 +502,7 @@ function viewQuestion(n) {
           <div class="imp-pills">${[1, 2, 3, 4].map((v) => `<label class="seg${v === 4 ? ' seg-flag' : ''}"><input type="radio" name="importance" value="${v}" ${v === imp ? 'checked' : ''} aria-describedby="imp-hint"><span>${importanceLabel(v)}</span></label>`).join('')}</div>
           <p class="importance-hint" id="imp-hint">${isSkip ? '' : IMPORTANCE_HINTS[imp]}</p>
         </fieldset>
-        <div class="actions actions-split">
+        <div class="actions actions-split step-actions">
           <button type="button" class="btn" data-q-back>Back</button>
           <button type="submit" class="btn btn-primary">${n === total ? 'Continue' : 'Next issue'}</button>
         </div>
@@ -584,7 +588,7 @@ function viewLeadership() {
       <h1 tabindex="-1">Leadership style</h1>
       <p class="question-text">Rank what matters most to you. Not scored.</p>
       <ol class="rank-list" id="rank-list" aria-label="Leadership qualities, most important first">${rankListHtml(ranking)}</ol>
-      <div class="actions actions-split">
+      <div class="actions actions-split step-actions">
         <button type="button" class="btn" data-l-back>Back</button>
         <span class="actions actions-inline">
           <button type="button" class="btn" data-l-skip>Skip</button>
@@ -676,7 +680,7 @@ function viewProfile() {
           <legend class="sr-only">About you</legend>
           <div class="field-grid">${profileFields('start')}</div>
         </fieldset>
-        <div class="actions actions-split">
+        <div class="actions actions-split step-actions">
           <a class="btn" href="#start">Back</a>
           <span class="actions actions-inline">
             <a class="btn" href="#q-1">Skip</a>
@@ -712,10 +716,9 @@ function viewAboutYou() {
         <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-width="100"></div></div>
       </div>
       <h1 tabindex="-1">A few more about you</h1>
-      <p class="question-text">Share anonymously to help show what voters want. You'll see results either way.</p>
+      <p class="question-text">All optional. These help show what different groups of voters want.</p>
       ${profileSummary()}
-      ${PREVIEW ? '<p class="draft-note"><strong>Preview.</strong> Sharing is off here, so nothing is sent.</p>' : ''}
-      ${state.share ? `<p class="small muted">Shared ${esc(fmtDate(state.share.sharedOn))}. Sharing again updates it.</p>` : ''}
+      ${PREVIEW ? '<p class="draft-note"><strong>Preview.</strong> Nothing is sent from this copy.</p>' : ''}
       <form id="about-form" novalidate>
         <p class="form-error" id="a-error" role="alert"></p>
         <fieldset>
@@ -723,16 +726,14 @@ function viewAboutYou() {
           <div class="field-grid">${fields}</div>
         </fieldset>
         ${email}
-        <label class="consent" ${PREVIEW ? 'hidden' : ''}>
-          <input type="checkbox" id="d-consent" ${state.share ? 'checked' : ''}>
-          <span>I'm 18 or older. Share my answers anonymously. We publish totals only and never sell responses. <a href="#privacy">Privacy</a></span>
-        </label>
-        <div class="actions actions-split">
+        ${PREVIEW ? '' : `<p class="small muted tally-note">Your answers are added anonymously to a public tally: no name, email or IP address, and we never sell them. <a href="#privacy">Privacy</a></p>
+        <label class="consent">
+          <input type="checkbox" id="d-optout" ${state.shareOff ? 'checked' : ''}>
+          <span>Leave my answers out of the tally</span>
+        </label>`}
+        <div class="actions actions-split step-actions">
           <button type="button" class="btn" data-a-back>Back</button>
-          <span class="actions actions-inline">
-            <button type="button" class="btn" data-a-skip>Skip</button>
-            <button type="submit" class="btn btn-primary" data-a-share>${PREVIEW ? 'See results' : 'Share and see results'}</button>
-          </span>
+          <button type="submit" class="btn btn-primary" data-a-share>See results</button>
         </div>
       </form>
     </div>`,
@@ -742,82 +743,91 @@ function viewAboutYou() {
 
 function wireAboutYou() {
   const form = document.getElementById('about-form');
-  const error = document.getElementById('a-error');
   const shareBtn = form.querySelector('[data-a-share]');
   saveProfileOnChange(form);
   form.querySelector('[data-a-back]').addEventListener('click', () => { location.hash = '#leadership'; });
-  form.querySelector('[data-a-skip]').addEventListener('click', () => {
-    state.flash = null;
-    location.hash = nextAfterAbout();
-  });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    error.textContent = '';
+    const emailInput = form.querySelector('#d-email');
     const emailError = document.getElementById('email-error');
     if (emailError) emailError.textContent = '';
-    form.querySelector('#d-email')?.removeAttribute('aria-invalid');
-    if (PREVIEW) {
-      state.flash = { kind: 'warn', text: 'Preview: nothing was sent.' };
-      location.hash = nextAfterAbout();
-      return;
+    emailInput?.removeAttribute('aria-invalid');
+    const optOut = form.querySelector('#d-optout');
+    if (optOut) {
+      if (optOut.checked && !state.shareOff) await leaveTally();
+      else if (!optOut.checked) state.shareOff = false;
     }
-    const consent = form.querySelector('#d-consent');
-    const emailInput = form.querySelector('#d-email');
     const email = emailInput ? emailInput.value.trim() : '';
-    if (!consent.checked) {
-      error.textContent = 'Tick the box to share, or choose Skip.';
-      consent.focus();
-      return;
-    }
     if (email && !isValidEmail(email)) {
       emailInput.setAttribute('aria-invalid', 'true');
-      document.getElementById('email-error').textContent = 'Check this address, or leave it blank. Example: name@example.com';
+      emailError.textContent = 'Check this address, or leave it blank. Example: name@example.com';
       emailInput.focus();
       return;
     }
-    if (answeredCount() === 0) {
-      error.textContent = 'Answer at least one issue before sharing.';
-      return;
-    }
-    shareBtn.disabled = true;
-    shareBtn.textContent = 'Sharing...';
-    form.setAttribute('aria-busy', 'true');
-
-    const id = state.share ? state.share.id : newSubmissionId();
-    const r = await postJson('api/responses', {
-      submission_id: id,
-      consent: true,
-      consent_version: CONSENT_VERSION,
-      answers: state.answers,
-      leadership: state.leadership.ranking,
-      demographics: state.profile,
-    });
-    const messages = [];
-    let kind = 'ok';
-    if (r.ok) {
-      state.share = { id, sharedOn: todayIso() };
-      messages.push('Thanks. Shared anonymously.');
-    } else {
-      kind = 'warn';
-      messages.push(shareFailureText(r));
-    }
-    if (email) {
-      const s = await postJson('api/signup', { email, consent: true });
-      if (s.ok) { state.signedUp = true; messages.push('You\'re on the updates list.'); } else if (r.ok) {
-        kind = 'warn';
-        messages.push('Your email couldn\'t be saved right now.');
+    if (email && !PREVIEW) {
+      shareBtn.disabled = true;
+      shareBtn.textContent = 'Saving...';
+      const s2 = await postJson('api/signup', { email, consent: true });
+      if (s2.ok) {
+        state.signedUp = true;
+        state.flash = { kind: 'ok', text: 'You\'re on the updates list.' };
+      } else {
+        state.flash = { kind: 'warn', text: 'Your email couldn\'t be saved right now.' };
       }
     }
-    state.flash = { kind, text: messages.join(' ') };
     save();
     location.hash = nextAfterAbout();
   });
 }
 
+function shareSig() {
+  const text = JSON.stringify([state.answers, state.leadership.ranking, state.profile]);
+  let h = 5381;
+  for (let i = 0; i < text.length; i += 1) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
+
+let sharing = false;
+/**
+ * Adds finished answers to the anonymous public tally (or updates the earlier copy).
+ * On by default with a visible notice; people can leave their answers out at any time.
+ */
+async function autoShare() {
+  if (PREVIEW || sharing || state.shareOff || !surveyComplete() || answeredCount() === 0) return;
+  const sig = shareSig();
+  if (state.share && state.share.sig === sig) return;
+  sharing = true;
+  const id = state.share ? state.share.id : newSubmissionId();
+  const r = await postJson('api/responses', {
+    submission_id: id,
+    consent: true, // the visitor saw the tally notice and did not opt out
+    consent_version: CONSENT_VERSION,
+    answers: state.answers,
+    leadership: state.leadership.ranking,
+    demographics: state.profile,
+  });
+  sharing = false;
+  if (r.ok) {
+    state.share = { id, sharedOn: todayIso(), sig };
+    save();
+  }
+}
+
+async function leaveTally() {
+  if (state.share) {
+    const r = await postJson('api/responses', { submission_id: state.share.id }, 'DELETE');
+    if (!r.ok) return false;
+  }
+  state.share = null;
+  state.shareOff = true;
+  save();
+  return true;
+}
+
 function engageBox() {
-  const share = state.share
-    ? `<p class="small muted">Shared ${esc(fmtDate(state.share.sharedOn))}. <a href="#about-you">Update</a></p>`
-    : '<p><a class="btn" href="#about-you">Add your answers to the public tally</a> <span class="small muted">Anonymous, optional</span></p>';
+  const share = PREVIEW ? '' : state.shareOff
+    ? '<p class="small">Your answers are left out of the public tally. <button type="button" class="btn-link" data-tally="on">Count them</button></p>'
+    : '<p class="small">Your answers count anonymously toward the public tally of what voters want. <button type="button" class="btn-link" data-tally="off">Leave them out</button></p>';
   const signup = state.signedUp || PREVIEW ? '' : `
     <form id="su-form" class="inline-form" novalidate>
       <label for="su-email" class="sr-only">Email address for updates</label>
@@ -825,7 +835,7 @@ function engageBox() {
       <button class="btn btn-primary" type="submit">Get updates</button>
     </form>
     <p class="form-status" id="su-status" role="status"></p>`;
-  return `<section class="engage-box no-print" aria-label="Share and get updates">${share}${signup}</section>`;
+  return `<section class="engage-box no-print" aria-label="Public tally and updates">${share}${signup}<p class="form-status" id="tally-status" role="status"></p></section>`;
 }
 
 function wireSignup() {
@@ -941,6 +951,23 @@ function oddsFor(c) {
   return { nom: e.nomination ? e.nomination.last : null, pres: e.presidency ? e.presidency.last : null };
 }
 
+/** Front-runners: 4% or better on Kalshi to win their party's nomination. Everyone else is a long shot. */
+const FRONT_RUNNER_ODDS = 0.04;
+
+function isFrontRunner(c) {
+  const o = oddsFor(c);
+  return Boolean(o && o.nom !== null && o.nom >= FRONT_RUNNER_ODDS);
+}
+
+function inField(c) {
+  return state.filters.field !== 'front' || !state.candidates.some(isFrontRunner) || isFrontRunner(c);
+}
+
+/** Ranked by alignment, limited to the field the visitor chose (front-runners or everyone). */
+function fieldRanked() {
+  return rankedByAlignment().filter((e) => inField(e.candidate));
+}
+
 function splitRows(r) {
   const agree = r.rows.filter((x) => x.level === 'Agree').sort((a, b) => b.weight - a.weight);
   const differ = r.rows.filter((x) => x.level === 'Partial' || x.level === 'Disagree')
@@ -991,7 +1018,7 @@ function tradingCard(entry, { rank = null, label = null, scope = 'card' } = {}) 
       <div class="stats stats-3">
         ${stat('Agree', r.counts.Agree)}
         ${stat('Differ', r.counts.Disagree + r.counts.Partial)}
-        ${stat('Nom. odds', odds && odds.nom !== null ? esc(fmtOdds(odds.nom)) : '&ndash;')}
+        ${stat('Kalshi odds', odds && odds.nom !== null ? esc(fmtOdds(odds.nom)) : '&ndash;')}
       </div>
       <ul class="tcard-lines">
         ${cardLines(agree, '+', 'agree', 2)}
@@ -1032,8 +1059,8 @@ function cardDetails(c) {
       <div><h4 class="mini-h">Where you differ</h4><ul class="tcard-lines">${cardLines(differ, '&minus;', 'differ', 14) || '<li class="muted">None</li>'}</ul></div>
     </div>
     <div class="stats stats-2">
-      ${stat('Nomination odds', odds && odds.nom !== null ? esc(fmtOdds(odds.nom)) : '&ndash;')}
-      ${stat('Presidency odds', odds && odds.pres !== null ? esc(fmtOdds(odds.pres)) : '&ndash;')}
+      ${stat('Kalshi: nomination', odds && odds.nom !== null ? esc(fmtOdds(odds.nom)) : '&ndash;')}
+      ${stat('Kalshi: presidency', odds && odds.pres !== null ? esc(fmtOdds(odds.pres)) : '&ndash;')}
     </div>
     <dl class="fcard-exp">
       <div><dt>2028 status</dt><dd>${esc(c.status)} (${esc(fmtDate(c.status_date))}). ${esc(c.status_note || '')}</dd></div>
@@ -1119,8 +1146,8 @@ function featuredCard(entry, runnerUp) {
         <div><h3 class="mini-h">Where you differ</h3><ul class="tcard-lines">${cardLines(differ, '&minus;', 'differ', 5) || '<li class="muted">None</li>'}</ul></div>
       </div>
       <div class="stats stats-2">
-        ${stat('Nomination odds', odds && odds.nom !== null ? esc(fmtOdds(odds.nom)) : '&ndash;')}
-        ${stat('Presidency odds', odds && odds.pres !== null ? esc(fmtOdds(odds.pres)) : '&ndash;')}
+        ${stat('Kalshi: nomination', odds && odds.nom !== null ? esc(fmtOdds(odds.nom)) : '&ndash;')}
+        ${stat('Kalshi: presidency', odds && odds.pres !== null ? esc(fmtOdds(odds.pres)) : '&ndash;')}
       </div>
       <dl class="fcard-exp">
         <div><dt>Executive</dt><dd>${esc(exec || 'None in executive office')}</dd></div>
@@ -1154,7 +1181,7 @@ function spectrum(ranked, highlights) {
 }
 
 function filtered(ranked) {
-  return ranked.filter((e) => state.filters.status === 'all' || e.candidate.status === state.filters.status);
+  return ranked.filter((e) => inField(e.candidate) && (state.filters.status === 'all' || e.candidate.status === state.filters.status));
 }
 
 const PARTY_NAMES = { Democratic: 'Democrats', Republican: 'Republicans' };
@@ -1169,13 +1196,13 @@ function partiesInData() {
 function activeParty() {
   const parties = partiesInData();
   if (parties.includes(state.filters.party)) return state.filters.party;
-  const lead = rankedByAlignment().find((e) => e.result.alignment !== null);
+  const lead = fieldRanked().find((e) => e.result.alignment !== null);
   return lead ? lead.candidate.party : parties[0];
 }
 
 /** One column per party, each ranked on its own, so neither party is buried under the other. */
 function cardGridHtml() {
-  const rankOf = new Map(rankedByAlignment().map((e, i) => [e.candidate.id, i + 1]));
+  const rankOf = new Map(fieldRanked().map((e, i) => [e.candidate.id, i + 1]));
   const list = filtered(rankedNow());
   const active = activeParty();
   const count = `<p class="sr-only" id="result-count">Showing ${list.length} of ${state.candidates.length} candidates.</p>`;
@@ -1210,9 +1237,16 @@ function oddsNote() {
 function viewResults() {
   if (!surveyComplete()) return viewLocked('Your results');
   const answered = answeredCount();
-  const ranked = rankedByAlignment();
+  const ranked = fieldRanked();
   const scored = ranked.filter((e) => e.result.alignment !== null);
   const lead = scored[0];
+  const front = state.filters.field === 'front' && state.candidates.some(isFrontRunner);
+  const frontCount = state.candidates.filter(isFrontRunner).length;
+  const fieldChip = (value, text) => `<button type="button" class="fchip" data-field="${value}" aria-pressed="${(value === 'front') === front}">${text}</button>`;
+  const fieldSwitch = state.candidates.some(isFrontRunner)
+    ? `<div class="field-switch no-print"><div class="fchips" role="group" aria-label="Candidates to compare">${fieldChip('front', `Front-runners (${frontCount})`)}${fieldChip('all', `Everyone (${state.candidates.length})`)}</div>
+      <p class="small muted">${front ? `Front-runners have ${Math.round(FRONT_RUNNER_ODDS * 100)}% or better odds on Kalshi to win their party's nomination.` : 'Includes long shots with under 4% odds on Kalshi.'}</p></div>`
+    : '';
   const otherParty = lead ? (lead.candidate.party === 'Republican' ? 'Democratic' : 'Republican') : null;
   const bestOther = otherParty ? bestByParty(ranked, otherParty) : null;
   const tie = closeContest(ranked);
@@ -1227,7 +1261,7 @@ function viewResults() {
 
   const gap = tie ? tie[0].result.alignment - tie[1].result.alignment : 0;
   const tieText = tie ? `${esc(tie[0].candidate.name)} and ${esc(tie[1].candidate.name)} are ${gap === 0 ? 'tied' : `${gap} point${gap === 1 ? '' : 's'} apart`}.` : '';
-  const tieNote = !tie ? '' : state.tiebreakSeen
+  const tieNote = !tie ? '' : state.tiebreakSeen || !canSharpen(tie)
     ? `<div class="tie-note no-print"><p><strong>Still close.</strong> ${tieText}</p><a class="btn" href="#compare-${esc(tie[0].candidate.id)}--${esc(tie[1].candidate.id)}">Compare them</a></div>`
     : `<div class="tie-note no-print"><p><strong>${tieText}</strong> A few quick questions can separate them.</p><a class="btn btn-primary" href="#sharpen">Break the tie</a></div>`;
 
@@ -1242,8 +1276,9 @@ function viewResults() {
       <p><strong>Ballot Compass</strong>, ${esc(new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }))}</p>
     </div>
     <header class="res-head">
-      <h1 tabindex="-1">${lead ? `Your closest match is <span class="hl-name">${esc(lead.candidate.name)}</span>` : 'No candidate has known positions on your issues yet'}</h1>
+      <h1 tabindex="-1">${lead ? `Your closest ${front ? 'front-runner' : 'match'} is <span class="hl-name">${esc(lead.candidate.name)}</span>` : 'No candidate has known positions on your issues yet'}</h1>
       <p class="res-sub">Based on ${answered} of ${state.issues.length} issues<span class="no-print"> &middot; <a href="#review">Edit answers</a></span></p>
+      ${fieldSwitch}
     </header>
     ${flashHtml}
     ${tieNote}
@@ -1255,7 +1290,7 @@ function viewResults() {
     ${spectrum(ranked, highlights)}
     <section class="deck" aria-labelledby="ranked-h">
       <div class="section-head">
-        <h2 id="ranked-h">By party</h2>
+        <h2 id="ranked-h">${front ? 'Front-runners by party' : 'Everyone by party'}</h2>
         <div class="deck-controls no-print">
           <div class="fchips party-tabs" role="group" aria-label="Show party">${partiesInData().map(partyChip).join('')}</div>
           <label class="sort">Sort
@@ -1313,7 +1348,30 @@ function wireResults() {
     card.querySelector('.tcard-toggle').focus({ preventScroll: true });
   };
   const root = main.querySelector('.wrap');
-  root.addEventListener('click', (e) => {
+  root.addEventListener('click', async (e) => {
+    const tally = e.target.closest('[data-tally]');
+    if (tally) {
+      tally.disabled = true;
+      if (tally.dataset.tally === 'off') {
+        const ok = await leaveTally();
+        if (!ok) {
+          tally.disabled = false;
+          document.getElementById('tally-status').textContent = 'Couldn\'t remove them right now. Try again later.';
+          return;
+        }
+      } else {
+        state.shareOff = false;
+        save();
+        await autoShare();
+      }
+      const box = main.querySelector('.engage-box');
+      box.outerHTML = engageBox();
+      wireSignup();
+      const again = main.querySelector('[data-tally]');
+      if (again) again.focus();
+      announce(state.shareOff ? 'Your answers are left out of the tally.' : 'Your answers count toward the tally.');
+      return;
+    }
     if (e.target.closest('[data-reset-filters]')) {
       state.filters.status = 'all';
       const st = document.getElementById('f-status');
@@ -1340,6 +1398,13 @@ function wireResults() {
     const again = document.getElementById(`card-${state.openCard}`);
     if (again) expandCard(again, { scroll: false });
   }
+  main.querySelectorAll('[data-field]').forEach((b) => b.addEventListener('click', () => {
+    if (state.filters.field === b.dataset.field) return;
+    state.filters.field = b.dataset.field;
+    state.openCard = null;
+    keepFocusSelector = `[data-field="${b.dataset.field}"]`;
+    render();
+  }));
   main.querySelectorAll('.party-tabs .fchip').forEach((b) => b.addEventListener('click', () => {
     showParty(b.dataset.party);
     announce(`Showing ${b.textContent}.`);
@@ -1361,6 +1426,7 @@ function wireResults() {
     });
   }
   wireSignup();
+  autoShare();
 }
 
 /** Stack dots into rows using the plot's real width so no two dots overlap at any screen size. */
@@ -1384,63 +1450,58 @@ function layoutSpectrum(spec) {
 
 /* ----- tie-breaker ----- */
 
+// A tie is only worth a detour when there are issues to weigh against each other.
+function canSharpen(pair) {
+  return Boolean(pair && priorityPairs(state.answers, pair[0].candidate, pair[1].candidate, state.issues, 1).length);
+}
+
 function nextAfterAbout() {
   if (!surveyComplete()) return continueHref();
-  return closeContest(rankedByAlignment()) && !state.tiebreakSeen ? '#sharpen' : '#results';
+  return !state.tiebreakSeen && canSharpen(closeContest(fieldRanked())) ? '#sharpen' : '#results';
 }
 
 function viewSharpen() {
   if (!surveyComplete()) return viewLocked('Break the tie');
   state.tiebreakSeen = true;
   save();
-  const pair = closeContest(rankedByAlignment());
-  if (!pair) {
-    return {
-      title: 'Break the tie',
-      html: `<div class="measure"><h1 tabindex="-1">No tie to break</h1><p>Your top match is more than ${TIE_THRESHOLD} points ahead.</p>
-        <div class="actions"><a class="btn btn-primary" href="#results">See results</a></div></div>`,
-    };
-  }
+  const pair = closeContest(fieldRanked());
+  const done = (title, body) => ({
+    title: 'Break the tie',
+    html: `<div class="measure"><h1 tabindex="-1">${title}</h1><p>${body}</p>
+      <div class="actions"><a class="btn btn-primary" href="#results">See results</a></div></div>`,
+  });
+  if (!pair) return done('No tie to break', `Your top match is more than ${TIE_THRESHOLD} points ahead.`);
   const [A, B] = pair;
-  const items = separatingIssues(state.answers, A.candidate, B.candidate, state.issues, 3);
-  if (!items.length) {
-    return {
-      title: 'Break the tie',
-      html: `<div class="measure"><h1 tabindex="-1">Too close to separate</h1><p>${esc(A.candidate.name)} and ${esc(B.candidate.name)} take the same known position on every issue, so more questions won't change the result.</p>
-        <div class="actions"><a class="btn btn-primary" href="#results">See results</a></div></div>`,
-    };
+  const pairs = priorityPairs(state.answers, A.candidate, B.candidate, state.issues, 3);
+  if (!pairs.length) {
+    return done('Too close to separate', `${esc(A.candidate.name)} and ${esc(B.candidate.name)} line up with you the same way on every issue where they differ, so your priorities can't separate them.`);
   }
-  const fieldsets = items.map((it, i) => {
-    const issue = issueById(it.issueId);
-    // Alternate which candidate's stance is shown first so order gives nothing away.
-    const stances = i % 2 === 0 ? [it.aValue, it.bValue] : [it.bValue, it.aValue];
-    const ans = state.answers[it.issueId];
-    const current = ans && ans.value !== null ? positionLabel(issue, ans.value) : null;
-    const imp = ans ? ans.importance : DEFAULT_IMPORTANCE;
-    return `<fieldset class="tb" data-issue="${esc(it.issueId)}">
-      <legend>${items.length > 1 ? `<span class="tb-num">${i + 1} of ${items.length}</span>` : ''}${esc(issue.title)}</legend>
-      ${current ? `<p class="small muted">Your answer: ${termify(current)}</p>` : '<p class="small muted">You skipped this one.</p>'}
-      <div class="options">
-        ${stances.map((v, j) => `<label class="option"><input type="radio" name="tb-${esc(it.issueId)}" value="${v}"><span class="option-text"><span class="tb-tag">Stance ${'AB'[j]}</span> ${termify(positionLabel(issue, v))}</span></label>`).join('')}
-        <label class="option option-skip"><input type="radio" name="tb-${esc(it.issueId)}" value="keep" checked><span class="option-text">Neither / keep my answer</span></label>
+  const fieldsets = pairs.map((pr, i) => {
+    // Alternate the order so position gives nothing away.
+    const ids = i % 2 === 0 ? [pr.aIssue, pr.bIssue] : [pr.bIssue, pr.aIssue];
+    const name = `tb-${i}`;
+    return `<fieldset class="tb" data-a="${esc(ids[0])}" data-b="${esc(ids[1])}">
+      <legend>${pairs.length > 1 ? `<span class="tb-num">${i + 1} of ${pairs.length}</span>` : ''}Which matters more to you?</legend>
+      <div class="options tb-pair">
+        ${ids.map((id) => {
+          const issue = issueById(id);
+          return `<label class="option"><input type="radio" name="${name}" value="${esc(id)}"><span class="option-text"><strong>${esc(issue.title)}</strong><span class="tb-q">${termify(issue.question)}</span></span></label>`;
+        }).join('')}
       </div>
-      <div class="tb-imp" role="radiogroup" aria-label="How much ${esc(issue.title)} matters">
-        <span class="tb-imp-label">Matters</span>
-        ${IMPORTANCE.map((o) => `<label class="seg"><input type="radio" name="imp-${esc(it.issueId)}" value="${o.value}" ${imp === o.value ? 'checked' : ''}><span>${o.label}</span></label>`).join('')}
-      </div>
+      <label class="option option-skip tb-same"><input type="radio" name="${name}" value="same" checked><span class="option-text">About the same</span></label>
     </fieldset>`;
   }).join('');
   const gap = A.result.alignment - B.result.alignment;
   return {
     title: 'Break the tie',
     html: `<div class="measure">
-      <div class="progress"><div class="progress-label"><span>Tie-breaker &middot; optional</span></div>
+      <div class="progress"><div class="progress-label"><span class="progress-count">Tie-breaker</span></div>
         <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-width="100"></div></div></div>
       <h1 tabindex="-1">Break the tie</h1>
-      <p class="question-text">${esc(A.candidate.name)} and ${esc(B.candidate.name)} are ${gap === 0 ? 'tied' : `${gap} point${gap === 1 ? '' : 's'} apart`}. Here's where they differ most. Names are hidden, so judge the stances on their own.</p>
+      <p class="question-text">${esc(A.candidate.name)} and ${esc(B.candidate.name)} are ${gap === 0 ? 'tied' : `${gap} point${gap === 1 ? '' : 's'} apart`}. Tell us what you care about most. Your answers stay exactly as they are.</p>
       <form id="tb-form" novalidate>
         ${fieldsets}
-        <div class="actions actions-split">
+        <div class="actions actions-split step-actions">
           <a class="btn" href="#results">Skip</a>
           <button type="submit" class="btn btn-primary">Update my results</button>
         </div>
@@ -1450,22 +1511,19 @@ function viewSharpen() {
       const form = document.getElementById('tb-form');
       form.addEventListener('submit', (e) => {
         e.preventDefault();
+        let answers = state.answers;
         let changed = 0;
-        form.querySelectorAll('fieldset.tb').forEach((fs) => {
-          const id = fs.dataset.issue;
-          const pick = fs.querySelector(`input[name="tb-${CSS.escape(id)}"]:checked`).value;
-          const imp = Number(fs.querySelector(`input[name="imp-${CSS.escape(id)}"]:checked`).value);
-          const prev = state.answers[id];
-          if (pick !== 'keep') {
-            state.answers[id] = { value: Number(pick), importance: imp };
-            if (!prev || prev.value !== Number(pick) || prev.importance !== imp) changed += 1;
-          } else if (prev && prev.value !== null && prev.importance !== imp) {
-            state.answers[id] = { ...prev, importance: imp };
-            changed += 1;
-          }
+        form.querySelectorAll('fieldset.tb').forEach((fs, i) => {
+          const pick = fs.querySelector(`input[name="tb-${i}"]:checked`).value;
+          if (pick === 'same') return;
+          const other = pick === fs.dataset.a ? fs.dataset.b : fs.dataset.a;
+          const next = applyPriority(answers, pick, other);
+          if (next !== answers) changed += 1;
+          answers = next;
         });
+        state.answers = answers;
         save();
-        state.flash = { kind: 'ok', text: changed ? `Updated ${changed} answer${changed === 1 ? '' : 's'}.` : 'No changes. Your results are the same.' };
+        state.flash = { kind: 'ok', text: changed ? `Updated how much ${changed === 1 ? 'one issue counts' : `${changed} issues count`}. Your answers didn't change.` : 'No changes. Your results are the same.' };
         location.hash = '#results';
       });
     },
@@ -1583,8 +1641,8 @@ function viewCandidate(id) {
     <div class="stats stats-wide">
       ${scored ? `${stat('Agree', r.counts.Agree)}${stat('Close', r.counts.Partial)}${stat('Differ', r.counts.Disagree)}` : ''}
       ${stat('Known positions', `${known}<small>/${state.issues.length}</small>`)}
-      ${stat('Nomination odds', odds && odds.nom !== null ? esc(fmtOdds(odds.nom)) : '&ndash;')}
-      ${stat('Presidency odds', odds && odds.pres !== null ? esc(fmtOdds(odds.pres)) : '&ndash;')}
+      ${stat('Kalshi: nomination', odds && odds.nom !== null ? esc(fmtOdds(odds.nom)) : '&ndash;')}
+      ${stat('Kalshi: presidency', odds && odds.pres !== null ? esc(fmtOdds(odds.pres)) : '&ndash;')}
     </div>
     ${m ? `<p class="small muted">Odds from Kalshi traders, not part of your score. ${marketLinks}</p>` : ''}
     <dl class="fcard-exp pc-exp">
@@ -1751,10 +1809,10 @@ alignment = &Sigma;(weight &times; match) &divide; &Sigma;(weight)</p>
       <p>Odds come from Kalshi, a regulated prediction market. A contract pays $1 if the outcome happens, so a 23-cent price reads as a 23% chance. They show what traders expect, not what you agree with, and are never part of your score. Ballot Compass has no relationship with Kalshi.${state.markets ? ` Snapshot taken ${esc(fmtTimestamp(state.markets.fetched_at))}.` : ''}</p>
 
       <h2 id="m-privacy" tabindex="-1">Privacy and sharing</h2>
-      <p>No accounts, tracking cookies or analytics. Your answers stay in this browser unless you choose to share them.</p>
-      <p><strong>Sharing is optional.</strong> You can share your answers, plus any profile questions you answered: state, age range, voter registration, party leaning, marital status, household size and income range. Each one can be skipped, and you see your results either way. Shared answers are stored without your name, email, IP address or exact time, under a random code only your browser keeps. We publish only totals and never sell or share individual responses.</p>
+      <p>No accounts, tracking cookies or analytics.</p>
+      <p><strong>The public tally.</strong> When you finish, your answers and any profile questions you answered (state, age range, voter registration, party leaning, marital status, household size and income range) are added anonymously to a public tally. They are stored without your name, email, IP address or exact time, under a random code only your browser keeps. You can leave them out before your results or from the results page. We publish only totals and never sell or share individual responses.</p>
       <p><strong>Updates list.</strong> Your email is kept on a separate list, never linked to your answers. Unsubscribe anytime.</p>
-      <p><strong>Deleting.</strong> "Clear my answers" removes your answers from this browser and deletes any shared copy. Our host keeps standard request logs.</p>
+      <p><strong>Deleting.</strong> "Clear my answers" removes your answers from this browser and from the tally. Our host keeps standard request logs.</p>
       ${terms ? `<h2 id="m-terms" tabindex="-1">Terms explained</h2>
       <p class="muted">Tap any dotted-underlined term in the questions or candidate pages to see these.</p>
       <dl class="glossary">${terms}</dl>` : ''}
@@ -1794,10 +1852,11 @@ function viewPrivacy() {
   return legalPage('Privacy', `
       <p>Ballot Compass works without an account, cookies or analytics. This page lists everything that is stored and where.</p>
       <h2>In your browser</h2>
-      <p>Your answers, profile answers and settings are saved in this browser's local storage so you can come back to them. They are not sent anywhere unless you choose to share. "Clear my answers" in the footer erases them.</p>
-      <h2>If you share your answers</h2>
-      <p>Sharing is optional and only for people 18 or older. We store your issue answers, leadership ranking, any profile questions you answered, the consent version and the date (not the time), under a random code that only your browser keeps. We do not store your name, email or IP address with them.</p>
-      <p>We use shared answers to publish totals, such as how many people chose each position. We never sell or share individual responses. "Clear my answers" also deletes your shared copy.</p>
+      <p>Your answers, profile answers and settings are saved in this browser's local storage so you can come back to them. "Clear my answers" in the footer erases them.</p>
+      <h2>The public tally</h2>
+      <p>When you finish the survey, your answers are added anonymously to a public tally of what voters want. We store your issue answers, leadership ranking, any profile questions you answered, the notice version and the date (not the time), under a random code that only your browser keeps. We do not store your name, email or IP address with them.</p>
+      <p>We use the tally to publish totals, such as how many people chose each position. We never sell or share individual responses.</p>
+      <p><strong>Leaving it out.</strong> Tick "Leave my answers out of the tally" before your results, or choose "Leave them out" on the results page, and your copy is deleted. "Clear my answers" deletes it too. Ballot Compass is not meant for children under 13.</p>
       <h2>If you join the updates list</h2>
       <p>We store your email, the consent version and the signup time, in a separate list that is never linked to your answers. Every email includes an unsubscribe link.${contactLine('To be removed sooner, write to')}</p>
       <h2>Services we use</h2>
@@ -1807,7 +1866,7 @@ function viewPrivacy() {
       </ul>
       <p>To stop abuse, we count requests per visitor using a salted hash of the IP address that changes every day. Those counters are deleted after two days. Your browser never contacts Kalshi or any other third party: market odds are a file we refresh ourselves.</p>
       <h2>Changes</h2>
-      <p>If what we collect changes, we will update this page and the consent wording, and ask again before anything new is shared.${contactLine('Questions:')}</p>`);
+      <p>If what we collect changes, we will update this page and the notice shown before results.${contactLine('Questions:')}</p>`);
 }
 
 function viewTerms() {
@@ -1908,10 +1967,18 @@ function render() {
     keepFocusSelector = null;
     if (el) { el.focus(); return; }
   }
-  window.scrollTo(0, 0);
+  // Between survey steps, keep the page still unless the new step starts above the screen;
+  // then move just to the step (not the very top of the page).
+  const step = ['q', 'profile', 'leadership', 'about-you', 'sharpen'].includes(head);
+  if (step) {
+    const top = main.getBoundingClientRect().top + window.scrollY;
+    if (window.scrollY > top) window.scrollTo(0, top);
+  } else {
+    window.scrollTo(0, 0);
+  }
   if (!firstRender) {
     const h1 = main.querySelector('h1');
-    if (h1) h1.focus();
+    if (h1) h1.focus({ preventScroll: true });
   }
   firstRender = false;
 }
@@ -1953,7 +2020,7 @@ async function clearAnswers() {
   const shared = state.share;
   const ok = await askConfirm({
     title: 'Clear your answers?',
-    body: shared ? 'This removes them from this browser and deletes the anonymous copy you shared.' : 'This removes them from this browser.',
+    body: shared ? 'This removes them from this browser and from the public tally.' : 'This removes them from this browser.',
     confirmLabel: 'Clear answers',
   });
   if (!ok) return;
@@ -1970,7 +2037,7 @@ async function clearAnswers() {
     }
   }
   clearAll();
-  state.filters = { party: 'all', status: 'all', sort: 'alignment' };
+  state.filters = { party: 'all', status: 'all', sort: 'alignment', field: 'front' };
   if (!parseRoute().head) render(); else location.hash = '#start';
   announce(shared ? 'Your answers and your shared copy were deleted.' : 'Your answers were cleared.');
 }

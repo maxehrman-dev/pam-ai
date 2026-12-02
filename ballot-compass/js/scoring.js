@@ -143,19 +143,47 @@ export function closeContest(ranked, threshold = TIE_THRESHOLD) {
 }
 
 /**
- * Issues that can separate two candidates: both have a known position and the positions differ.
- * Biggest gaps first, then the issues the user weights most. Returns up to `max`.
+ * Tie-breaker questions that ask about priorities, never about changing an answer.
+ * Each pair holds one issue where candidate A is closer to you and one where B is,
+ * biggest edges first, so "which matters more?" can separate them.
  */
-export function separatingIssues(answers, candA, candB, issues, max = 3) {
-  return issues
+export function priorityPairs(answers, candA, candB, issues, max = 3) {
+  const edges = issues
     .map((issue) => {
+      const ans = answers[issue.id];
+      if (!ans || !isValidValue(ans.value)) return null;
       const a = candA.positions[issue.id];
       const b = candB.positions[issue.id];
-      if (!a || !b || !isValidValue(a.value) || !isValidValue(b.value) || a.value === b.value) return null;
-      const ans = answers[issue.id];
-      return { issueId: issue.id, aValue: a.value, bValue: b.value, gap: Math.abs(a.value - b.value), weight: ans ? ans.importance : DEFAULT_IMPORTANCE };
+      const ma = a ? issueMatch(ans.value, a.value) : null;
+      const mb = b ? issueMatch(ans.value, b.value) : null;
+      if (ma === null || mb === null || ma === mb) return null;
+      return { issueId: issue.id, edge: ma - mb, importance: ans.importance };
     })
-    .filter(Boolean)
-    .sort((x, y) => (y.gap - x.gap) || (y.weight - x.weight))
-    .slice(0, max);
+    .filter(Boolean);
+  const order = (x, y) => (Math.abs(y.edge) - Math.abs(x.edge)) || (y.importance - x.importance);
+  const favA = edges.filter((e) => e.edge > 0).sort(order);
+  const favB = edges.filter((e) => e.edge < 0).sort(order);
+  const pairs = [];
+  for (let i = 0; i < Math.min(favA.length, favB.length, max); i += 1) {
+    pairs.push({ aIssue: favA[i].issueId, bIssue: favB[i].issueId });
+  }
+  return pairs;
+}
+
+/**
+ * Records that `preferredId` matters more than `otherId` by adjusting importance only.
+ * Positions are never changed. Returns a new answers object.
+ */
+export function applyPriority(answers, preferredId, otherId) {
+  const pref = answers[preferredId];
+  const other = answers[otherId];
+  if (!pref || !other || pref.importance > other.importance) return answers;
+  const next = { ...answers };
+  if (other.importance < 4) {
+    next[preferredId] = { ...pref, importance: other.importance + 1 };
+  } else {
+    next[preferredId] = { ...pref, importance: 4 };
+    next[otherId] = { ...other, importance: 3 };
+  }
+  return next;
 }

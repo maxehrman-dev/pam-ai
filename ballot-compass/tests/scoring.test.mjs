@@ -88,7 +88,7 @@ test('seed data is well formed', () => {
   const statuses = new Set(data.meta.status_values);
   const provenance = new Set(data.meta.provenance_values);
   const parties = new Set();
-  assert.equal(data.candidates.length, 21);
+  assert.equal(data.candidates.length, 22);
   for (const c of data.candidates) {
     parties.add(c.party);
     assert.ok(statuses.has(c.status), `${c.id} status`);
@@ -109,7 +109,7 @@ test('seed data is well formed', () => {
   assert.deepEqual([...parties].sort(), ['Democratic', 'Republican']);
 });
 
-import { closeContest, separatingIssues } from '../js/scoring.js';
+import { closeContest, priorityPairs, applyPriority } from '../js/scoring.js';
 
 test('closeContest finds a near-tie at the top', () => {
   const answers = { a: { value: 0, importance: 2 }, b: { value: 0, importance: 2 }, c: { value: 0, importance: 2 } };
@@ -120,12 +120,26 @@ test('closeContest finds a near-tie at the top', () => {
   assert.deepEqual(pair.map((e) => e.candidate.id), ['x', 'y']);
 });
 
-test('separatingIssues picks known, differing positions, biggest gaps first', () => {
-  const answers = { a: { value: 1, importance: 4 } };
-  const A = cand('A', 0, 2, null);
-  const B = cand('B', 4, 3, 1);
-  const s = separatingIssues(answers, A, B, issues, 3);
-  assert.deepEqual(s.map((x) => x.issueId), ['a', 'b']); // c is unknown for A
-  assert.equal(s[0].gap, 4);
-  assert.equal(separatingIssues(answers, A, A, issues).length, 0);
+test('priorityPairs pairs an issue favoring each candidate, biggest edges first', () => {
+  const issues = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id }));
+  const answers = {
+    a: { value: 0, importance: 2 }, b: { value: 4, importance: 2 }, c: { value: 2, importance: 3 },
+    d: { value: 1, importance: 2 }, e: { value: null, importance: 2 },
+  };
+  const pos = (v) => Object.fromEntries(Object.entries(v).map(([k, x]) => [k, { value: x }]));
+  const A = { positions: pos({ a: 0, b: 0, c: 2, d: 1, e: 0 }) };
+  const B = { positions: pos({ a: 4, b: 4, c: 3, d: 1, e: 4 }) };
+  // A is closer on a (edge 1) and c (0.25); B is closer on b (edge 1). d is equal, e skipped.
+  assert.deepEqual(priorityPairs(answers, A, B, issues, 3), [{ aIssue: 'a', bIssue: 'b' }]);
+  assert.equal(priorityPairs(answers, A, A, issues).length, 0);
+});
+
+test('applyPriority only changes importance, never positions', () => {
+  const answers = { x: { value: 1, importance: 2 }, y: { value: 3, importance: 3 } };
+  const n = applyPriority(answers, 'x', 'y');
+  assert.deepEqual(n.x, { value: 1, importance: 4 });
+  assert.deepEqual(n.y, answers.y);
+  assert.equal(applyPriority(n, 'x', 'y'), n, 'already higher: unchanged');
+  const top = applyPriority({ x: { value: 1, importance: 4 }, y: { value: 2, importance: 4 } }, 'x', 'y');
+  assert.deepEqual([top.x.importance, top.y.importance], [4, 3]);
 });

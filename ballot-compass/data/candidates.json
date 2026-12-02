@@ -6,7 +6,7 @@
     "last_reviewed": null,
     "reviewed_by": null,
     "contact_email": null,
-    "coverage_note": "Seed data was compiled from public reporting and records available through mid-2026. It has not been checked by a human editor. Every position and status is labeled 'Needs verification'. Results of the November 2026 elections, and any statements made after mid-2026, are not yet reflected.",
+    "coverage_note": "Seed data was compiled from public reporting and records available through mid-2026, with statuses updated for the November 2026 elections. It has not been checked by a human editor. Every position and status is labeled 'Needs verification'.",
     "value_scale": "0-4 per issue; see data/issues.json for what each value means. null means no clear position and the issue is left out of that candidate's score.",
     "provenance_values": [
       "Stated 2026",
@@ -1243,10 +1243,10 @@
       "party": "Republican",
       "current_role": "U.S. Senator from Missouri",
       "birth_date": "1979-12-31",
-      "status": "Undecided",
-      "status_date": "2025",
-      "status_note": "Has not announced plans for 2028.",
-      "status_source_url": "https://ballotpedia.org/Presidential_election,_2028",
+      "status": "Declined",
+      "status_date": "2026-09",
+      "status_note": "Ruled out running for president in 2028 in September 2026.",
+      "status_source_url": "https://en.wikipedia.org/wiki/2028_Republican_Party_presidential_primaries",
       "status_needs_verification": true,
       "bio": "Former Missouri attorney general, elected to the Senate in 2018.",
       "background": {
@@ -1548,9 +1548,9 @@
       "current_role": "U.S. Senator from Georgia",
       "birth_date": "1987-02-16",
       "status": "Undecided",
-      "status_date": "2025",
-      "status_note": "Sought re-election to the Senate in 2026; has not announced plans for 2028.",
-      "status_source_url": "https://ballotpedia.org/Presidential_election,_2028",
+      "status_date": "2026-11",
+      "status_note": "Re-elected to the Senate in November 2026; has not announced plans for 2028.",
+      "status_source_url": "https://www.cbsnews.com/news/georgia-2026-senate-ossoff-collins/",
       "status_needs_verification": true,
       "bio": "Former documentary-film executive, elected to the Senate in a 2021 runoff.",
       "background": {
@@ -2156,9 +2156,9 @@
       "current_role": "Governor of Pennsylvania",
       "birth_date": "1973-06-20",
       "status": "Undecided",
-      "status_date": "2026",
-      "status_note": "Sought re-election as governor in 2026; has not announced plans for 2028.",
-      "status_source_url": "https://ballotpedia.org/Presidential_election,_2028",
+      "status_date": "2026-11",
+      "status_note": "Re-elected governor in November 2026; has not announced plans for 2028.",
+      "status_source_url": "https://www.axios.com/local/pittsburgh/2026/11/04/josh-shapiro-wins-governor-second-term-pennsylvania",
       "status_needs_verification": true,
       "bio": "Former Pennsylvania attorney general, elected governor in 2022.",
       "background": {
@@ -2460,8 +2460,8 @@
       "current_role": "Governor of Illinois",
       "birth_date": "1965-01-19",
       "status": "Undecided",
-      "status_date": "2025-06",
-      "status_note": "Sought a third term as governor in 2026; has not announced plans for 2028.",
+      "status_date": "2026-11",
+      "status_note": "Re-elected to a third term as governor in November 2026; has not announced plans for 2028.",
       "status_source_url": "https://ballotpedia.org/Presidential_election,_2028",
       "status_needs_verification": true,
       "bio": "Businessman and investor, elected governor of Illinois in 2018 and re-elected in 2022.",
@@ -3209,6 +3209,158 @@
       "links": {
         "official_url": null,
         "official_label": null,
+        "campaign_url": null,
+        "needs_verification": true
+      }
+    },
+    {
+      "id": "warnock",
+      "name": "Raphael Warnock",
+      "party": "Democratic",
+      "current_role": "U.S. Senator from Georgia",
+      "birth_date": "1969-07-23",
+      "status": "Undecided",
+      "status_date": "2026-11",
+      "status_note": "Has not announced plans for 2028. Added after Kalshi traders began pricing him as a contender.",
+      "status_source_url": "https://ballotpedia.org/Presidential_election,_2028",
+      "status_needs_verification": true,
+      "bio": "Senior pastor of Ebenezer Baptist Church in Atlanta, elected to the Senate in a 2021 runoff and re-elected in 2022.",
+      "background": {
+        "executive_experience": null,
+        "legislative_experience": "U.S. Senator since 2021."
+      },
+      "profile_url": "https://ballotpedia.org/Raphael_Warnock",
+      "positions": {
+        "abortion": {
+          "value": 1,
+          "summary": "Voted in 2022 for the Women's Health Protection Act, which would have written Roe-era protections into federal law.",
+          "source_url": "https://www.senate.gov/legislative/votes_new.htm",
+          "source_label": "U.S. Senate roll call votes",
+          "source_date": "2022-05",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "immigration": {
+          "value": 1,
+          "summary": "Voted in 2024 to advance the bipartisan border security bill negotiated in the Senate.",
+          "source_url": "https://www.senate.gov/legislative/votes_new.htm",
+          "source_label": "U.S. Senate roll call votes",
+          "source_date": "2024-05",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "israel": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "iran": {
+          "value": 1,
+          "summary": "Voted in June 2025 to require congressional approval for military action against Iran.",
+          "source_url": "https://www.senate.gov/legislative/votes_new.htm",
+          "source_label": "U.S. Senate roll call votes",
+          "source_date": "2025-06",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "ukraine": {
+          "value": 3,
+          "summary": "Voted for the 2024 supplemental that included Ukraine aid.",
+          "source_url": "https://www.congress.gov/bill/118th-congress/house-bill/815",
+          "source_label": "Congress.gov: H.R. 815",
+          "source_date": "2024-04",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "china_trade": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "taxes": {
+          "value": 1,
+          "summary": "Voted against the 2025 budget law; supports raising taxes on the wealthiest to protect health and safety-net programs.",
+          "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/1",
+          "source_label": "Congress.gov: H.R. 1",
+          "source_date": "2025-07",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "healthcare": {
+          "value": 2,
+          "summary": "Pushed a $35 monthly cap on insulin, extending the enhanced Affordable Care Act subsidies and expanding Medicaid in Georgia.",
+          "source_url": "https://ballotpedia.org/Raphael_Warnock",
+          "source_label": "Ballotpedia profile (secondary summary)",
+          "source_date": "2025",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "guns": {
+          "value": 2,
+          "summary": "Voted for the 2022 Bipartisan Safer Communities Act: tougher background checks for buyers under 21 and funding for state red-flag laws, without a weapons ban.",
+          "source_url": "https://www.congress.gov/bill/117th-congress/senate-bill/2938",
+          "source_label": "Congress.gov: S. 2938",
+          "source_date": "2022-06",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "energy": {
+          "value": 1,
+          "summary": "Voted for the Inflation Reduction Act's clean-energy incentives.",
+          "source_url": "https://www.congress.gov/bill/117th-congress/house-bill/5376",
+          "source_label": "Congress.gov: H.R. 5376",
+          "source_date": "2022-08",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "ai": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "education": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "crime": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "democracy": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": "Record",
+          "needs_verification": true
+        }
+      },
+      "links": {
+        "official_url": "https://www.warnock.senate.gov/",
+        "official_label": "Senate office",
         "campaign_url": null,
         "needs_verification": true
       }
