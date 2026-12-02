@@ -1163,18 +1163,43 @@ function spectrum(ranked, highlights) {
 }
 
 function filtered(ranked) {
-  return ranked.filter((e) => (state.filters.party === 'all' || e.candidate.party === state.filters.party)
-    && (state.filters.status === 'all' || e.candidate.status === state.filters.status));
+  return ranked.filter((e) => state.filters.status === 'all' || e.candidate.status === state.filters.status);
 }
 
+const PARTY_NAMES = { Democratic: 'Democrats', Republican: 'Republicans' };
+
+function partiesInData() {
+  const order = ['Democratic', 'Republican'];
+  const present = [...new Set(state.candidates.map((c) => c.party))];
+  return [...order.filter((p) => present.includes(p)), ...present.filter((p) => !order.includes(p))];
+}
+
+/** The party shown on phones, where the columns don't fit side by side. */
+function activeParty() {
+  const parties = partiesInData();
+  if (parties.includes(state.filters.party)) return state.filters.party;
+  const lead = rankedByAlignment().find((e) => e.result.alignment !== null);
+  return lead ? lead.candidate.party : parties[0];
+}
+
+/** One column per party, each ranked on its own, so neither party is buried under the other. */
 function cardGridHtml() {
   const rankOf = new Map(rankedByAlignment().map((e, i) => [e.candidate.id, i + 1]));
   const list = filtered(rankedNow());
+  const active = activeParty();
   const count = `<p class="sr-only" id="result-count">Showing ${list.length} of ${state.candidates.length} candidates.</p>`;
-  if (!list.length) {
-    return `${count}<div class="empty-state"><p>No candidates match these filters.</p><button type="button" class="btn btn-small" data-reset-filters>Show all candidates</button></div>`;
-  }
-  return `${count}<div class="card-grid">${list.map((e) => tradingCard(e, { rank: rankOf.get(e.candidate.id) })).join('')}</div>`;
+  const cols = partiesInData().map((party) => {
+    const mine = list.filter((e) => e.candidate.party === party);
+    const name = PARTY_NAMES[party] || party;
+    const body = mine.length
+      ? `<div class="card-grid">${mine.map((e) => tradingCard(e, { rank: rankOf.get(e.candidate.id) })).join('')}</div>`
+      : '<div class="empty-state"><p>None match this status.</p><button type="button" class="btn btn-small" data-reset-filters>Show all</button></div>';
+    return `<section class="party-col${party === active ? ' is-active' : ''}" data-party-col="${esc(party)}" aria-label="${esc(name)}">
+      <h3 class="party-h">${esc(name)} <span class="muted">${mine.length}</span></h3>
+      ${body}
+    </section>`;
+  }).join('');
+  return `${count}<div class="party-cols">${cols}</div>`;
 }
 
 function leadershipLine() {
@@ -1215,8 +1240,9 @@ function viewResults() {
     ? `<div class="tie-note no-print"><p><strong>Still close.</strong> ${tieText}</p><a class="btn" href="#compare-${esc(tie[0].candidate.id)}--${esc(tie[1].candidate.id)}">Compare them</a></div>`
     : `<div class="tie-note no-print"><p><strong>${tieText}</strong> A few quick questions can separate them.</p><a class="btn btn-primary" href="#sharpen">Break the tie</a></div>`;
 
-  const partyChip = (value, text) => `<button type="button" class="fchip" data-party="${value}" aria-pressed="${state.filters.party === value}">${text}</button>`;
-  const otherLabel = `Closest ${otherParty === 'Republican' ? 'Republican' : 'Democrat'}`;
+  const active = activeParty();
+  const partyChip = (value) => `<button type="button" class="fchip" data-party="${esc(value)}" aria-pressed="${active === value}">${esc(PARTY_NAMES[value] || value)}</button>`;
+  const runnersUp = scored.slice(1, 3);
 
   return {
     title: 'Your results',
@@ -1230,17 +1256,17 @@ function viewResults() {
     </header>
     ${flashHtml}
     ${tieNote}
-    ${lead ? `<section class="hero-row" aria-label="Your closest matches">
+    ${lead ? `<section class="hero-row" aria-label="Your top matches">
       ${featuredCard(lead, scored[1] || null)}
-      ${bestOther ? `<div class="hero-side">${tradingCard(bestOther, { rank: ranked.indexOf(bestOther) + 1, label: otherLabel, scope: 'hero' })}</div>` : ''}
+      ${runnersUp.length ? `<div class="hero-side">${runnersUp.map((e, i) => tradingCard(e, { rank: i + 2, scope: 'hero' })).join('')}</div>` : ''}
     </section>` : ''}
     <p class="note-line">Alignment reflects only the issues you answered and weighted. It is not a prediction or an endorsement.${state.meta.last_reviewed ? '' : ' <span class="draft-inline">Draft data, not yet verified.</span>'}</p>
     ${spectrum(ranked, highlights)}
     <section class="deck" aria-labelledby="ranked-h">
       <div class="section-head">
-        <h2 id="ranked-h">All ${state.candidates.length} candidates</h2>
+        <h2 id="ranked-h">By party</h2>
         <div class="deck-controls no-print">
-          <div class="fchips" role="group" aria-label="Party">${partyChip('all', 'All')}${partyChip('Democratic', 'Democrats')}${partyChip('Republican', 'Republicans')}</div>
+          <div class="fchips party-tabs" role="group" aria-label="Show party">${partiesInData().map(partyChip).join('')}</div>
           <label class="sort">Sort
             <select id="f-sort">
               <option value="alignment" ${state.filters.sort === 'alignment' ? 'selected' : ''}>Best match</option>
@@ -1274,13 +1300,18 @@ function wireResults() {
       if (again) expandCard(again, { scroll: false }); else state.openCard = null;
     }
   };
+  const showParty = (party) => {
+    state.filters.party = party;
+    main.querySelectorAll('.party-tabs .fchip').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.party === party)));
+    main.querySelectorAll('[data-party-col]').forEach((col) => col.classList.toggle('is-active', col.dataset.partyCol === party));
+  };
   const openGridCard = (id) => {
+    const c = candidateById(id);
+    if (c) showParty(c.party);
     let card = document.getElementById(`card-${id}`);
     if (!card) {
-      // Hidden by a filter: show everyone first.
-      state.filters.party = 'all';
+      // Hidden by the status filter: clear it first.
       state.filters.status = 'all';
-      main.querySelectorAll('.fchip').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.party === 'all')));
       const st = document.getElementById('f-status');
       if (st) st.value = 'all';
       update();
@@ -1293,9 +1324,7 @@ function wireResults() {
   const root = main.querySelector('.wrap');
   root.addEventListener('click', (e) => {
     if (e.target.closest('[data-reset-filters]')) {
-      state.filters.party = 'all';
       state.filters.status = 'all';
-      main.querySelectorAll('.fchip').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.party === 'all')));
       const st = document.getElementById('f-status');
       if (st) st.value = 'all';
       update();
@@ -1320,10 +1349,9 @@ function wireResults() {
     const again = document.getElementById(`card-${state.openCard}`);
     if (again) expandCard(again, { scroll: false });
   }
-  main.querySelectorAll('.fchip').forEach((b) => b.addEventListener('click', () => {
-    state.filters.party = b.dataset.party;
-    main.querySelectorAll('.fchip').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    update();
+  main.querySelectorAll('.party-tabs .fchip').forEach((b) => b.addEventListener('click', () => {
+    showParty(b.dataset.party);
+    announce(`Showing ${b.textContent}.`);
   }));
   document.getElementById('f-sort').addEventListener('change', (e) => { state.filters.sort = e.target.value; update(); });
   const statusSel = document.getElementById('f-status');
