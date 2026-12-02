@@ -117,6 +117,11 @@
       "permanent": true
     },
     {
+      "source": "/nfl-auction/tester/",
+      "destination": "https://draft-chi-one.vercel.app/?practice=1",
+      "permanent": false
+    },
+    {
       "source": "/nfl-auction/tester",
       "destination": "https://draft-chi-one.vercel.app/?practice=1",
       "permanent": false
@@ -124,6 +129,11 @@
     {
       "source": "/nfl-auction/tester/:path*",
       "destination": "https://draft-chi-one.vercel.app/?practice=1",
+      "permanent": false
+    },
+    {
+      "source": "/nfl-auction/",
+      "destination": "https://draft-chi-one.vercel.app/",
       "permanent": false
     },
     {
