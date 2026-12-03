@@ -30,6 +30,18 @@ test('valid response becomes a minimal row with date only', () => {
   assert.ok(!('email' in r.row) && !('ip' in r.row) && !('created_at' in r.row));
 });
 
+test('an ideal is kept only when it differs from the answer', () => {
+  const body = good();
+  body.answers = { abortion: { value: 2, importance: 3, ideal: 0 }, guns: { value: 1, importance: 2, ideal: 1 }, ai: { value: null, importance: 2, ideal: 3 } };
+  const r = validateResponse(body);
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.row.answers.abortion, { value: 2, importance: 3, ideal: 0 });
+  assert.deepEqual(r.row.answers.guns, { value: 1, importance: 2 });
+  assert.deepEqual(r.row.answers.ai, { value: null, importance: 2 });
+  body.answers.abortion.ideal = 9;
+  assert.match(validateResponse(body).error, /ideal/);
+});
+
 test('response validation rejects bad input', () => {
   const cases = [
     [{ consent: false }, /Consent/],

@@ -7,6 +7,11 @@
 // Alignment        = sum(weight * match) / sum(weight)   over scored issues
 // Scored issues    = issues the user answered AND the candidate has a known position.
 // Dealbreaker flag = importance is Dealbreaker AND the gap is 2 or more.
+//
+// Ideal vs realistic: the answer's value is what the user wants a president to actually push
+// for. An optional `ideal` is where they'd go if anything could pass. Everything from the
+// realistic answer to the ideal counts as full agreement; the gap is measured from the
+// nearest end of that range.
 
 export const IMPORTANCE = Object.freeze([
   { value: 1, key: 'low', label: 'Low' },
@@ -31,20 +36,37 @@ export function isValidValue(v) {
   return Number.isInteger(v) && v >= 0 && v <= 4;
 }
 
+/** The user's ideal, only when it is valid and differs from their realistic answer. */
+export function idealOf(answer) {
+  if (!answer || !isValidValue(answer.value) || !isValidValue(answer.ideal) || answer.ideal === answer.value) return null;
+  return answer.ideal;
+}
+
+/** Steps between a candidate and the user's range (realistic answer to ideal). 0 inside the range. */
+export function answerGap(userValue, candidateValue, ideal = null) {
+  if (!isValidValue(userValue) || !isValidValue(candidateValue)) return null;
+  const lo = isValidValue(ideal) ? Math.min(userValue, ideal) : userValue;
+  const hi = isValidValue(ideal) ? Math.max(userValue, ideal) : userValue;
+  if (candidateValue < lo) return lo - candidateValue;
+  if (candidateValue > hi) return candidateValue - hi;
+  return 0;
+}
+
 /** 'Agree' (gap 0), 'Partial' (gap 1), 'Disagree' (gap 2), 'Opposed' (gap 3-4), 'Unknown' (no candidate position), 'Skipped'. */
-export function matchLevel(userValue, candidateValue) {
+export function matchLevel(userValue, candidateValue, ideal = null) {
   if (!isValidValue(userValue)) return 'Skipped';
   if (!isValidValue(candidateValue)) return 'Unknown';
-  const gap = Math.abs(userValue - candidateValue);
+  const gap = answerGap(userValue, candidateValue, ideal);
   if (gap === 0) return 'Agree';
   if (gap === 1) return 'Partial';
   if (gap === 2) return 'Disagree';
   return 'Opposed';
 }
 
-export function issueMatch(userValue, candidateValue) {
-  if (!isValidValue(userValue) || !isValidValue(candidateValue)) return null;
-  const d = Math.abs(userValue - candidateValue) / 4;
+export function issueMatch(userValue, candidateValue, ideal = null) {
+  const gap = answerGap(userValue, candidateValue, ideal);
+  if (gap === null) return null;
+  const d = gap / 4;
   return 1 - d * d;
 }
 
@@ -63,14 +85,15 @@ export function scoreCandidate(answers, candidate, issues) {
   for (const issue of issues) {
     const answer = answers[issue.id];
     const userValue = answer && isValidValue(answer.value) ? answer.value : null;
+    const ideal = idealOf(answer);
     const weight = answer && IMPORTANCE.some((i) => i.value === answer.importance)
       ? answer.importance
       : DEFAULT_IMPORTANCE;
     const pos = candidate.positions ? candidate.positions[issue.id] : undefined;
     const candValue = pos && isValidValue(pos.value) ? pos.value : null;
-    const level = matchLevel(userValue, candValue);
-    const match = issueMatch(userValue, candValue);
-    const gap = match === null ? null : Math.abs(userValue - candValue);
+    const level = matchLevel(userValue, candValue, ideal);
+    const match = issueMatch(userValue, candValue, ideal);
+    const gap = answerGap(userValue, candValue, ideal);
     const dealbreaker = userValue !== null && weight === DEALBREAKER && gap !== null && gap >= DEALBREAKER_GAP;
 
     if (userValue !== null) answered += 1;
@@ -79,7 +102,7 @@ export function scoreCandidate(answers, candidate, issues) {
       weighted += weight * match;
       totalWeight += weight;
     }
-    rows.push({ issueId: issue.id, userValue, candidateValue: candValue, weight, level, match, gap, dealbreaker });
+    rows.push({ issueId: issue.id, userValue, userIdeal: ideal, candidateValue: candValue, weight, level, match, gap, dealbreaker });
   }
 
   const scored = rows.filter((r) => r.match !== null).length;
@@ -165,8 +188,9 @@ export function priorityPairs(answers, candA, candB, issues, max = 3) {
       if (!ans || !isValidValue(ans.value)) return null;
       const a = candA.positions[issue.id];
       const b = candB.positions[issue.id];
-      const ma = a ? issueMatch(ans.value, a.value) : null;
-      const mb = b ? issueMatch(ans.value, b.value) : null;
+      const ideal = idealOf(ans);
+      const ma = a ? issueMatch(ans.value, a.value, ideal) : null;
+      const mb = b ? issueMatch(ans.value, b.value, ideal) : null;
       if (ma === null || mb === null || ma === mb) return null;
       return { issueId: issue.id, edge: ma - mb, importance: ans.importance };
     })

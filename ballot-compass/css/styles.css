@@ -252,6 +252,17 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
 .question-head { margin-bottom: var(--s5); }
 .question-text { font-family: var(--serif); font-size: var(--t-lg); line-height: 1.35; color: var(--ink); }
 .question-hint { margin: var(--s2) 0 0; font-size: var(--t-sm); color: var(--ink-2); }
+.ideal { margin: var(--s4) 0; border: 1px dashed var(--rule-strong); border-radius: var(--r-md); padding: 0 var(--s4); }
+.ideal > summary { min-height: var(--tap); display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.ideal[open] > summary { border-bottom: 1px solid var(--rule); }
+.ideal fieldset { border: 0; margin: 0; padding: var(--s3) 0 var(--s4); }
+.ideal fieldset:disabled { opacity: 0.55; }
+.ideal-legend { font-size: var(--t-sm); font-weight: 600; padding: 0; margin-bottom: var(--s2); }
+.ideal-opts { display: grid; gap: var(--s1); }
+.ideal-opt { display: grid; grid-template-columns: auto 1fr; gap: var(--s3); align-items: start; padding: var(--s2) 0; font-size: var(--t-sm); line-height: 1.4; cursor: pointer; min-height: var(--tap); }
+.ideal-opt input { margin: 2px 0 0; width: 18px; height: 18px; accent-color: var(--accent); }
+.ideal-hint { margin: var(--s2) 0 0; font-size: var(--t-xs); color: var(--ink-2); }
+.ideal-note { display: block; margin-top: var(--s1); font-size: var(--t-sm); color: var(--ink-2); }
 fieldset { border: 0; padding: 0; margin: 0 0 var(--s6); min-width: 0; }
 legend { font-weight: 600; margin-bottom: var(--s3); padding: 0; }
 

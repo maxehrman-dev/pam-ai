@@ -164,3 +164,23 @@ test('candidates with too few known positions are ranked after the rest and neve
   assert.equal(ranked[1].result.alignment, 100);
   assert.equal(closeContest(ranked), null);
 });
+
+import { answerGap, idealOf, scoreCandidate as scoreOne } from '../js/scoring.js';
+
+test('an ideal widens what counts as agreement; distance is measured from the nearest end', () => {
+  // Realistic 1, ideal 0: candidates at 0 or 1 both agree; at 3 they are 2 steps outside.
+  assert.equal(answerGap(1, 0, 0), 0);
+  assert.equal(answerGap(1, 1, 0), 0);
+  assert.equal(answerGap(1, 3, 0), 2);
+  assert.equal(answerGap(1, 3), 2);
+  assert.equal(answerGap(1, 0), 1);
+  assert.equal(idealOf({ value: 2, ideal: 2 }), null, 'same as the answer is no ideal');
+  assert.equal(idealOf({ value: null, ideal: 1 }), null, 'no ideal without an answer');
+  const issues1 = [{ id: 'a' }];
+  const c = { id: 'c', name: 'C', positions: { a: { value: 0 } } };
+  assert.equal(scoreOne({ a: { value: 1, importance: 2 } }, c, issues1).alignment, 94);
+  const r = scoreOne({ a: { value: 1, importance: 2, ideal: 0 } }, c, issues1);
+  assert.equal(r.alignment, 100);
+  assert.equal(r.rows[0].level, 'Agree');
+  assert.equal(r.rows[0].userIdeal, 0);
+});

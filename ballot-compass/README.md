@@ -21,7 +21,7 @@ cd ballot-compass
 npm test
 ```
 
-There are 32 tests. They cover the scoring formula and score ranges, ranking and sorting, dealbreaker flags, glossary matching, the data files, the market snapshot, and the API. The API tests check validation, consent, origin checks, rate limits, the kill switches, the exact database calls, and that live odds are cached.
+There are 34 tests. They cover the scoring formula and score ranges, ranking and sorting, dealbreaker flags, glossary matching, the data files, the market snapshot, and the API. The API tests check validation, consent, origin checks, rate limits, the kill switches, the exact database calls, and that live odds are cached.
 
 ## Files
 
@@ -63,6 +63,7 @@ Privacy and Terms are in-app pages (`#privacy`, `#terms`), linked from the foote
 
 - Per-issue match = `1 - (|user - candidate| / 4)²`, so distance costs more the further apart you are: 100 / 94 / 75 / 44 / 0% for 0–4 steps. An opposite view costs 16× a one-step difference. Weights: Low 1, Medium 2, High 3, Dealbreaker 4.
 - Levels: Agree (0 steps), Close (1), Differ (2), Far apart (3–4). Cards show Agree and Far apart counts; differences are listed by how much they cost the score (distance × weight).
+- **Realistic vs ideal**: each answer is what the user wants a president to actually push for. Under it, a collapsed "My ideal is different" box lets them add where they'd go if anything could pass (saved as `ideal`, kept only when it differs; the server accepts 0–4). Everything from the realistic answer to the ideal counts as agreement, and the gap is measured from the nearest end of that range (`answerGap` in `js/scoring.js`). Review, candidate and compare pages show the ideal under the answer.
 - Alignment = `Σ(weight × match) / Σ(weight)` over issues the user answered and the candidate has a known position on.
 - **Range**: when a candidate has unknown positions on issues the user answered, the card shows "could be X–Y%". X assumes every unknown is a full disagreement and Y a full agreement. The bar is solid to X, shaded to Y, with a tick at the score.
 - **Too few to rank**: a candidate needs at least 4 known positions on issues you answered (`MIN_SCORED` in `js/scoring.js`, or all of them if you answered fewer). Below that their card says "too few to rank", the percentage is muted, and they are listed after everyone else and kept out of tie-breakers.
@@ -147,7 +148,7 @@ The draft data runs through mid-2026 and **no human has checked it**.
 
 ## Writing options
 
-Each option is a concrete action a president could push for, one idea each where possible, with no slogans or value statements ("Health care is a right", "Life begins at conception"). Each question carries a hint to pick what you'd want actually pursued, not a theoretical ideal. When rewording, keep each option at the same point on its 0-4 scale, or candidate positions coded against it become wrong.
+Each option is a concrete action a president could push for, one idea each where possible, with no slogans or value statements ("Health care is a right", "Life begins at conception"). Each question carries a hint to pick what you'd want actually pursued; the optional ideal covers the theoretical preference. When rewording, keep each option at the same point on its 0-4 scale, or candidate positions coded against it become wrong.
 
 ## Glossary
 

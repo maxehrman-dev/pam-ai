@@ -12,6 +12,7 @@ import {
   applyPriority,
   TIE_THRESHOLD,
   MIN_SCORED,
+  idealOf,
 } from './scoring.js';
 import {
   CONSENT_VERSION,
@@ -108,6 +109,14 @@ function issueById(id) {
 
 function candidateById(id) {
   return state.candidates.find((c) => c.id === id);
+}
+
+/** "Ideal: ..." under a user's answer, when they gave an ideal that differs. */
+function idealNote(issue, a, rich = false) {
+  const ideal = idealOf(a);
+  if (ideal === null) return '';
+  const label = positionLabel(issue, ideal);
+  return `<span class="ideal-note"><b>Ideal:</b> ${rich ? termify(label) : esc(label)}</span>`;
 }
 
 function positionLabel(issue, value) {
@@ -243,7 +252,9 @@ function sanitizeAnswers(raw) {
     if (!a || typeof a !== 'object') continue;
     const value = isValidValue(a.value) ? a.value : null;
     const importance = IMPORTANCE.some((i) => i.value === a.importance) ? a.importance : DEFAULT_IMPORTANCE;
-    out[issue.id] = value === null && a.nofit === true ? { value, importance, nofit: true } : { value, importance };
+    if (value === null && a.nofit === true) out[issue.id] = { value, importance, nofit: true };
+    else if (value !== null && isValidValue(a.ideal) && a.ideal !== value) out[issue.id] = { value, importance, ideal: a.ideal };
+    else out[issue.id] = { value, importance };
   }
   return out;
 }
@@ -452,6 +463,7 @@ function viewQuestion(n) {
   const imp = ans ? ans.importance : DEFAULT_IMPORTANCE;
   const pct = Math.round((n / total) * 100);
   const isSkip = selected === 'skip' || selected === 'nofit';
+  const ideal = idealOf(ans);
 
   const options = issue.positions.map((p) => `
     <label class="option">
@@ -471,7 +483,7 @@ function viewQuestion(n) {
         <div class="question-head">
           <h1 tabindex="-1">${esc(issue.title)}</h1>
           <p class="question-text">${termify(issue.question)}</p>
-          <p class="question-hint">Pick what you'd want the next president to actually push for. If your ideal could never pass, pick the closest one that could.</p>
+          <p class="question-hint">Pick what you'd want the next president to actually push for. If your ideal is different, add it below.</p>
         </div>
         <details class="background">
           <summary>Background</summary>
@@ -494,6 +506,17 @@ function viewQuestion(n) {
             </div>
           </div>
         </fieldset>
+        <details class="ideal" id="ideal" ${ideal !== null ? 'open' : ''}>
+          <summary>My ideal is different</summary>
+          <fieldset id="ideal-fs" ${isSkip || !selected ? 'disabled' : ''}>
+            <legend class="ideal-legend">If anything could pass, I'd want:</legend>
+            <div class="ideal-opts">
+              <label class="ideal-opt"><input type="radio" name="ideal" value="same" ${ideal === null ? 'checked' : ''}><span>Same as my answer above</span></label>
+              ${issue.positions.map((p) => `<label class="ideal-opt"><input type="radio" name="ideal" value="${p.value}" ${ideal === p.value ? 'checked' : ''}><span>${termify(p.label)}</span></label>`).join('')}
+            </div>
+            <p class="ideal-hint">Anything between your answer and your ideal counts as agreeing with you.</p>
+          </fieldset>
+        </details>
         <fieldset class="importance" id="imp-fs" ${isSkip ? 'disabled' : ''}>
           <legend id="imp-legend">How much does it matter?</legend>
           <div class="imp-pills">${[1, 2, 3, 4].map((v) => `<label class="seg${v === 4 ? ' seg-flag' : ''}"><input type="radio" name="importance" value="${v}" ${v === imp ? 'checked' : ''} aria-describedby="imp-hint"><span>${importanceLabel(v)}</span></label>`).join('')}</div>
@@ -514,7 +537,11 @@ function readQuestionForm(form) {
   const importance = Number(form.querySelector('input[name="importance"]:checked').value);
   if (!checked) return null;
   if (checked.value === 'nofit') return { value: null, importance, nofit: true };
-  return { value: checked.value === 'skip' ? null : Number(checked.value), importance };
+  if (checked.value === 'skip') return { value: null, importance };
+  const value = Number(checked.value);
+  const idealInput = form.querySelector('input[name="ideal"]:checked');
+  const ideal = idealInput && idealInput.value !== 'same' ? Number(idealInput.value) : null;
+  return ideal !== null && ideal !== value ? { value, importance, ideal } : { value, importance };
 }
 
 function wireQuestion() {
@@ -530,6 +557,7 @@ function wireQuestion() {
       error.textContent = '';
       const skip = e.target.value === 'skip' || e.target.value === 'nofit';
       impFs.disabled = skip;
+      form.querySelector('#ideal-fs').disabled = skip;
       hint.textContent = skip ? '' : IMPORTANCE_HINTS[Number(form.querySelector('input[name="importance"]:checked').value)];
     }
     if (e.target.name === 'importance') hint.textContent = IMPORTANCE_HINTS[Number(e.target.value)];
@@ -1464,7 +1492,8 @@ function viewSharpen() {
 function answersAppendix() {
   const rows = state.issues.map((issue) => {
     const a = state.answers[issue.id];
-    const label = a ? (a.value === null ? (a.nofit ? 'None of these fit' : 'Skipped') : positionLabel(issue, a.value)) : 'Not answered';
+    const ideal = idealOf(a);
+    const label = a ? (a.value === null ? (a.nofit ? 'None of these fit' : 'Skipped') : `${positionLabel(issue, a.value)}${ideal !== null ? ` (Ideal: ${positionLabel(issue, ideal)})` : ''}`) : 'Not answered';
     const imp = a && a.value !== null ? importanceLabel(a.importance) : '';
     return `<tr><th scope="row">${esc(issue.title)}</th><td>${esc(label)}</td><td>${esc(imp)}</td></tr>`;
   }).join('');
@@ -1482,7 +1511,7 @@ function answersAppendix() {
 function viewReview() {
   const rows = state.issues.map((issue, i) => {
     const a = state.answers[issue.id];
-    const pos = !a ? '<span class="muted">Not answered</span>' : a.value === null ? `<span class="muted">${a.nofit ? 'None of these fit' : 'Skipped'}</span>` : esc(positionLabel(issue, a.value));
+    const pos = !a ? '<span class="muted">Not answered</span>' : a.value === null ? `<span class="muted">${a.nofit ? 'None of these fit' : 'Skipped'}</span>` : `${esc(positionLabel(issue, a.value))}${idealNote(issue, a)}`;
     const imp = a && a.value !== null ? `<span class="tag tag-prov">${esc(importanceLabel(a.importance))}</span>` : '';
     return `<li class="review-row">
       <a href="#q-${i + 1}" class="review-link">
@@ -1536,7 +1565,7 @@ function viewCandidate(id) {
     const issue = issueById(row.issueId);
     const pos = c.positions[row.issueId];
     const a = state.answers[row.issueId];
-    const yours = !a ? '<span class="muted">Not answered</span>' : a.value === null ? `<span class="muted">${a.nofit ? 'None of these fit' : 'Skipped'}</span>` : termify(positionLabel(issue, a.value));
+    const yours = !a ? '<span class="muted">Not answered</span>' : a.value === null ? `<span class="muted">${a.nofit ? 'None of these fit' : 'Skipped'}</span>` : `${termify(positionLabel(issue, a.value))}${idealNote(issue, a, true)}`;
     const imp = a && a.value !== null && a.importance >= 3 ? `<span class="tag tag-prov">${esc(importanceLabel(a.importance))}</span>` : '';
     return `<li class="issue-row${row.dealbreaker ? ' is-flagged' : ''}">
       <div class="ir-head">
@@ -1647,7 +1676,7 @@ function viewCompare(aParam, bParam) {
 
   const rows = state.issues.map((issue, i) => {
     const a = state.answers[issue.id];
-    const yours = !a ? '<span class="muted">Not answered</span>' : a.value === null ? `<span class="muted">${a.nofit ? 'None of these fit' : 'Skipped'}</span>` : termify(positionLabel(issue, a.value));
+    const yours = !a ? '<span class="muted">Not answered</span>' : a.value === null ? `<span class="muted">${a.nofit ? 'None of these fit' : 'Skipped'}</span>` : `${termify(positionLabel(issue, a.value))}${idealNote(issue, a, true)}`;
     const rowA = ra.rows[i];
     const rowB = rb.rows[i];
     return `<tr class="${rowA.dealbreaker || rowB.dealbreaker ? 'row-flagged' : ''}">
@@ -1709,7 +1738,7 @@ function viewMethodology() {
       <nav class="toc" aria-label="On this page"><ol>${sections.map(([id, t]) => `<li><a href="#${id}" data-anchor>${t}</a></li>`).join('')}</ol></nav>
 
       <h2 id="m-score" tabindex="-1">Scoring</h2>
-      <p>Each issue has five positions, numbered 0 to 4 along one spectrum. The numbers order positions; they don't mean left or right. Each is a concrete action a president could push for, and the questions ask what you'd actually want pursued, not a theoretical ideal, because that is what candidates are measured on too.</p>
+      <p>Each issue has five positions, numbered 0 to 4 along one spectrum. The numbers order positions; they don't mean left or right. Each is a concrete action a president could push for. Your answer is what you'd want actually pursued. If your ideal goes further or elsewhere, you can add it: anything from your answer to your ideal counts as full agreement, and a candidate only loses points for being outside that range, by how far outside.</p>
       <p class="formula">gap       = |you &minus; candidate|          (0 to 4 steps)
 match     = 1 &minus; (gap &divide; 4)&sup2;
 alignment = &Sigma;(weight &times; match) &divide; &Sigma;(weight)</p>
