@@ -127,8 +127,10 @@ function statusText(c) {
   return `${esc(c.status)}, as of ${esc(fmtDate(c.status_date))}`;
 }
 
+const LEVEL_LABEL = { Agree: 'Agree', Partial: 'Close', Disagree: 'Differ', Opposed: 'Far apart', Unknown: 'Unknown', Skipped: 'Skipped' };
+
 function matchBadge(level) {
-  return `<span class="match match-${level.toLowerCase()}">${esc(level)}</span>`;
+  return `<span class="match match-${level.toLowerCase()}">${esc(LEVEL_LABEL[level] || level)}</span>`;
 }
 
 function dealbreakerFlag(text = 'Dealbreaker conflict') {
@@ -390,7 +392,7 @@ function openTerm(btn) {
     document.body.append(termCard);
   }
   if (termOwner) termOwner.setAttribute('aria-expanded', 'false');
-  termCard.innerHTML = `<strong>${esc(entry.term)}</strong> ${esc(entry.definition)}`;
+  termCard.innerHTML = `<strong>${esc(entry.term)}</strong> ${esc(entry.definition)}${entry.in_practice ? `<span class="term-practice"><b>In practice:</b> ${esc(entry.in_practice)}</span>` : ''}`;
   termCard.hidden = false;
   termOwner = btn;
   btn.setAttribute('aria-expanded', 'true');
@@ -399,7 +401,13 @@ function openTerm(btn) {
   const left = Math.max(16, Math.min(r.left, document.documentElement.clientWidth - width - 16));
   termCard.style.width = `${width}px`;
   termCard.style.left = `${left + window.scrollX}px`;
-  termCard.style.top = `${r.bottom + window.scrollY + 6}px`;
+  const h = termCard.offsetHeight;
+  const bar = document.querySelector('.step-actions');
+  const barH = bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0;
+  const vh = document.documentElement.clientHeight - barH;
+  const above = r.bottom + 6 + h > vh && r.top - 6 - h >= 0;
+  termCard.style.top = `${(above ? r.top - 6 - h : r.bottom + 6) + window.scrollY}px`;
+  if (!above && r.bottom + 6 + h > vh) termCard.scrollIntoView({ block: 'nearest' });
 }
 
 document.addEventListener('click', (e) => {
@@ -908,9 +916,19 @@ function matchSentence(r) {
   else s = `Same position as you on ${agree.length} of ${n}${partial.length ? `, close on ${partial.length} more` : ''}.`;
   const conflicts = r.rows.filter((x) => x.dealbreaker);
   const keyAgree = agree.filter((x) => x.weight >= 3).sort((a, b) => b.weight - a.weight);
+  const far = r.rows.filter((x) => x.level === 'Opposed' && !x.dealbreaker).sort((a, b) => b.gap - a.gap || b.weight - a.weight);
   if (conflicts.length) s += ` Differs on ${listNames(conflicts)}, ${conflicts.length === 1 ? 'a dealbreaker' : 'dealbreakers'} for you.`;
+  else if (far.length) s += ` Far apart on ${listNames(far.slice(0, 2))}${far.length > 2 ? ` and ${far.length - 2} more` : ''}.`;
   else if (keyAgree.length) s += ` That includes ${listNames(keyAgree)}, which you rated High or above.`;
   return s;
+}
+
+/** Short note on how far apart a differing issue is. */
+function gapNote(x) {
+  if (x.level === 'Partial') return 'close';
+  if (x.gap === 4) return 'opposite';
+  if (x.gap === 3) return 'far apart';
+  return '';
 }
 
 function chipList(rows, kind, max) {
@@ -918,7 +936,8 @@ function chipList(rows, kind, max) {
   const chips = rows.slice(0, max).map((x) => {
     const title = esc(issueById(x.issueId).title);
     if (x.dealbreaker) return `<li class="chip chip-flag">${title}<span class="sr-only"> (dealbreaker)</span></li>`;
-    return `<li class="chip chip-${kind}">${title}${x.level === 'Partial' ? '<span class="chip-note"> close</span>' : ''}</li>`;
+    const note = gapNote(x);
+    return `<li class="chip chip-${kind}">${title}${note ? `<span class="chip-note"> ${note}</span>` : ''}</li>`;
   });
   if (rows.length > max) chips.push(`<li class="chip chip-more">+${rows.length - max}</li>`);
   return `<ul class="chips">${chips.join('')}</ul>`;
@@ -971,8 +990,10 @@ function fieldRanked() {
 
 function splitRows(r) {
   const agree = r.rows.filter((x) => x.level === 'Agree').sort((a, b) => b.weight - a.weight);
-  const differ = r.rows.filter((x) => x.level === 'Partial' || x.level === 'Disagree')
-    .sort((a, b) => (Number(b.dealbreaker) - Number(a.dealbreaker)) || (b.gap - a.gap) || (b.weight - a.weight));
+  // Biggest cost to the score first: how far apart, times how much the issue matters to you.
+  const cost = (x) => (1 - x.match) * x.weight;
+  const differ = r.rows.filter((x) => ['Partial', 'Disagree', 'Opposed'].includes(x.level))
+    .sort((a, b) => (Number(b.dealbreaker) - Number(a.dealbreaker)) || (cost(b) - cost(a)) || (b.gap - a.gap));
   return { agree, differ };
 }
 
@@ -983,8 +1004,11 @@ function stat(label, value, extra = '') {
 function cardLines(rows, sign, kind, max) {
   return rows.slice(0, max).map((x) => {
     const t = esc(issueById(x.issueId).title);
-    const note = x.dealbreaker ? '<span class="sr-only"> (dealbreaker)</span>' : x.level === 'Partial' ? ' <span class="muted">(close)</span>' : '';
-    return `<li class="ln-${kind}${x.dealbreaker ? ' is-flag' : ''}"><span class="ln-sign" aria-hidden="true">${sign}</span><span class="ln-text">${t}${note}</span></li>`;
+    // The distance note sits outside the truncated title so it is never cut off.
+    const g = gapNote(x);
+    const flag = x.dealbreaker ? '<span class="sr-only"> (dealbreaker)</span>' : '';
+    const note = g ? `<span class="ln-note${g === 'close' ? '' : ' ln-gap'}">${g}</span>` : '';
+    return `<li class="ln-${kind}${x.dealbreaker ? ' is-flag' : ''}"><span class="ln-sign" aria-hidden="true">${sign}</span><span class="ln-text">${t}${flag}</span>${note}</li>`;
   }).join('');
 }
 
@@ -1018,7 +1042,7 @@ function tradingCard(entry, { rank = null, label = null, scope = 'card' } = {}) 
       <p class="tcard-basis">${r.alignment === null ? 'No known positions on your issues' : r.thin ? `Only ${r.scored} known position${r.scored === 1 ? '' : 's'} on your issues, too few to rank` : `${r.scored} of ${r.answered} issues${r.range ? ` &middot; could be ${r.range.low}&ndash;${r.range.high}%` : ''}`}</p>
       <div class="stats stats-3">
         ${stat('Agree', r.counts.Agree)}
-        ${stat('Differ', r.counts.Disagree + r.counts.Partial)}
+        ${stat('Far apart', r.counts.Opposed)}
         ${stat('Kalshi odds', odds && odds.nom !== null ? esc(fmtOdds(odds.nom)) : '&ndash;')}
       </div>
       <ul class="tcard-lines">
@@ -1053,7 +1077,7 @@ function cardDetails(c) {
       <button type="button" class="btn btn-small tm-close">Close</button>
     </div>
     <div class="stats stats-4">
-      ${stat('Agree', r.counts.Agree)}${stat('Close', r.counts.Partial)}${stat('Differ', r.counts.Disagree)}${stat('Unknown', r.counts.Unknown)}
+      ${stat('Agree', r.counts.Agree)}${stat('Close', r.counts.Partial)}${stat('Differ', r.counts.Disagree)}${stat('Far apart', r.counts.Opposed)}
     </div>
     <div class="fcard-cols">
       <div><h4 class="mini-h">Where you agree</h4><ul class="tcard-lines">${cardLines(agree, '+', 'agree', 14) || '<li class="muted">None</li>'}</ul></div>
@@ -1140,7 +1164,7 @@ function featuredCard(entry, runnerUp) {
         ${stat('Agree', r.counts.Agree)}
         ${stat('Close', r.counts.Partial)}
         ${stat('Differ', r.counts.Disagree)}
-        ${stat('Unknown', r.counts.Unknown)}
+        ${stat('Far apart', r.counts.Opposed)}
       </div>
       <div class="fcard-cols">
         <div><h3 class="mini-h">Where you agree</h3><ul class="tcard-lines">${cardLines(agree, '+', 'agree', 5) || '<li class="muted">None</li>'}</ul></div>
@@ -1641,7 +1665,7 @@ function viewCandidate(id) {
       ${matchBlock}
     </section>
     <div class="stats stats-wide">
-      ${scored ? `${stat('Agree', r.counts.Agree)}${stat('Close', r.counts.Partial)}${stat('Differ', r.counts.Disagree)}` : ''}
+      ${scored ? `${stat('Agree', r.counts.Agree)}${stat('Close', r.counts.Partial)}${stat('Differ', r.counts.Disagree)}${stat('Far apart', r.counts.Opposed)}` : ''}
       ${stat('Known positions', `${known}<small>/${state.issues.length}</small>`)}
       ${stat('Kalshi: nomination', odds && odds.nom !== null ? esc(fmtOdds(odds.nom)) : '&ndash;')}
       ${stat('Kalshi: presidency', odds && odds.pres !== null ? esc(fmtOdds(odds.pres)) : '&ndash;')}
@@ -1771,7 +1795,7 @@ function viewMethodology() {
     ...(glossary.length ? [['m-terms', 'Terms explained']] : []),
   ];
   const terms = glossary.slice().sort((x, y) => x.term.localeCompare(y.term))
-    .map((g) => `<div><dt>${esc(g.term)}</dt><dd>${esc(g.definition)}</dd></div>`).join('');
+    .map((g) => `<div><dt>${esc(g.term)}</dt><dd>${esc(g.definition)}${g.in_practice ? `<span class="term-practice"><b>In practice:</b> ${esc(g.in_practice)}</span>` : ''}</dd></div>`).join('');
   return {
     title: 'Methodology',
     html: `
@@ -1781,12 +1805,14 @@ function viewMethodology() {
 
       <h2 id="m-score" tabindex="-1">Scoring</h2>
       <p>Each issue has five positions, numbered 0 to 4 along one spectrum. The numbers order positions; they don't mean left or right.</p>
-      <p class="formula">match     = 1 &minus; |you &minus; candidate| &divide; 4
+      <p class="formula">gap       = |you &minus; candidate|          (0 to 4 steps)
+match     = 1 &minus; (gap &divide; 4)&sup2;
 alignment = &Sigma;(weight &times; match) &divide; &Sigma;(weight)</p>
+      <p>The further apart you are, the more it costs, and the cost grows faster than the distance. Per issue: same position 100%, one step 94%, two steps 75%, three steps 44%, opposite ends 0%. So holding the opposite view on an issue counts 16 times as much against a candidate as being one step apart.</p>
       <p>Weights: Low 1, Medium 2, High 3, Dealbreaker 4. On a Dealbreaker issue, any candidate 2 or more steps away is flagged.</p>
-      <p>Same position is <strong>Agree</strong>, one step apart is <strong>Partial</strong>, two or more is <strong>Disagree</strong>.</p>
+      <p>Same position is <strong>Agree</strong>, one step apart is <strong>Close</strong>, two steps is <strong>Differ</strong>, and three or four is <strong>Far apart</strong>. Lists of differences start with the ones that cost the most: the furthest apart on the issues you weighted highest.</p>
       <p>Skipped issues, and issues where a candidate has no clear position, are left out. Each score says how many issues it covers. <strong>"Could be"</strong> shows the range the score could move to if those unknown positions were filled in, from all disagree to all agree. Candidates with fewer than ${MIN_SCORED} known positions on your issues are listed after the rest, because their score rests on too little.</p>
-      <p>Example: you agree on a High issue (3 &times; 1.0) and are two steps apart on a Low one (1 &times; 0.5). (3 + 0.5) &divide; 4 = 88%.</p>
+      <p>Example: you agree on a High issue (3 &times; 1.0) and hold opposite views on a Medium one (2 &times; 0). (3 + 0) &divide; 5 = 60%. Were you only one step apart on that Medium issue (2 &times; 0.94), it would be 98%.</p>
       <p><strong>Tie-breakers.</strong> When your top two are within ${TIE_THRESHOLD} points, you can answer up to three "which matters more to you?" questions, each pairing an issue that favors one of them with one that favors the other. Your answers never change; your picks only change how much those issues count.</p>
 
       <h2 id="m-coding" tabindex="-1">How positions are coded</h2>
@@ -1816,7 +1842,7 @@ alignment = &Sigma;(weight &times; match) &divide; &Sigma;(weight)</p>
       <p><strong>Updates list.</strong> Your email is kept on a separate list, never linked to your answers. Unsubscribe anytime.</p>
       <p><strong>Deleting.</strong> "Clear my answers" removes your answers from this browser and from the tally. Our host keeps standard request logs.</p>
       ${terms ? `<h2 id="m-terms" tabindex="-1">Terms explained</h2>
-      <p class="muted">Tap any dotted-underlined term in the questions or candidate pages to see these.</p>
+      <p class="muted">Tap any dotted-underlined term in the questions or candidate pages to see these. "In practice" sticks to what has actually happened (laws passed, measured results, court rulings), not what campaigns say will happen.</p>
       <dl class="glossary">${terms}</dl>` : ''}
     </article>`,
     after: () => {

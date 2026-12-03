@@ -1,6 +1,8 @@
 // Ballot Compass scoring. Pure functions only: no DOM, no storage.
 //
-// Per-issue match  = 1 - |user - candidate| / 4         (0..1)
+// Per-issue match  = 1 - (|user - candidate| / 4)^2     (0..1)
+//   The penalty grows with distance: one step apart barely costs (94%), opposite ends cost
+//   everything (0%). An opposite view costs 16x a one-step difference, not 4x.
 // Issue weight     = Low 1, Medium 2, High 3, Dealbreaker 4
 // Alignment        = sum(weight * match) / sum(weight)   over scored issues
 // Scored issues    = issues the user answered AND the candidate has a known position.
@@ -29,19 +31,21 @@ export function isValidValue(v) {
   return Number.isInteger(v) && v >= 0 && v <= 4;
 }
 
-/** 'Agree' (gap 0), 'Partial' (gap 1), 'Disagree' (gap 2+), 'Unknown' (no candidate position), 'Skipped'. */
+/** 'Agree' (gap 0), 'Partial' (gap 1), 'Disagree' (gap 2), 'Opposed' (gap 3-4), 'Unknown' (no candidate position), 'Skipped'. */
 export function matchLevel(userValue, candidateValue) {
   if (!isValidValue(userValue)) return 'Skipped';
   if (!isValidValue(candidateValue)) return 'Unknown';
   const gap = Math.abs(userValue - candidateValue);
   if (gap === 0) return 'Agree';
   if (gap === 1) return 'Partial';
-  return 'Disagree';
+  if (gap === 2) return 'Disagree';
+  return 'Opposed';
 }
 
 export function issueMatch(userValue, candidateValue) {
   if (!isValidValue(userValue) || !isValidValue(candidateValue)) return null;
-  return 1 - Math.abs(userValue - candidateValue) / 4;
+  const d = Math.abs(userValue - candidateValue) / 4;
+  return 1 - d * d;
 }
 
 /**
@@ -54,7 +58,7 @@ export function scoreCandidate(answers, candidate, issues) {
   let weighted = 0;
   let totalWeight = 0;
   let answered = 0;
-  const counts = { Agree: 0, Partial: 0, Disagree: 0, Unknown: 0, Skipped: 0 };
+  const counts = { Agree: 0, Partial: 0, Disagree: 0, Opposed: 0, Unknown: 0, Skipped: 0 };
 
   for (const issue of issues) {
     const answer = answers[issue.id];

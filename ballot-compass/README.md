@@ -61,7 +61,8 @@ Privacy and Terms are in-app pages (`#privacy`, `#terms`), linked from the foote
 
 ## Scoring
 
-- Per-issue match = `1 - |user - candidate| / 4`. Weights: Low 1, Medium 2, High 3, Dealbreaker 4.
+- Per-issue match = `1 - (|user - candidate| / 4)²`, so distance costs more the further apart you are: 100 / 94 / 75 / 44 / 0% for 0–4 steps. An opposite view costs 16× a one-step difference. Weights: Low 1, Medium 2, High 3, Dealbreaker 4.
+- Levels: Agree (0 steps), Close (1), Differ (2), Far apart (3–4). Cards show Agree and Far apart counts; differences are listed by how much they cost the score (distance × weight).
 - Alignment = `Σ(weight × match) / Σ(weight)` over issues the user answered and the candidate has a known position on.
 - **Range**: when a candidate has unknown positions on issues the user answered, the card shows "could be X–Y%". X assumes every unknown is a full disagreement and Y a full agreement. The bar is solid to X, shaded to Y, with a tick at the score.
 - **Too few to rank**: a candidate needs at least 4 known positions on issues you answered (`MIN_SCORED` in `js/scoring.js`, or all of them if you answered fewer). Below that their card says "too few to rank", the percentage is muted, and they are listed after everyone else and kept out of tie-breakers.
@@ -143,6 +144,10 @@ The draft data runs through mid-2026 and **no human has checked it**.
 2. There are no "Stated 2026" entries yet.
 3. Many sources are secondary (Ballotpedia profiles) and should be replaced with primary sources.
 4. Coverage is uneven. The score range makes this visible.
+
+## Glossary
+
+`data/glossary.json` holds the dotted-underlined terms. Each has a `definition` (what it is) and `in_practice` (what has actually happened: laws passed, measured results, court rulings, agency counts). Keep `in_practice` to track record, not campaign claims or forecasts, and update it when facts change. A test requires both fields.
 
 ## Market odds (Kalshi)
 

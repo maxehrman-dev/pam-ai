@@ -8,7 +8,8 @@
         "Roe v. Wade",
         "Roe"
       ],
-      "definition": "A 1973 Supreme Court decision that recognized a constitutional right to abortion, generally until viability. The Court overturned it in 2022."
+      "definition": "A 1973 Supreme Court decision that recognized a constitutional right to abortion, generally until viability. The Court overturned it in 2022.",
+      "in_practice": "From 1973 to 2022, states could limit abortion after viability and regulate it earlier, but not ban it. About 93% of abortions happened in the first 13 weeks (CDC)."
     },
     {
       "id": "dobbs",
@@ -17,7 +18,8 @@
         "Dobbs v. Jackson Women's Health Organization",
         "Dobbs"
       ],
-      "definition": "The 2022 Supreme Court decision that overturned Roe v. Wade, letting states and Congress set abortion law."
+      "definition": "The 2022 Supreme Court decision that overturned Roe v. Wade, letting states and Congress set abortion law.",
+      "in_practice": "About a dozen states now ban abortion at nearly every stage, and several more after about six weeks. Total U.S. abortions did not fall: counts rose slightly in 2023 and 2024 as more people traveled to other states or got pills by mail (Guttmacher, #WeCount)."
     },
     {
       "id": "viability",
@@ -25,7 +27,8 @@
       "match": [
         "viability"
       ],
-      "definition": "The point in pregnancy, around 24 weeks, when a fetus could survive outside the womb."
+      "definition": "The point in pregnancy, around 24 weeks, when a fetus could survive outside the womb.",
+      "in_practice": "It isn't a fixed date. Survival odds rise sharply between about 22 and 26 weeks with intensive care. About 1% of abortions happen at 21 weeks or later (CDC)."
     },
     {
       "id": "tcja",
@@ -36,7 +39,8 @@
         "Trump tax cuts",
         "Tax Cuts and Jobs Act"
       ],
-      "definition": "The Tax Cuts and Jobs Act of 2017 lowered income-tax rates, nearly doubled the standard deduction and cut the corporate rate from 35% to 21%. Many individual cuts were due to expire after 2025 until the 2025 budget law made them permanent."
+      "definition": "The Tax Cuts and Jobs Act of 2017 lowered income-tax rates, nearly doubled the standard deduction and cut the corporate rate from 35% to 21%. Many individual cuts were due to expire after 2025 until the 2025 budget law made them permanent.",
+      "in_practice": "Most households got a tax cut, largest in dollars for high earners. Business investment rose at first, but the Congressional Budget Office estimated the law added about $1.9 trillion to deficits over 10 years even after counting extra growth."
     },
     {
       "id": "obbba",
@@ -45,7 +49,8 @@
         "One Big Beautiful Bill Act",
         "2025 budget law"
       ],
-      "definition": "The 2025 budget law, called the One Big Beautiful Bill Act. It made most 2017 tax cuts permanent, added new deductions such as for tips and overtime, and reduced projected spending on Medicaid and food aid."
+      "definition": "The 2025 budget law, called the One Big Beautiful Bill Act. It made most 2017 tax cuts permanent, added new deductions such as for tips and overtime, and reduced projected spending on Medicaid and food aid.",
+      "in_practice": "The Congressional Budget Office estimated it adds about $3.4 trillion to deficits over 10 years and that about 10 million more people will be uninsured by 2034, mostly from new Medicaid work requirements and eligibility checks that start in 2026 and 2027."
     },
     {
       "id": "ira",
@@ -53,7 +58,8 @@
       "match": [
         "Inflation Reduction Act"
       ],
-      "definition": "A 2022 law that created tax credits for solar, wind, batteries and electric vehicles, and let Medicare negotiate some drug prices. The 2025 budget law ended many of its energy credits early."
+      "definition": "A 2022 law that created tax credits for solar, wind, batteries and electric vehicles, and let Medicare negotiate some drug prices. The 2025 budget law ended many of its energy credits early.",
+      "in_practice": "Its credits drew large investment in battery, solar and car factories, much of it in Republican-held districts. Medicare negotiated lower prices on its first 10 drugs, effective 2026, and Medicare patients' insulin is capped at $35 a month."
     },
     {
       "id": "dreamers",
@@ -61,7 +67,8 @@
       "match": [
         "Dreamers"
       ],
-      "definition": "People brought to the U.S. without legal status as children. About half a million are protected from deportation under DACA, a 2012 program, but have no path to citizenship."
+      "definition": "People brought to the U.S. without legal status as children. About half a million are protected from deportation under DACA, a 2012 program, but have no path to citizenship.",
+      "in_practice": "Congress has never passed the DREAM Act, first proposed in 2001. DACA, created by executive action in 2012, gives renewable two-year work permits and protection from deportation, but no green card or citizenship. About 800,000 people have had it; courts have blocked new applicants since 2021, leaving roughly 530,000 enrolled."
     },
     {
       "id": "asylum",
@@ -70,7 +77,8 @@
         "asylum seekers",
         "asylum"
       ],
-      "definition": "Legal protection for people who fear persecution in their home country. People usually apply after reaching the U.S. or its border."
+      "definition": "Legal protection for people who fear persecution in their home country. People usually apply after reaching the U.S. or its border.",
+      "in_practice": "Immigration courts had a backlog of more than 3 million cases in 2024, so a case often takes years. Grant rates vary widely by home country and by judge. People can usually work while waiting, after a delay."
     },
     {
       "id": "amnesty",
@@ -79,7 +87,8 @@
         "amnesty",
         "Amnesty"
       ],
-      "definition": "Legal status for people living in the U.S. without permission. Critics use the word for any path to citizenship; supporters usually call it legalization."
+      "definition": "Legal status for people living in the U.S. without permission. Critics use the word for any path to citizenship; supporters usually call it legalization.",
+      "in_practice": "The only large one, the 1986 Immigration Reform and Control Act, legalized about 2.7 million people and made it illegal to hire undocumented workers. Enforcement against employers stayed weak, and the undocumented population grew again over the next two decades."
     },
     {
       "id": "path",
@@ -87,7 +96,8 @@
       "match": [
         "path to citizenship"
       ],
-      "definition": "A legal process that would let people living in the U.S. without legal status eventually become citizens, usually after background checks, fees and a waiting period."
+      "definition": "A legal process that would let people living in the U.S. without legal status eventually become citizens, usually after background checks, fees and a waiting period.",
+      "in_practice": "None has passed since 1986. Bills pairing one with more border security passed the Senate in 2006 and 2013 but died in the House. Today the main routes to citizenship are through family, employers, refugee or asylum status, which most people here illegally don't qualify for."
     },
     {
       "id": "iron-dome",
@@ -95,7 +105,8 @@
       "match": [
         "Iron Dome"
       ],
-      "definition": "Israel's missile-defense system, which shoots down incoming rockets. The U.S. has helped pay for it since 2011."
+      "definition": "Israel's missile-defense system, which shoots down incoming rockets. The U.S. has helped pay for it since 2011.",
+      "in_practice": "Since 2011 it has intercepted thousands of rockets, with Israel reporting success rates around 90% against the ones it targets. It's built for short-range rockets; Israel uses other systems against ballistic missiles. U.S. funding has totaled several billion dollars."
     },
     {
       "id": "abraham",
@@ -103,7 +114,8 @@
       "match": [
         "Abraham Accords"
       ],
-      "definition": "2020 agreements, brokered by the U.S., in which the United Arab Emirates, Bahrain, Morocco and Sudan established relations with Israel."
+      "definition": "2020 agreements, brokered by the U.S., in which the United Arab Emirates, Bahrain, Morocco and Sudan established relations with Israel.",
+      "in_practice": "Trade, flights and tourism between Israel and the UAE grew quickly. Sudan's deal never fully took effect, and Kazakhstan joined in 2025. The accords left out the Palestinians and didn't settle that conflict, and Saudi Arabia hasn't joined."
     },
     {
       "id": "two-states",
@@ -113,7 +125,8 @@
         "two-state outcome",
         "two states"
       ],
-      "definition": "An independent Palestinian state alongside Israel, long the stated goal of U.S. diplomacy."
+      "definition": "An independent Palestinian state alongside Israel, long the stated goal of U.S. diplomacy.",
+      "in_practice": "It was the aim of the 1990s Oslo Accords and decades of U.S. diplomacy, but talks have failed repeatedly; the last serious round collapsed in 2014. Meanwhile, Israeli settlements in the West Bank have kept growing."
     },
     {
       "id": "west-bank",
@@ -121,7 +134,8 @@
       "match": [
         "West Bank"
       ],
-      "definition": "Territory between Israel and Jordan, held by Israel since 1967. About 3 million Palestinians and roughly half a million Israeli settlers live there."
+      "definition": "Territory between Israel and Jordan, held by Israel since 1967. About 3 million Palestinians and roughly half a million Israeli settlers live there.",
+      "in_practice": "Palestinians there live under a mix of Israeli military rule and limited Palestinian Authority self-government. Most countries consider the settlements illegal under international law; Israel disputes that."
     },
     {
       "id": "regime-change",
@@ -130,7 +144,8 @@
         "regime change",
         "change of government"
       ],
-      "definition": "Replacing a country's government, by force or by pressure."
+      "definition": "Replacing a country's government, by force or by pressure.",
+      "in_practice": "U.S.-led wars removed governments in Iraq (2003) and Libya (2011) quickly, but both were followed by years of violence and instability. The Iraq war cost about 4,500 U.S. troops' lives."
     },
     {
       "id": "max-pressure",
@@ -139,7 +154,8 @@
         "Maximum pressure",
         "maximum pressure"
       ],
-      "definition": "A strategy of heavy economic sanctions meant to force a government to change course."
+      "definition": "A strategy of heavy economic sanctions meant to force a government to change course.",
+      "in_practice": "After the U.S. left the 2015 nuclear deal in 2018 and reimposed sanctions, Iran's economy shrank and its oil exports fell sharply. Iran also ramped up uranium enrichment to 60% purity, close to weapons grade, and did not agree to a new deal."
     },
     {
       "id": "sanctions",
@@ -148,7 +164,8 @@
         "sanctions",
         "Sanctions"
       ],
-      "definition": "Penalties such as trade bans and frozen assets aimed at a country, company or person."
+      "definition": "Penalties such as trade bans and frozen assets aimed at a country, company or person.",
+      "in_practice": "They reliably impose costs, but rarely force a government to reverse course on their own. Russia's economy kept growing after the 2022 sanctions by selling oil to China and India."
     },
     {
       "id": "nato",
@@ -156,7 +173,8 @@
       "match": [
         "NATO"
       ],
-      "definition": "A military alliance of the U.S., Canada and 30 European countries. Members pledge to defend each other if attacked."
+      "definition": "A military alliance of the U.S., Canada and 30 European countries. Members pledge to defend each other if attacked.",
+      "in_practice": "The mutual-defense clause, Article 5, has been used once: by allies backing the U.S. after the September 11 attacks. In 2024, 23 of 32 members met the 2%-of-GDP defense spending target; in 2025 they agreed to aim for 5% by 2035."
     },
     {
       "id": "tariffs",
@@ -165,7 +183,8 @@
         "tariffs",
         "Tariffs"
       ],
-      "definition": "Taxes on imported goods. The importing business pays them first, and often passes some of the cost on to buyers."
+      "definition": "Taxes on imported goods. The importing business pays them first, and often passes some of the cost on to buyers.",
+      "in_practice": "Studies of the 2018–19 tariffs found U.S. buyers paid nearly all of the cost, and factory jobs gained in protected industries were offset by losses elsewhere, including farm exports hit by retaliation. Average U.S. tariff rates in 2025 rose to the highest since the 1930s."
     },
     {
       "id": "aca",
@@ -175,7 +194,8 @@
         "Obamacare",
         "ACA"
       ],
-      "definition": "The 2010 health law, also called Obamacare. It created subsidized insurance marketplaces, let states expand Medicaid, and bars insurers from refusing people with pre-existing conditions."
+      "definition": "The 2010 health law, also called Obamacare. It created subsidized insurance marketplaces, let states expand Medicaid, and bars insurers from refusing people with pre-existing conditions.",
+      "in_practice": "The uninsured rate fell from about 16% in 2010 to about 8% by 2023. Extra subsidies added in 2021 more than doubled marketplace enrollment, to over 20 million by 2025; they were set to expire after 2025."
     },
     {
       "id": "m4a",
@@ -183,7 +203,8 @@
       "match": [
         "Medicare for All"
       ],
-      "definition": "Proposals to replace private health insurance with one government plan that covers everyone."
+      "definition": "Proposals to replace private health insurance with one government plan that covers everyone.",
+      "in_practice": "No U.S. version has passed. Vermont designed a single-payer plan but dropped it in 2014 because of the taxes it would need. Canada and Taiwan run single-payer systems; most other wealthy countries cover everyone through a mix of public and private insurance."
     },
     {
       "id": "public-option",
@@ -191,7 +212,8 @@
       "match": [
         "public option"
       ],
-      "definition": "A government-run health plan people could choose instead of a private plan."
+      "definition": "A government-run health plan people could choose instead of a private plan.",
+      "in_practice": "Dropped from the ACA in 2009. Washington State launched one in 2021, but its premiums were often not much lower than private plans and enrollment stayed small. Colorado has one, and Nevada started one in 2026."
     },
     {
       "id": "medicaid",
@@ -199,7 +221,8 @@
       "match": [
         "Medicaid"
       ],
-      "definition": "Health coverage for people with low incomes, run by states with federal money."
+      "definition": "Health coverage for people with low incomes, run by states with federal money.",
+      "in_practice": "It covers roughly 70 million people, about 1 in 5 Americans, and pays for about 4 in 10 births. 40 states and D.C. expanded it to more low-income adults under the ACA; 10 states have not."
     },
     {
       "id": "block-grants",
@@ -207,7 +230,8 @@
       "match": [
         "block grants"
       ],
-      "definition": "Fixed federal payments to states, instead of funding that grows with the number of people enrolled."
+      "definition": "Fixed federal payments to states, instead of funding that grows with the number of people enrolled.",
+      "in_practice": "Welfare became a block grant (TANF) in 1996. Because the amount isn't adjusted for inflation, it has lost about 40% of its value, and states now spend only about a fifth of it on cash aid."
     },
     {
       "id": "work-req",
@@ -215,7 +239,8 @@
       "match": [
         "work requirements"
       ],
-      "definition": "Rules that people must work, study or volunteer a set number of hours a month to keep a benefit."
+      "definition": "Rules that people must work, study or volunteer a set number of hours a month to keep a benefit.",
+      "in_practice": "When Arkansas required Medicaid work reporting in 2018, about 18,000 people lost coverage within months, mostly over paperwork, and studies found no rise in employment. The 2025 budget law requires them nationwide for many adults starting by 2027."
     },
     {
       "id": "background-checks",
@@ -224,7 +249,8 @@
         "Universal background checks",
         "background checks"
       ],
-      "definition": "Background checks on every gun sale, including private sales. Today federal law requires them only for sales by licensed dealers."
+      "definition": "Background checks on every gun sale, including private sales. Today federal law requires them only for sales by licensed dealers.",
+      "in_practice": "Checks at licensed dealers, required since 1998, have blocked millions of sales to people barred from owning guns. Federal law doesn't cover private sales, but about 20 states require checks for them. Studies disagree on how much universal checks lower gun deaths."
     },
     {
       "id": "red-flag",
@@ -233,7 +259,8 @@
         "red-flag laws",
         "red-flag"
       ],
-      "definition": "Laws that let a court temporarily remove guns from someone judged a danger to themselves or others."
+      "definition": "Laws that let a court temporarily remove guns from someone judged a danger to themselves or others.",
+      "in_practice": "About 21 states and D.C. have them. Use varies widely: a few states, such as Florida and California, issue thousands of orders a year, while others rarely use them. Studies link them to fewer gun suicides; evidence on mass shootings is limited."
     },
     {
       "id": "awb",
@@ -243,7 +270,8 @@
         "assault-style weapons",
         "assault weapons"
       ],
-      "definition": "A ban on certain semi-automatic rifles with military-style features. A federal ban was in place from 1994 to 2004."
+      "definition": "A ban on certain semi-automatic rifles with military-style features. A federal ban was in place from 1994 to 2004.",
+      "in_practice": "Studies of the 1994–2004 ban found little clear effect on overall gun deaths, since rifles of every kind are used in a small share of gun killings. Some research found mass-shooting deaths were lower while it was in place. About 10 states have their own bans."
     },
     {
       "id": "concealed-carry",
@@ -253,7 +281,8 @@
         "concealed-carry",
         "carry permits"
       ],
-      "definition": "Carrying a hidden handgun in public, usually with a state permit. National reciprocity would make one state's permit valid in every state."
+      "definition": "Carrying a hidden handgun in public, usually with a state permit. National reciprocity would make one state's permit valid in every state.",
+      "in_practice": "Every state allows it. Since a 2022 Supreme Court ruling (Bruen), states can't require a special reason to get a permit, and about 29 states don't require a permit at all. National reciprocity passed the House in 2017 but not the Senate."
     },
     {
       "id": "gnd",
@@ -261,7 +290,8 @@
       "match": [
         "Green New Deal"
       ],
-      "definition": "A 2019 congressional resolution calling for a rapid shift to clean energy, paired with job and economic guarantees. It set goals but was never passed as law."
+      "definition": "A 2019 congressional resolution calling for a rapid shift to clean energy, paired with job and economic guarantees. It set goals but was never passed as law.",
+      "in_practice": "No law by that name passed, but some of its goals, like clean-energy tax credits, showed up later in the 2022 Inflation Reduction Act."
     },
     {
       "id": "net-zero",
@@ -269,7 +299,8 @@
       "match": [
         "net-zero"
       ],
-      "definition": "Removing as much greenhouse gas from the air as is released, so the overall total added is zero."
+      "definition": "Removing as much greenhouse gas from the air as is released, so the overall total added is zero.",
+      "in_practice": "U.S. emissions were roughly 15–20% below their 2005 peak by 2023, mostly because power plants switched from coal to natural gas and renewables. Reaching net zero by 2050 would need cuts several times faster than that pace."
     },
     {
       "id": "deepfakes",
@@ -277,7 +308,8 @@
       "match": [
         "deepfakes"
       ],
-      "definition": "Realistic fake video, audio or images made with AI."
+      "definition": "Realistic fake video, audio or images made with AI.",
+      "in_practice": "The 2025 Take It Down Act made posting nonconsensual intimate images, including AI-made ones, a federal crime and requires sites to remove them within 48 hours. Most states have laws on deepfakes in elections or sexual images."
     },
     {
       "id": "data-centers",
@@ -286,7 +318,8 @@
         "data centers",
         "data-center"
       ],
-      "definition": "Large buildings full of computers that run AI and online services. They use a lot of electricity and water."
+      "definition": "Large buildings full of computers that run AI and online services. They use a lot of electricity and water.",
+      "in_practice": "They used about 4% of U.S. electricity in 2023, and a Department of Energy study projects 7–12% by 2028. In some regions utilities have raised rates or made new data centers pay for grid upgrades."
     },
     {
       "id": "vouchers",
@@ -295,7 +328,8 @@
         "vouchers",
         "school choice"
       ],
-      "definition": "Public money families can use toward private-school tuition or other education costs."
+      "definition": "Public money families can use toward private-school tuition or other education costs.",
+      "in_practice": "More than a dozen states now offer vouchers or education savings accounts to nearly every family, and over a million students use private-school choice programs. Large studies in Louisiana, Indiana and Ohio found test scores fell at first for students who switched; some studies find higher graduation rates. In new universal programs, many users were already in private school."
     },
     {
       "id": "charters",
@@ -303,7 +337,8 @@
       "match": [
         "charter schools"
       ],
-      "definition": "Publicly funded schools that run independently of the local school district."
+      "definition": "Publicly funded schools that run independently of the local school district.",
+      "in_practice": "About 3.7 million students, roughly 7%, attend them. A 2023 Stanford study found charter students gained slightly more in reading and math than similar district students, with big differences between schools."
     },
     {
       "id": "cash-bail",
@@ -312,7 +347,8 @@
         "cashless bail",
         "cash bail"
       ],
-      "definition": "Money a person charged with a crime pays to be released before trial. It is returned if they come to court."
+      "definition": "Money a person charged with a crime pays to be released before trial. It is returned if they come to court.",
+      "in_practice": "New Jersey nearly ended it in 2017; its pretrial jail population fell sharply while crime kept falling. Illinois ended it in 2023, and early studies found no rise in missed court dates or new arrests. New York rolled back parts of its 2020 changes after debate over repeat offenses."
     },
     {
       "id": "national-guard",
@@ -321,7 +357,8 @@
         "National Guard",
         "the Guard"
       ],
-      "definition": "Each state's military reserve force. Governors command it, but the president can take control of it."
+      "definition": "Each state's military reserve force. Governors command it, but the president can take control of it.",
+      "in_practice": "In 2025 the president sent Guard troops to Los Angeles over the governor's objection, and to Washington, D.C. and other cities. Courts blocked some of those deployments."
     },
     {
       "id": "filibuster",
@@ -329,7 +366,8 @@
       "match": [
         "filibuster"
       ],
-      "definition": "A Senate rule that lets 41 of 100 senators block most bills, so most laws need 60 votes."
+      "definition": "A Senate rule that lets 41 of 100 senators block most bills, so most laws need 60 votes.",
+      "in_practice": "Senate majorities ended it for nominations (2013 and 2017) but not for bills. Budget bills can bypass it through \"reconciliation\", which is how the 2017 and 2025 tax laws and the 2022 Inflation Reduction Act passed."
     },
     {
       "id": "term-limits",
@@ -337,7 +375,8 @@
       "match": [
         "term limits"
       ],
-      "definition": "Proposals to give Supreme Court justices a fixed term, often 18 years, instead of serving for life."
+      "definition": "Proposals to give Supreme Court justices a fixed term, often 18 years, instead of serving for life.",
+      "in_practice": "No change has passed. Most proposals would give each president two appointments per term; many legal scholars say a fixed term would need a constitutional amendment."
     },
     {
       "id": "ethics-code",
@@ -345,7 +384,8 @@
       "match": [
         "ethics code"
       ],
-      "definition": "Conduct rules for justices. The Supreme Court adopted a code in 2023, but nobody outside the Court enforces it."
+      "definition": "Conduct rules for justices. The Supreme Court adopted a code in 2023, but nobody outside the Court enforces it.",
+      "in_practice": "The Court adopted its first written code in November 2023 after reports of undisclosed gifts and trips. It has no enforcement process: each justice decides whether they comply."
     },
     {
       "id": "voter-id",
@@ -353,7 +393,8 @@
       "match": [
         "voter ID"
       ],
-      "definition": "Requiring voters to show identification before casting a ballot."
+      "definition": "Requiring voters to show identification before casting a ballot.",
+      "in_practice": "About 36 states ask for ID at the polls. Large studies find little effect on turnout either way, and little effect on fraud, because in-person voter impersonation is extremely rare."
     },
     {
       "id": "proof-citizenship",
@@ -361,7 +402,8 @@
       "match": [
         "proof of citizenship"
       ],
-      "definition": "Requiring documents such as a passport or birth certificate to register to vote. Only citizens may vote in federal elections already; this would change how that is checked."
+      "definition": "Requiring documents such as a passport or birth certificate to register to vote. Only citizens may vote in federal elections already; this would change how that is checked.",
+      "in_practice": "Noncitizen voting is rare: audits find a handful of cases among millions of voters. Kansas required documents from 2013 to 2018; a federal court found it blocked about 31,000 eligible citizens from registering, against at most 39 noncitizens who had registered over 19 years."
     }
   ]
 }

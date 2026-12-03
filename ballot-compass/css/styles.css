@@ -362,6 +362,8 @@ input[aria-invalid="true"] { border-color: var(--flag); }
 .match::before { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--accent); flex: none; }
 .match-agree::before { background: var(--accent); }
 .match-partial::before { box-shadow: inset 4px 0 0 var(--accent); }
+.match-opposed::before { border-color: var(--flag); border-radius: 2px; transform: rotate(45deg); width: 10px; height: 10px; }
+.ln-note.ln-gap { color: var(--flag); font-weight: 700; }
 .match-unknown, .match-skipped { color: var(--ink-2); font-weight: 500; }
 .match-unknown::before, .match-skipped::before { border: 0; border-radius: 0; height: 2px; background: var(--ink-2); }
 
@@ -475,6 +477,7 @@ input[aria-invalid="true"] { border-color: var(--flag); }
 .tcard .tcard-lines .ln-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tcard-more .tcard-lines .ln-text { white-space: normal; }
 .ln-sign { flex: none; width: 1em; text-align: center; font-weight: 700; }
+.ln-note { flex: none; margin-left: auto; padding-left: var(--s2); color: var(--ink-2); font-size: var(--t-xs); align-self: center; }
 .ln-agree .ln-sign { color: var(--accent); }
 .ln-differ .ln-sign { color: var(--ink-2); }
 .is-flag { color: var(--flag); font-weight: 600; }
@@ -736,6 +739,9 @@ table.data tr.row-flagged th[scope="row"], table.data tr.row-flagged td { backgr
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.12); /* floating layer: the one place shadows are allowed */
 }
 .term-card strong { display: block; font-family: var(--serif); margin-bottom: 2px; }
+.term-practice { display: block; margin-top: var(--s2); padding-top: var(--s2); border-top: 1px solid var(--rule); }
+.term-practice b { font-weight: 700; }
+.term-card { max-height: min(60vh, 28rem); overflow-y: auto; }
 
 /* ---------- Dialog ---------- */
 .confirm-dialog {

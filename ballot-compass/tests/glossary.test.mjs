@@ -37,6 +37,7 @@ test('glossary file is well formed and every term appears somewhere in the conte
   const seen = new Set();
   for (const t of g) {
     assert.ok(t.id && t.term && t.definition && t.match.length, t.id);
+    assert.ok(typeof t.in_practice === 'string' && t.in_practice.length > 40, `${t.id} needs an 'in practice' note`);
     assert.ok(!seen.has(t.id), `duplicate ${t.id}`);
     seen.add(t.id);
     assert.ok(t.match.some((p) => issues.includes(p) || cands.includes(p)), `${t.id} never appears in the content`);

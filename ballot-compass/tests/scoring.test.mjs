@@ -6,11 +6,14 @@ import { scoreCandidate, rankCandidates, matchLevel, issueMatch } from '../js/sc
 const issues = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
 const cand = (id, a, b, c) => ({ id, name: id, positions: { a: { value: a }, b: { value: b }, c: { value: c } } });
 
-test('per-issue match follows 1 - |u - c| / 4', () => {
+test('per-issue match follows 1 - (gap / 4)^2, so distance costs more the further apart', () => {
   assert.equal(issueMatch(2, 2), 1);
-  assert.equal(issueMatch(0, 1), 0.75);
-  assert.equal(issueMatch(0, 2), 0.5);
+  assert.equal(issueMatch(0, 1), 0.9375);
+  assert.equal(issueMatch(0, 2), 0.75);
+  assert.equal(issueMatch(0, 3), 0.4375);
   assert.equal(issueMatch(4, 0), 0);
+  // An opposite view costs 16x a one-step difference.
+  assert.equal((1 - issueMatch(0, 4)) / (1 - issueMatch(0, 1)), 16);
   assert.equal(issueMatch(null, 2), null);
   assert.equal(issueMatch(2, null), null);
 });
@@ -23,12 +26,15 @@ test('match levels', () => {
   assert.equal(matchLevel(null, 1), 'Skipped');
 });
 
-test('weighted alignment matches the methodology example (88%)', () => {
-  const answers = { a: { value: 2, importance: 3 }, b: { value: 0, importance: 1 } };
-  const r = scoreCandidate(answers, cand('x', 2, 2, 4), issues);
-  assert.equal(r.alignment, 88);
+test('weighted alignment matches the methodology examples (60% and 98%)', () => {
+  // Agree on a High issue, opposite views on a Medium one.
+  const answers = { a: { value: 2, importance: 3 }, b: { value: 0, importance: 2 } };
+  const r = scoreCandidate(answers, cand('x', 2, 4, 4), issues);
+  assert.equal(r.alignment, 60);
   assert.equal(r.scored, 2);
   assert.equal(r.answered, 2);
+  assert.equal(r.counts.Opposed, 1);
+  assert.equal(scoreCandidate(answers, cand('y', 2, 1, 4), issues).alignment, 98);
 });
 
 test('skipped and unknown issues are excluded and counted', () => {
@@ -113,8 +119,8 @@ import { closeContest, priorityPairs, applyPriority } from '../js/scoring.js';
 
 test('closeContest finds a near-tie at the top', () => {
   const answers = { a: { value: 0, importance: 2 }, b: { value: 0, importance: 2 }, c: { value: 0, importance: 2 } };
-  // x: 100%, y: 92% (one partial on 3 issues -> (2+2+1.5)/6 = 0.9167), z far behind
-  const ranked = rankCandidates(answers, [cand('x', 0, 0, 0), cand('y', 0, 0, 1), cand('z', 4, 4, 4)], issues);
+  // x: 100%, y: 92% (two steps apart on 1 of 3 issues -> (2+2+1.5)/6 = 0.9167), z far behind
+  const ranked = rankCandidates(answers, [cand('x', 0, 0, 0), cand('y', 0, 0, 2), cand('z', 4, 4, 4)], issues);
   assert.equal(closeContest(ranked, 5), null);
   const pair = closeContest(ranked, 10);
   assert.deepEqual(pair.map((e) => e.candidate.id), ['x', 'y']);
