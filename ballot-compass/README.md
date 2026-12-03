@@ -29,7 +29,7 @@ There are 32 tests. They cover the scoring formula and score ranges, ranking and
 | --- | --- |
 | `index.html` | App shell. Strict Content-Security-Policy; no third-party requests. |
 | `editor.html` | Data review tool (not linked from the app). Check and correct entries, then download `candidates.json`. |
-| `js/app.js` | Views: intro, questions, review, leadership, about you, results, candidate, compare, how it works. |
+| `js/app.js` | Views: intro, questions, review, about you, results, candidate, compare, how it works. |
 | `js/scoring.js` | Pure scoring functions. |
 | `js/survey.js` | The optional "about you" questions and the consent version, shared by the browser and the server. |
 | `api/responses.js` | `POST` shares anonymous answers; `DELETE` removes them. |
@@ -38,7 +38,7 @@ There are 32 tests. They cover the scoring formula and score ranges, ranking and
 | `api/signup.js` | `POST` adds an email to the updates list. |
 | `api/_lib/` | Validation, rate limits, kill switch, Supabase calls. |
 | `supabase/schema.sql` | Tables, rate-limit function and an aggregate view. |
-| `data/issues.json` | Issues, positions (0-4), background notes, leadership traits. |
+| `data/issues.json` | Issues, positions (0-4) and background notes. `leadership_traits` is legacy: only the server validator reads it, for old clients. |
 | `data/candidates.json` | Candidates, statuses, links and coded positions. |
 | `data/markets.json` | Kalshi odds snapshot, used when live odds are unavailable. |
 | `data/glossary.json` | Plain-English definitions for terms like Roe v. Wade or the 2017 tax cuts. The first mention in each block of text gets a dotted underline you can tap; all terms are listed under How it works. |
@@ -86,7 +86,7 @@ Finished answers are added to the public tally automatically. The last step and 
 
 How the data is kept apart:
 
-- **Responses** (`bc_responses`) are keyed by a random UUID that only the person's browser keeps. They store answers, leadership ranking, the profile answers and a **date only**, with no timestamp, name, email or IP address. Sharing again updates the same row. "Clear my answers" deletes it.
+- **Responses** (`bc_responses`) are keyed by a random UUID that only the person's browser keeps. They store answers, the profile answers (the leadership ranking column is no longer filled) and a **date only**, with no timestamp, name, email or IP address. Sharing again updates the same row. "Clear my answers" deletes it.
 - **Signups** (`bc_signups`) are a separate table with only email and consent version. They are never sent in the same request as answers and never linked to them. Because responses store only a date, the two can't be matched by time.
 - Rate-limit keys use a salted hash of the IP that changes daily; raw IPs are never stored.
 - Every table has row-level security on and no policies, so only the server's service key can touch them. `bc_issue_totals` is an aggregate view to start analysis from.
@@ -144,6 +144,10 @@ The draft data runs through mid-2026 and **no human has checked it**.
 2. There are no "Stated 2026" entries yet.
 3. Many sources are secondary (Ballotpedia profiles) and should be replaced with primary sources.
 4. Coverage is uneven. The score range makes this visible.
+
+## Writing options
+
+Each option is a concrete action a president could push for, one idea each where possible, with no slogans or value statements ("Health care is a right", "Life begins at conception"). Each question carries a hint to pick what you'd want actually pursued, not a theoretical ideal. When rewording, keep each option at the same point on its 0-4 scale, or candidate positions coded against it become wrong.
 
 ## Glossary
 

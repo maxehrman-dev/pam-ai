@@ -251,6 +251,7 @@ a { color: var(--accent); text-underline-offset: 0.15em; }
 
 .question-head { margin-bottom: var(--s5); }
 .question-text { font-family: var(--serif); font-size: var(--t-lg); line-height: 1.35; color: var(--ink); }
+.question-hint { margin: var(--s2) 0 0; font-size: var(--t-sm); color: var(--ink-2); }
 fieldset { border: 0; padding: 0; margin: 0 0 var(--s6); min-width: 0; }
 legend { font-weight: 600; margin-bottom: var(--s3); padding: 0; }
 
@@ -299,17 +300,6 @@ details.background[open] summary { background: var(--pop); color: var(--pop-ink)
 .form-error:empty { display: none; }
 .form-status { margin: 0; font-size: var(--t-sm); }
 .form-status:empty { display: none; }
-
-/* Leadership ranking */
-.rank-list { list-style: none; margin: 0 0 var(--s4); padding: 0; }
-.rank-item {
-  display: grid; grid-template-columns: 2.25rem 1fr auto; gap: var(--s3); align-items: center;
-  padding: var(--s3) var(--s4); margin-bottom: var(--s2);
-  border: 1px solid var(--rule); border-radius: var(--r-sm); background: var(--surface);
-}
-.rank-num { font: 600 var(--t-lg)/1 var(--serif); text-align: center; }
-.rank-controls { display: flex; gap: var(--s2); }
-.rank-controls .btn { min-width: var(--tap); padding: var(--s1) var(--s3); }
 
 /* Forms */
 select, input[type="email"] {

@@ -42,7 +42,6 @@ const IMPORTANCE_HINTS = {
 
 const state = {
   issues: [],
-  traits: [],
   candidates: [],
   meta: {},
   markets: null,
@@ -55,7 +54,6 @@ const state = {
   flash: null, // one-time message shown on the next results render
   scaleNote: '',
   answers: {},
-  leadership: { ranking: null, skipped: false },
   filters: { party: 'all', status: 'all', sort: 'alignment', field: 'front' },
 };
 
@@ -250,22 +248,12 @@ function sanitizeAnswers(raw) {
   return out;
 }
 
-function sanitizeLeadership(raw) {
-  const ids = state.traits.map((t) => t.id);
-  if (!raw || typeof raw !== 'object') return { ranking: null, skipped: false };
-  const ranking = Array.isArray(raw.ranking)
-    && raw.ranking.length === ids.length
-    && ids.every((id) => raw.ranking.includes(id)) ? raw.ranking.slice() : null;
-  return { ranking, skipped: Boolean(raw.skipped) && !ranking };
-}
-
 function loadSaved() {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return;
     const data = JSON.parse(raw);
     state.answers = sanitizeAnswers(data.answers);
-    state.leadership = sanitizeLeadership(data.leadership);
     const prof = data.profile && typeof data.profile === 'object' ? data.profile : {};
     for (const f of DEMOGRAPHIC_FIELDS) state.profile[f.id] = isValidDemographic(f.id, prof[f.id]) && prof[f.id] ? prof[f.id] : null;
     const sh = data.share;
@@ -280,7 +268,7 @@ function loadSaved() {
 
 function save() {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers: state.answers, leadership: state.leadership, profile: state.profile, share: state.share, shareOff: state.shareOff, signedUp: state.signedUp, tiebreakSeen: state.tiebreakSeen }));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers: state.answers, profile: state.profile, share: state.share, shareOff: state.shareOff, signedUp: state.signedUp, tiebreakSeen: state.tiebreakSeen }));
   } catch {
     /* storage unavailable: answers live only for this page view */
   }
@@ -289,7 +277,6 @@ function save() {
 function clearAll({ keepShareId = false } = {}) {
   const share = keepShareId ? state.share : null;
   state.answers = {};
-  state.leadership = { ranking: null, skipped: false };
   state.profile = emptyProfile();
   state.share = share;
   state.signedUp = false;
@@ -484,6 +471,7 @@ function viewQuestion(n) {
         <div class="question-head">
           <h1 tabindex="-1">${esc(issue.title)}</h1>
           <p class="question-text">${termify(issue.question)}</p>
+          <p class="question-hint">Pick what you'd want the next president to actually push for. If your ideal could never pass, pick the closest one that could.</p>
         </div>
         <details class="background">
           <summary>Background</summary>
@@ -561,83 +549,7 @@ function wireQuestion() {
     }
     state.answers[issueId] = a;
     save();
-    location.hash = n < state.issues.length ? `#q-${n + 1}` : '#leadership';
-  });
-}
-
-function currentRanking() {
-  return state.leadership.ranking ? state.leadership.ranking.slice() : state.traits.map((t) => t.id);
-}
-
-function rankListHtml(ranking) {
-  return ranking.map((id, i) => {
-    const t = state.traits.find((x) => x.id === id);
-    const label = esc(t.label);
-    return `<li class="rank-item" data-trait="${esc(id)}">
-      <span class="rank-num" aria-hidden="true">${i + 1}</span>
-      <span>${label}</span>
-      <span class="rank-controls">
-        <button type="button" class="btn" data-move="up" data-id="${esc(id)}" ${i === 0 ? 'disabled' : ''} aria-label="Move ${label} up">&uarr;</button>
-        <button type="button" class="btn" data-move="down" data-id="${esc(id)}" ${i === ranking.length - 1 ? 'disabled' : ''} aria-label="Move ${label} down">&darr;</button>
-      </span>
-    </li>`;
-  }).join('');
-}
-
-function viewLeadership() {
-  const ranking = currentRanking();
-  return {
-    title: 'Leadership style (optional)',
-    html: `
-    <div class="measure">
-      <div class="progress">
-        <div class="progress-label"><span>Optional</span></div>
-        <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-width="100"></div></div>
-      </div>
-      <h1 tabindex="-1">Leadership style</h1>
-      <p class="question-text">Rank what matters most to you. Not scored.</p>
-      <ol class="rank-list" id="rank-list" aria-label="Leadership qualities, most important first">${rankListHtml(ranking)}</ol>
-      <div class="actions actions-split step-actions">
-        <button type="button" class="btn" data-l-back>Back</button>
-        <span class="actions actions-inline">
-          <button type="button" class="btn" data-l-skip>Skip</button>
-          <button type="button" class="btn btn-primary" data-l-save>Continue</button>
-        </span>
-      </div>
-    </div>`,
-    after: wireLeadership,
-  };
-}
-
-function wireLeadership() {
-  let ranking = currentRanking();
-  const list = document.getElementById('rank-list');
-  list.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-move]');
-    if (!btn || btn.disabled) return;
-    const id = btn.dataset.id;
-    const dir = btn.dataset.move;
-    const i = ranking.indexOf(id);
-    const j = dir === 'up' ? i - 1 : i + 1;
-    if (j < 0 || j >= ranking.length) return;
-    [ranking[i], ranking[j]] = [ranking[j], ranking[i]];
-    list.innerHTML = rankListHtml(ranking);
-    let target = list.querySelector(`[data-move="${dir}"][data-id="${CSS.escape(id)}"]`);
-    if (target && target.disabled) target = list.querySelector(`[data-move="${dir === 'up' ? 'down' : 'up'}"][data-id="${CSS.escape(id)}"]`);
-    if (target) target.focus();
-    const t = state.traits.find((x) => x.id === id);
-    announce(`${t.label} moved to position ${j + 1} of ${ranking.length}.`);
-  });
-  document.querySelector('[data-l-back]').addEventListener('click', () => { location.hash = `#q-${state.issues.length}`; });
-  document.querySelector('[data-l-skip]').addEventListener('click', () => {
-    state.leadership = { ranking: null, skipped: true };
-    save();
-    location.hash = '#about-you';
-  });
-  document.querySelector('[data-l-save]').addEventListener('click', () => {
-    state.leadership = { ranking: ranking.slice(), skipped: false };
-    save();
-    location.hash = '#about-you';
+    location.hash = n < state.issues.length ? `#q-${n + 1}` : '#about-you';
   });
 }
 
@@ -754,7 +666,7 @@ function wireAboutYou() {
   const form = document.getElementById('about-form');
   const shareBtn = form.querySelector('[data-a-share]');
   saveProfileOnChange(form);
-  form.querySelector('[data-a-back]').addEventListener('click', () => { location.hash = '#leadership'; });
+  form.querySelector('[data-a-back]').addEventListener('click', () => { location.hash = `#q-${state.issues.length}`; });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const emailInput = form.querySelector('#d-email');
@@ -790,7 +702,7 @@ function wireAboutYou() {
 }
 
 function shareSig() {
-  const text = JSON.stringify([state.answers, state.leadership.ranking, state.profile]);
+  const text = JSON.stringify([state.answers, state.profile]);
   let h = 5381;
   for (let i = 0; i < text.length; i += 1) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
   return h.toString(36);
@@ -812,7 +724,7 @@ async function autoShare() {
     consent: true, // the visitor saw the tally notice and did not opt out
     consent_version: CONSENT_VERSION,
     answers: state.answers,
-    leadership: state.leadership.ranking,
+    leadership: null, // the leadership ranking step was removed
     demographics: state.profile,
   });
   sharing = false;
@@ -1245,12 +1157,6 @@ function cardGridHtml() {
   return `${count}<div class="party-cols">${cols}</div>`;
 }
 
-function leadershipLine() {
-  if (!state.leadership.ranking) return '';
-  const label = (id) => state.traits.find((t) => t.id === id).label;
-  return `<p class="lead-line"><strong>Your leadership priorities:</strong> ${state.leadership.ranking.map((id, i) => `${i + 1}. ${esc(label(id))}`).join(' &middot; ')}. <span class="muted">Not scored; each candidate's page lists their experience.</span></p>`;
-}
-
 function oddsNote() {
   const m = state.markets;
   if (!m) return '';
@@ -1333,7 +1239,6 @@ function viewResults() {
       <div id="result-region">${cardGridHtml()}</div>
       ${oddsNote()}
     </section>
-    ${leadershipLine()}
     ${engageBox()}
     <p class="more-links no-print"><a href="#compare">Compare any two candidates</a>${PREVIEW ? '' : '<button type="button" class="btn-link" data-print>Save as PDF</button>'}</p>
     ${answersAppendix()}`,
@@ -1804,7 +1709,7 @@ function viewMethodology() {
       <nav class="toc" aria-label="On this page"><ol>${sections.map(([id, t]) => `<li><a href="#${id}" data-anchor>${t}</a></li>`).join('')}</ol></nav>
 
       <h2 id="m-score" tabindex="-1">Scoring</h2>
-      <p>Each issue has five positions, numbered 0 to 4 along one spectrum. The numbers order positions; they don't mean left or right.</p>
+      <p>Each issue has five positions, numbered 0 to 4 along one spectrum. The numbers order positions; they don't mean left or right. Each is a concrete action a president could push for, and the questions ask what you'd actually want pursued, not a theoretical ideal, because that is what candidates are measured on too.</p>
       <p class="formula">gap       = |you &minus; candidate|          (0 to 4 steps)
 match     = 1 &minus; (gap &divide; 4)&sup2;
 alignment = &Sigma;(weight &times; match) &divide; &Sigma;(weight)</p>
@@ -1829,7 +1734,6 @@ alignment = &Sigma;(weight &times; match) &divide; &Sigma;(weight)</p>
         <li>Candidates change positions, and past roles may not predict a presidency.</li>
         <li>Some candidates have far less public record, so their scores rest on fewer issues.</li>
         <li>Alignment measures policy agreement only: not competence, character or electability.</li>
-        <li>Leadership style is never scored.</li>
       </ul>
       <p><strong>Alignment reflects only the issues you answered and weighted. It is not a prediction or an endorsement.</strong></p>
 
@@ -1882,7 +1786,7 @@ function viewPrivacy() {
       <h2>In your browser</h2>
       <p>Your answers, profile answers and settings are saved in this browser's local storage so you can come back to them. "Clear my answers" in the footer erases them.</p>
       <h2>The public tally</h2>
-      <p>When you finish the survey, your answers are added anonymously to a public tally of what voters want. We store your issue answers, leadership ranking, any profile questions you answered, the notice version and the date (not the time), under a random code that only your browser keeps. We do not store your name, email or IP address with them.</p>
+      <p>When you finish the survey, your answers are added anonymously to a public tally of what voters want. We store your issue answers, any profile questions you answered, the notice version and the date (not the time), under a random code that only your browser keeps. We do not store your name, email or IP address with them.</p>
       <p>We use the tally to publish totals, such as how many people chose each position. We never sell or share individual responses.</p>
       <p><strong>Leaving it out.</strong> Tick "Leave my answers out of the tally" before your results, or choose "Leave them out" on the results page, and your copy is deleted. "Clear my answers" deletes it too. Ballot Compass is not meant for children under 13.</p>
       <h2>If you join the updates list</h2>
@@ -1970,7 +1874,7 @@ function render() {
   switch (head) {
     case undefined: view = viewIntro(); break;
     case 'q': view = viewQuestion(Number.parseInt(arg, 10)); break;
-    case 'leadership': view = viewLeadership(); break;
+    case 'leadership': view = viewAboutYou(); break; // old link to the removed step
     case 'about-you': view = viewAboutYou(); break;
     case 'profile': view = viewProfile(); break;
     case 'sharpen': view = viewSharpen(); break;
@@ -1997,7 +1901,7 @@ function render() {
   }
   // Between survey steps, keep the page still unless the new step starts above the screen;
   // then move just to the step (not the very top of the page).
-  const step = ['q', 'profile', 'leadership', 'about-you', 'sharpen'].includes(head);
+  const step = ['q', 'profile', 'about-you', 'sharpen'].includes(head);
   if (step) {
     const top = main.getBoundingClientRect().top + window.scrollY;
     if (window.scrollY > top) window.scrollTo(0, top);
@@ -2079,7 +1983,6 @@ async function boot() {
     const issuesData = await issuesRes.json();
     const candData = await candRes.json();
     state.issues = issuesData.issues;
-    state.traits = issuesData.leadership_traits;
     state.scaleNote = issuesData.scale_note || '';
     state.candidates = candData.candidates;
     state.meta = candData.meta || {};
