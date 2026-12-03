@@ -21,7 +21,7 @@ cd ballot-compass
 npm test
 ```
 
-There are 30 tests. They cover the scoring formula and score ranges, ranking and sorting, dealbreaker flags, glossary matching, the data files, the market snapshot, and the API. The API tests check validation, consent, origin checks, rate limits, the kill switch, and the exact database calls.
+There are 32 tests. They cover the scoring formula and score ranges, ranking and sorting, dealbreaker flags, glossary matching, the data files, the market snapshot, and the API. The API tests check validation, consent, origin checks, rate limits, the kill switches, the exact database calls, and that live odds are cached.
 
 ## Files
 
@@ -33,15 +33,17 @@ There are 30 tests. They cover the scoring formula and score ranges, ranking and
 | `js/scoring.js` | Pure scoring functions. |
 | `js/survey.js` | The optional "about you" questions and the consent version, shared by the browser and the server. |
 | `api/responses.js` | `POST` shares anonymous answers; `DELETE` removes them. |
+| `api/markets.js` | `GET` live Kalshi odds, fetched server-side and cached. |
+| `api/_lib/kalshi.js` | Kalshi fetching and name matching, shared by the route and the script. |
 | `api/signup.js` | `POST` adds an email to the updates list. |
 | `api/_lib/` | Validation, rate limits, kill switch, Supabase calls. |
 | `supabase/schema.sql` | Tables, rate-limit function and an aggregate view. |
 | `data/issues.json` | Issues, positions (0-4), background notes, leadership traits. |
 | `data/candidates.json` | Candidates, statuses, links and coded positions. |
-| `data/markets.json` | Kalshi odds snapshot. |
+| `data/markets.json` | Kalshi odds snapshot, used when live odds are unavailable. |
 | `data/glossary.json` | Plain-English definitions for terms like Roe v. Wade or the 2017 tax cuts. The first mention in each block of text gets a dotted underline you can tap; all terms are listed under How it works. |
 | `js/glossary.js` | Term matching (pure, tested). |
-| `scripts/fetch-markets.mjs` | Refreshes the odds snapshot. |
+| `scripts/fetch-markets.mjs` | Refreshes the odds snapshot and lists priced names missing from the data. |
 | `robots.txt`, `llms.txt` | Crawlers (AI crawlers included) are welcome; `llms.txt` describes the data and method. |
 | `404.html`, `og-image.png` | Not-found page and the 1200x630 share image. |
 
@@ -62,6 +64,7 @@ Privacy and Terms are in-app pages (`#privacy`, `#terms`), linked from the foote
 - Per-issue match = `1 - |user - candidate| / 4`. Weights: Low 1, Medium 2, High 3, Dealbreaker 4.
 - Alignment = `Σ(weight × match) / Σ(weight)` over issues the user answered and the candidate has a known position on.
 - **Range**: when a candidate has unknown positions on issues the user answered, the card shows "could be X–Y%". X assumes every unknown is a full disagreement and Y a full agreement. The bar is solid to X, shaded to Y, with a tick at the score.
+- **Too few to rank**: a candidate needs at least 4 known positions on issues you answered (`MIN_SCORED` in `js/scoring.js`, or all of them if you answered fewer). Below that their card says "too few to rank", the percentage is muted, and they are listed after everyone else and kept out of tie-breakers.
 - Sort by alignment (default) or by issues covered.
 - **Front-runners first**: results default to candidates Kalshi gives 4% or better to win their party's nomination (`FRONT_RUNNER_ODDS` in `js/app.js`), so long shots don't top the list. An **Everyone** switch shows all of them. If the odds file is missing, everyone is shown.
 - **Results screen**: the headline names your closest front-runner (or closest match under Everyone). The top row shows your overall top 3: a featured card for #1 (why, agree/close/differ/unknown, top issues, odds, experience) with #2 and #3 beside it. A spectrum chart places everyone on one 0-100% line; tapping a dot opens that candidate's card. Below, **By party** shows Democrats and Republicans in two columns side by side, each ranked on its own (cards keep their overall rank number). On phones, where two columns don't fit, a Democrats / Republicans switch shows one party at a time, so you never scroll past one party to reach the other. Tapping a card expands it in place to show everything about that candidate, including all 14 issues with sources. One card is open at a time; Close, Escape or tapping again folds it. Sort and status controls apply to both columns.
@@ -96,7 +99,7 @@ The site's copy promises that we publish totals only and never sell or share ind
    - `SUPABASE_URL`
    - `SUPABASE_SERVICE_ROLE_KEY` (server-only, never in the browser)
    - `BC_RATE_LIMIT_SALT` (any long random string)
-   - Optional: `BC_COLLECTION=off` (kill switch), `BC_RESPONSES_GLOBAL_DAILY`, `BC_SIGNUP_GLOBAL_DAILY`, `BC_RESPONSES_IP_DAILY`, `BC_SIGNUP_IP_DAILY`.
+   - Optional: `BC_COLLECTION=off` (kill switch for sharing), `BC_LIVE_MARKETS=off` (use the odds snapshot instead of live odds), `BC_RESPONSES_GLOBAL_DAILY`, `BC_SIGNUP_GLOBAL_DAILY`, `BC_RESPONSES_IP_DAILY`, `BC_SIGNUP_IP_DAILY`.
 3. Deploy. Without the Supabase variables, sharing replies "not set up yet" and nothing is sent.
 
 ### Before launch
@@ -115,7 +118,7 @@ Per-visitor cost is close to zero:
 
 - Pages, data and odds are static files served from a CDN.
 - A visitor who finishes makes one small database write, and another only if they change answers; joining the email list is a second. Opting out makes none.
-- Market odds are a snapshot an editor refreshes, not a call per visitor.
+- Live odds cost at most one Kalshi refresh per server instance every 10 minutes, and the CDN serves cached copies for 15 minutes, so visitor traffic never reaches Kalshi.
 
 Free tiers of Vercel and Supabase cover a lot of traffic, and the global daily caps stop a bot from running up a bill.
 
@@ -136,17 +139,19 @@ Field reference:
 
 The draft data runs through mid-2026 and **no human has checked it**.
 
-1. Statuses reflect the November 2026 results (Ossoff and Shapiro re-elected, Pritzker a third term) and Hawley saying he won't run. Raphael Warnock was added because Kalshi prices him as a contender; all his positions are unverified. Tucker Carlson, Wes Moore and Johnny McEntee are priced but not included.
+1. Statuses reflect the November 2026 results (Ossoff and Shapiro re-elected, Pritzker a third term) and Hawley saying he won't run. The roster is everyone Kalshi prices at 1% or more for a party nomination (30 people), except Donald Trump, who is barred from a third term (`meta.excluded`). Recent additions (Warnock, Carlson, McEntee, Massie, Stephen Miller, Wes Moore, El-Sayed, Talarico, Van Hollen) have thin, unverified positions; McEntee has only one coded.
 2. There are no "Stated 2026" entries yet.
 3. Many sources are secondary (Ballotpedia profiles) and should be replaced with primary sources.
 4. Coverage is uneven. The score range makes this visible.
 
 ## Market odds (Kalshi)
 
-Shown as percentages (a 23¢ contract is shown as 23%), on candidate pages and in a collapsed panel on results. They are never part of the score. The odds come from a snapshot file (`data/markets.json`), so visitors' browsers never contact Kalshi. Refresh with:
+Shown as percentages (a 23¢ contract is shown as 23%) on cards, candidate pages and results. They are never part of the score, but they decide who counts as a front-runner (4%+).
+
+The page loads `/api/markets` first. That route calls Kalshi's public, read-only API (no key needed) from the server, so visitors' browsers never contact Kalshi. Responses are cached for 15 minutes. If the route is off (`BC_LIVE_MARKETS=off`), fails, or the folder is served without the API, the page uses the snapshot in `data/markets.json` instead. Refresh the snapshot now and then:
 
 ```bash
 NODE_USE_ENV_PROXY=1 node scripts/fetch-markets.mjs
 ```
 
-Names are matched automatically; add `"market_name"` to a candidate if Kalshi spells it differently. People Kalshi prices at 2% or more who aren't in the data are listed under the table.
+Names are matched automatically; add `"market_name"` to a candidate if Kalshi spells it differently. People Kalshi prices at 1% or more who aren't in the data are listed under the results, with a reason if they're in `meta.excluded`. New names that cross 1% need positions researched and added to `data/candidates.json` by hand; the script prints them.

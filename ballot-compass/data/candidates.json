@@ -6,7 +6,7 @@
     "last_reviewed": null,
     "reviewed_by": null,
     "contact_email": null,
-    "coverage_note": "Seed data was compiled from public reporting and records available through mid-2026, with statuses updated for the November 2026 elections. It has not been checked by a human editor. Every position and status is labeled 'Needs verification'.",
+    "coverage_note": "Seed data was compiled from public reporting and records available through mid-2026, with statuses updated for the November 2026 elections. The roster covers everyone Kalshi prices at 1% or more for a party nomination, except Donald Trump, who is barred from a third term. It has not been checked by a human editor. Every position and status is labeled 'Needs verification'.",
     "value_scale": "0-4 per issue; see data/issues.json for what each value means. null means no clear position and the issue is left out of that candidate's score.",
     "provenance_values": [
       "Stated 2026",
@@ -18,6 +18,12 @@
       "Undecided",
       "Says not running",
       "Declined"
+    ],
+    "excluded": [
+      {
+        "market_name": "Donald J. Trump",
+        "reason": "barred from a third term by the 22nd Amendment"
+      }
     ]
   },
   "candidates": [
@@ -3360,6 +3366,1222 @@
       },
       "links": {
         "official_url": "https://www.warnock.senate.gov/",
+        "official_label": "Senate office",
+        "campaign_url": null,
+        "needs_verification": true
+      }
+    },
+    {
+      "id": "carlson",
+      "name": "Tucker Carlson",
+      "party": "Republican",
+      "current_role": "Commentator and podcast host",
+      "birth_date": "1969-05-16",
+      "status": "Says not running",
+      "status_date": "2026-11",
+      "status_note": "Has said he won't run in 2028. Late-2026 reports say he has weighed an independent bid if Marco Rubio is the Republican nominee. Listed here because Kalshi prices him in the Republican market.",
+      "status_source_url": "https://thehill.com/homenews/campaign/5939120-tucker-carlson-rules-out-2028-bid/",
+      "status_needs_verification": true,
+      "bio": "Former Fox News prime-time host who now runs his own media company. Broke publicly with President Trump in 2026.",
+      "background": {
+        "executive_experience": "Co-founder of The Daily Caller and Tucker Carlson Network.",
+        "legislative_experience": null
+      },
+      "profile_url": "https://en.wikipedia.org/wiki/Tucker_Carlson",
+      "positions": {
+        "abortion": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "immigration": {
+          "value": 4,
+          "summary": "Calls for far lower immigration, legal and illegal, and mass deportation.",
+          "source_url": "https://en.wikipedia.org/wiki/Tucker_Carlson",
+          "source_label": "Wikipedia: Tucker Carlson",
+          "source_date": "2025",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "israel": {
+          "value": null,
+          "summary": "Opposes U.S. military aid to Israel and argues against entanglement in its wars. None of the five options fully matches this.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "iran": {
+          "value": 0,
+          "summary": "Opposed U.S. strikes on Iran in 2025 and warned against war with Iran.",
+          "source_url": "https://en.wikipedia.org/wiki/Tucker_Carlson",
+          "source_label": "Wikipedia: Tucker Carlson",
+          "source_date": "2025-06",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "ukraine": {
+          "value": 0,
+          "summary": "Has opposed U.S. aid to Ukraine and called for a negotiated end to the war.",
+          "source_url": "https://en.wikipedia.org/wiki/Tucker_Carlson",
+          "source_label": "Wikipedia: Tucker Carlson",
+          "source_date": "2024",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "china_trade": {
+          "value": 3,
+          "summary": "Supports tariffs to bring manufacturing back to the U.S.",
+          "source_url": "https://en.wikipedia.org/wiki/Tucker_Carlson",
+          "source_label": "Wikipedia: Tucker Carlson",
+          "source_date": "2025",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "taxes": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "healthcare": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "guns": {
+          "value": 4,
+          "summary": "Strong defender of gun rights who opposes new gun-control laws.",
+          "source_url": "https://en.wikipedia.org/wiki/Tucker_Carlson",
+          "source_label": "Wikipedia: Tucker Carlson",
+          "source_date": "2023",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "energy": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "ai": {
+          "value": 0,
+          "summary": "Has argued AI is a threat to people and that government should stop it if it harms them.",
+          "source_url": "https://en.wikipedia.org/wiki/Tucker_Carlson",
+          "source_label": "Wikipedia: Tucker Carlson",
+          "source_date": "2025",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "education": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "crime": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "democracy": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        }
+      },
+      "links": {
+        "official_url": null,
+        "official_label": null,
+        "campaign_url": null,
+        "needs_verification": true
+      }
+    },
+    {
+      "id": "mcentee",
+      "name": "John McEntee",
+      "party": "Republican",
+      "current_role": "Former White House personnel director; conservative social-media personality",
+      "birth_date": "1990-05-09",
+      "status": "Undecided",
+      "status_date": "2026-11",
+      "status_note": "Has said he has no plans to run \"at the moment\" but would bet on himself. Allies launched a \"Draft McEntee\" site, and Kalshi ranks him among the top Republican contenders.",
+      "status_source_url": "https://www.axios.com/2026/11/22/trump-mcentee-maga-tiktok",
+      "status_needs_verification": true,
+      "bio": "Former UConn quarterback who became President Trump's body man, then ran the White House Presidential Personnel Office in 2020–21. Now a large MAGA social-media account.",
+      "background": {
+        "executive_experience": "Director of the White House Presidential Personnel Office, 2020–2021.",
+        "legislative_experience": null
+      },
+      "profile_url": "https://en.wikipedia.org/wiki/John_McEntee_(political_aide)",
+      "positions": {
+        "abortion": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "immigration": {
+          "value": 4,
+          "summary": "Backs mass deportation and sharp cuts to immigration.",
+          "source_url": "https://en.wikipedia.org/wiki/John_McEntee_(political_aide)",
+          "source_label": "Wikipedia: John McEntee",
+          "source_date": "2025",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "israel": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "iran": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "ukraine": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "china_trade": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "taxes": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "healthcare": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "guns": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "energy": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "ai": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "education": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "crime": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "democracy": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        }
+      },
+      "links": {
+        "official_url": null,
+        "official_label": null,
+        "campaign_url": null,
+        "needs_verification": true
+      }
+    },
+    {
+      "id": "massie",
+      "name": "Thomas Massie",
+      "party": "Republican",
+      "current_role": "U.S. Representative from Kentucky (through January 2027)",
+      "birth_date": "1971-01-13",
+      "status": "Undecided",
+      "status_date": "2026-05",
+      "status_note": "Lost his May 2026 primary to a Trump-backed challenger and leaves the House in January 2027. Has not announced plans for 2028.",
+      "status_source_url": "https://www.pbs.org/newshour/politics/trump-backed-gallrein-defeats-rep-thomas-massie-in-gop-primary",
+      "status_needs_verification": true,
+      "bio": "Engineer and libertarian-leaning Republican who often voted against his own party on spending, foreign aid and war powers.",
+      "background": {
+        "executive_experience": "Former Lewis County Judge/Executive.",
+        "legislative_experience": "U.S. Representative since 2012."
+      },
+      "profile_url": "https://ballotpedia.org/Thomas_Massie",
+      "positions": {
+        "abortion": {
+          "value": 4,
+          "summary": "Has co-sponsored the Life at Conception Act.",
+          "source_url": "https://ballotpedia.org/Thomas_Massie",
+          "source_label": "Ballotpedia: Thomas Massie",
+          "source_date": "2023",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "immigration": {
+          "value": 3,
+          "summary": "Supports strict enforcement and opposes amnesty.",
+          "source_url": "https://ballotpedia.org/Thomas_Massie",
+          "source_label": "Ballotpedia: Thomas Massie",
+          "source_date": "2024",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "israel": {
+          "value": null,
+          "summary": "Votes against foreign aid, including to Israel, as a matter of principle. None of the five options fully matches this.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "iran": {
+          "value": 0,
+          "summary": "Co-led a 2025 House resolution to bar U.S. military action against Iran without a vote of Congress.",
+          "source_url": "https://www.congress.gov/bill/119th-congress/house-concurrent-resolution/38",
+          "source_label": "Congress.gov: H.Con.Res. 38",
+          "source_date": "2025-06",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "ukraine": {
+          "value": 0,
+          "summary": "Voted against U.S. aid packages for Ukraine.",
+          "source_url": "https://www.congress.gov/bill/118th-congress/house-bill/8035",
+          "source_label": "Congress.gov: H.R. 8035",
+          "source_date": "2024-04",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "china_trade": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "taxes": {
+          "value": 4,
+          "summary": "Votes against most spending bills and wants a much smaller federal government.",
+          "source_url": "https://ballotpedia.org/Thomas_Massie",
+          "source_label": "Ballotpedia: Thomas Massie",
+          "source_date": "2025",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "healthcare": {
+          "value": 4,
+          "summary": "Opposes the Affordable Care Act and favors market-based health care.",
+          "source_url": "https://ballotpedia.org/Thomas_Massie",
+          "source_label": "Ballotpedia: Thomas Massie",
+          "source_date": "2017",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "guns": {
+          "value": 4,
+          "summary": "Founded the House Second Amendment Caucus and opposes red-flag laws.",
+          "source_url": "https://ballotpedia.org/Thomas_Massie",
+          "source_label": "Ballotpedia: Thomas Massie",
+          "source_date": "2023",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "energy": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "ai": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "education": {
+          "value": 4,
+          "summary": "Has introduced a bill to abolish the Department of Education.",
+          "source_url": "https://www.congress.gov/bill/115th-congress/house-bill/899",
+          "source_label": "Congress.gov: H.R. 899",
+          "source_date": "2017-02",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "crime": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "democracy": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        }
+      },
+      "links": {
+        "official_url": "https://massie.house.gov/",
+        "official_label": "House office",
+        "campaign_url": null,
+        "needs_verification": true
+      }
+    },
+    {
+      "id": "miller",
+      "name": "Stephen Miller",
+      "party": "Republican",
+      "current_role": "White House Chief of Staff",
+      "birth_date": "1985-08-23",
+      "status": "Undecided",
+      "status_date": "2026-11",
+      "status_note": "President Trump publicly asked in November 2026 whether he wants to run. Miller has not said he will.",
+      "status_source_url": "https://www.foxnews.com/politics/trump-floats-unexpected-name-successor-powerhouses-rubio-vance-stand",
+      "status_needs_verification": true,
+      "bio": "Longtime Trump adviser and the main architect of his immigration policy. Named White House chief of staff in 2026.",
+      "background": {
+        "executive_experience": "White House deputy chief of staff for policy, 2025–2026; chief of staff since 2026.",
+        "legislative_experience": null
+      },
+      "profile_url": "https://en.wikipedia.org/wiki/Stephen_Miller_(political_advisor)",
+      "positions": {
+        "abortion": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "immigration": {
+          "value": 4,
+          "summary": "Architect of the administration's mass-deportation effort and cuts to legal immigration.",
+          "source_url": "https://en.wikipedia.org/wiki/Stephen_Miller_(political_advisor)",
+          "source_label": "Wikipedia: Stephen Miller",
+          "source_date": "2025",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "israel": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "iran": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "ukraine": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "china_trade": {
+          "value": 3,
+          "summary": "Backed the administration's broad tariffs as leverage on China and other trading partners.",
+          "source_url": "https://en.wikipedia.org/wiki/Stephen_Miller_(political_advisor)",
+          "source_label": "Wikipedia: Stephen Miller",
+          "source_date": "2025",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "taxes": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "healthcare": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "guns": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "energy": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "ai": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "education": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "crime": {
+          "value": 4,
+          "summary": "Pushed for sending the National Guard and federal agents into cities.",
+          "source_url": "https://en.wikipedia.org/wiki/Stephen_Miller_(political_advisor)",
+          "source_label": "Wikipedia: Stephen Miller",
+          "source_date": "2025",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "democracy": {
+          "value": 4,
+          "summary": "Argues for broad presidential control of the executive branch and tighter rules on who can vote.",
+          "source_url": "https://en.wikipedia.org/wiki/Stephen_Miller_(political_advisor)",
+          "source_label": "Wikipedia: Stephen Miller",
+          "source_date": "2025",
+          "provenance": "Record",
+          "needs_verification": true
+        }
+      },
+      "links": {
+        "official_url": "https://www.whitehouse.gov/",
+        "official_label": "White House",
+        "campaign_url": null,
+        "needs_verification": true
+      }
+    },
+    {
+      "id": "moore",
+      "name": "Wes Moore",
+      "party": "Democratic",
+      "current_role": "Governor of Maryland",
+      "birth_date": "1978-10-15",
+      "status": "Undecided",
+      "status_date": "2026-11",
+      "status_note": "Re-elected governor in November 2026 and has not committed to serving a full second term. Has not announced plans for 2028.",
+      "status_source_url": "https://www.cbsnews.com/baltimore/news/wes-moore-defeats-dan-cox-second-term-maryland-governor/",
+      "status_needs_verification": true,
+      "bio": "Army veteran, author and former CEO of the anti-poverty Robin Hood Foundation. Maryland's first Black governor.",
+      "background": {
+        "executive_experience": "Governor of Maryland since 2023; former CEO of the Robin Hood Foundation.",
+        "legislative_experience": null
+      },
+      "profile_url": "https://ballotpedia.org/Wes_Moore",
+      "positions": {
+        "abortion": {
+          "value": 1,
+          "summary": "Backed Maryland's 2024 amendment adding abortion rights to the state constitution.",
+          "source_url": "https://ballotpedia.org/Wes_Moore",
+          "source_label": "Ballotpedia: Wes Moore",
+          "source_date": "2024-11",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "immigration": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "israel": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "iran": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "ukraine": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "china_trade": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "taxes": {
+          "value": 1,
+          "summary": "Signed a 2025 budget that raised income taxes on high earners.",
+          "source_url": "https://ballotpedia.org/Wes_Moore",
+          "source_label": "Ballotpedia: Wes Moore",
+          "source_date": "2025-05",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "healthcare": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "guns": {
+          "value": 1,
+          "summary": "Signed laws tightening concealed-carry rules and supports Maryland's assault-weapons ban.",
+          "source_url": "https://ballotpedia.org/Wes_Moore",
+          "source_label": "Ballotpedia: Wes Moore",
+          "source_date": "2023-05",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "energy": {
+          "value": 1,
+          "summary": "Set a goal of 100% clean electricity in Maryland by 2035.",
+          "source_url": "https://ballotpedia.org/Wes_Moore",
+          "source_label": "Ballotpedia: Wes Moore",
+          "source_date": "2023",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "ai": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "education": {
+          "value": 1,
+          "summary": "Funds the state's Blueprint plan to expand public schools and pre-K.",
+          "source_url": "https://ballotpedia.org/Wes_Moore",
+          "source_label": "Ballotpedia: Wes Moore",
+          "source_date": "2024",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "crime": {
+          "value": 2,
+          "summary": "Funded more police alongside violence-prevention programs.",
+          "source_url": "https://ballotpedia.org/Wes_Moore",
+          "source_label": "Ballotpedia: Wes Moore",
+          "source_date": "2024",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "democracy": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        }
+      },
+      "links": {
+        "official_url": "https://governor.maryland.gov/",
+        "official_label": "Governor's office",
+        "campaign_url": null,
+        "needs_verification": true
+      }
+    },
+    {
+      "id": "el-sayed",
+      "name": "Abdul El-Sayed",
+      "party": "Democratic",
+      "current_role": "U.S. Senator-elect from Michigan",
+      "birth_date": "1984-10-31",
+      "status": "Undecided",
+      "status_date": "2026-11",
+      "status_note": "Won Michigan's open Senate seat in November 2026 and takes office in January 2027. Has not announced plans for 2028.",
+      "status_source_url": "https://ballotpedia.org/U.S._Senate,_Michigan_election,_2026",
+      "status_needs_verification": true,
+      "bio": "Physician and epidemiologist who ran Detroit's health department. Beat the party-backed candidate in the 2026 Senate primary.",
+      "background": {
+        "executive_experience": "Former Detroit health director and Wayne County health director.",
+        "legislative_experience": null
+      },
+      "profile_url": "https://ballotpedia.org/Abdul_El-Sayed",
+      "positions": {
+        "abortion": {
+          "value": 0,
+          "summary": "Supports federal law guaranteeing abortion access.",
+          "source_url": "https://ballotpedia.org/Abdul_El-Sayed",
+          "source_label": "Ballotpedia: Abdul El-Sayed",
+          "source_date": "2025",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "immigration": {
+          "value": 0,
+          "summary": "Supports a path to citizenship and opposes mass deportation.",
+          "source_url": "https://ballotpedia.org/Abdul_El-Sayed",
+          "source_label": "Ballotpedia: Abdul El-Sayed",
+          "source_date": "2025",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "israel": {
+          "value": 0,
+          "summary": "Called for halting offensive weapons to Israel and for Palestinian statehood.",
+          "source_url": "https://ballotpedia.org/Abdul_El-Sayed",
+          "source_label": "Ballotpedia: Abdul El-Sayed",
+          "source_date": "2025",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "iran": {
+          "value": 0,
+          "summary": "Opposed U.S. strikes on Iran without congressional approval.",
+          "source_url": "https://ballotpedia.org/Abdul_El-Sayed",
+          "source_label": "Ballotpedia: Abdul El-Sayed",
+          "source_date": "2025-06",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "ukraine": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "china_trade": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "taxes": {
+          "value": 0,
+          "summary": "Wants much higher taxes on the wealthy and corporations.",
+          "source_url": "https://ballotpedia.org/Abdul_El-Sayed",
+          "source_label": "Ballotpedia: Abdul El-Sayed",
+          "source_date": "2025",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "healthcare": {
+          "value": 0,
+          "summary": "Campaigned on Medicare for All.",
+          "source_url": "https://ballotpedia.org/Abdul_El-Sayed",
+          "source_label": "Ballotpedia: Abdul El-Sayed",
+          "source_date": "2025",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "guns": {
+          "value": 1,
+          "summary": "Supports universal background checks and an assault-weapons ban.",
+          "source_url": "https://ballotpedia.org/Abdul_El-Sayed",
+          "source_label": "Ballotpedia: Abdul El-Sayed",
+          "source_date": "2025",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "energy": {
+          "value": 0,
+          "summary": "Supports a rapid shift off fossil fuels.",
+          "source_url": "https://ballotpedia.org/Abdul_El-Sayed",
+          "source_label": "Ballotpedia: Abdul El-Sayed",
+          "source_date": "2025",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "ai": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "education": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "crime": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "democracy": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        }
+      },
+      "links": {
+        "official_url": null,
+        "official_label": null,
+        "campaign_url": null,
+        "needs_verification": true
+      }
+    },
+    {
+      "id": "talarico",
+      "name": "James Talarico",
+      "party": "Democratic",
+      "current_role": "U.S. Senator-elect from Texas",
+      "birth_date": "1989-05-17",
+      "status": "Undecided",
+      "status_date": "2026-11",
+      "status_note": "Won Texas's Senate seat in November 2026, the first Democrat to win statewide there in decades. Takes office in January 2027.",
+      "status_source_url": "https://www.npr.org/2026/11/03/g-s1-148943/texas-senate-race-james-talarico",
+      "status_needs_verification": true,
+      "bio": "Former middle-school teacher and seminarian who served in the Texas House, known for faith-based arguments for progressive policy.",
+      "background": {
+        "executive_experience": null,
+        "legislative_experience": "Texas House of Representatives, 2018–2027."
+      },
+      "profile_url": "https://ballotpedia.org/James_Talarico",
+      "positions": {
+        "abortion": {
+          "value": 1,
+          "summary": "Opposes Texas's abortion ban and supports restoring Roe v. Wade.",
+          "source_url": "https://ballotpedia.org/James_Talarico",
+          "source_label": "Ballotpedia: James Talarico",
+          "source_date": "2025",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "immigration": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "israel": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "iran": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "ukraine": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "china_trade": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "taxes": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "healthcare": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "guns": {
+          "value": 1,
+          "summary": "After Uvalde, backed raising the age to buy assault weapons, red-flag laws and universal background checks.",
+          "source_url": "https://ballotpedia.org/James_Talarico",
+          "source_label": "Ballotpedia: James Talarico",
+          "source_date": "2023",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "energy": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "ai": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "education": {
+          "value": 1,
+          "summary": "Led opposition to Texas school vouchers and pushed for more public-school funding.",
+          "source_url": "https://ballotpedia.org/James_Talarico",
+          "source_label": "Ballotpedia: James Talarico",
+          "source_date": "2023",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "crime": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "democracy": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        }
+      },
+      "links": {
+        "official_url": null,
+        "official_label": null,
+        "campaign_url": null,
+        "needs_verification": true
+      }
+    },
+    {
+      "id": "van-hollen",
+      "name": "Chris Van Hollen",
+      "party": "Democratic",
+      "current_role": "U.S. Senator from Maryland",
+      "birth_date": "1959-01-10",
+      "status": "Says not running",
+      "status_date": "2026-11",
+      "status_note": "Said in November 2026 he is \"no longer pursuing\" a 2028 run after entering the race for Senate Democratic leader.",
+      "status_source_url": "https://www.fox5dc.com/news/maryland-sen-chris-van-hollen-closes-door-2028-presidential-bid-he-challenges-schumer-lead-senate",
+      "status_needs_verification": true,
+      "bio": "Former House member and Democratic campaign chair, known for pressing for conditions on U.S. weapons to Israel.",
+      "background": {
+        "executive_experience": null,
+        "legislative_experience": "U.S. Representative 2003–2017; U.S. Senator since 2017."
+      },
+      "profile_url": "https://ballotpedia.org/Chris_Van_Hollen",
+      "positions": {
+        "abortion": {
+          "value": 1,
+          "summary": "Voted for the Women's Health Protection Act to restore Roe-era protections.",
+          "source_url": "https://www.senate.gov/legislative/votes_new.htm",
+          "source_label": "U.S. Senate roll call votes",
+          "source_date": "2022-05",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "immigration": {
+          "value": 1,
+          "summary": "Voted for the 2024 bipartisan border bill and supports a path to citizenship.",
+          "source_url": "https://www.senate.gov/legislative/votes_new.htm",
+          "source_label": "U.S. Senate roll call votes",
+          "source_date": "2024-05",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "israel": {
+          "value": 1,
+          "summary": "Voted to block some offensive weapons sales to Israel while backing defensive aid.",
+          "source_url": "https://www.senate.gov/legislative/votes_new.htm",
+          "source_label": "U.S. Senate roll call votes",
+          "source_date": "2024-11",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "iran": {
+          "value": 1,
+          "summary": "Voted in 2025 to require congressional approval for military action against Iran.",
+          "source_url": "https://www.senate.gov/legislative/votes_new.htm",
+          "source_label": "U.S. Senate roll call votes",
+          "source_date": "2025-06",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "ukraine": {
+          "value": 3,
+          "summary": "Voted for the 2024 aid package for Ukraine.",
+          "source_url": "https://www.congress.gov/bill/118th-congress/house-bill/815",
+          "source_label": "Congress.gov: H.R. 815",
+          "source_date": "2024-04",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "china_trade": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "taxes": {
+          "value": 1,
+          "summary": "Supports higher taxes on top earners and corporations.",
+          "source_url": "https://ballotpedia.org/Chris_Van_Hollen",
+          "source_label": "Ballotpedia: Chris Van Hollen",
+          "source_date": "2025",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "healthcare": {
+          "value": 2,
+          "summary": "Supports the Affordable Care Act and its expanded subsidies.",
+          "source_url": "https://ballotpedia.org/Chris_Van_Hollen",
+          "source_label": "Ballotpedia: Chris Van Hollen",
+          "source_date": "2025",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "guns": {
+          "value": 1,
+          "summary": "Supports an assault-weapons ban and universal background checks.",
+          "source_url": "https://ballotpedia.org/Chris_Van_Hollen",
+          "source_label": "Ballotpedia: Chris Van Hollen",
+          "source_date": "2023",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "energy": {
+          "value": 1,
+          "summary": "Supports clean-energy investment and emissions limits.",
+          "source_url": "https://ballotpedia.org/Chris_Van_Hollen",
+          "source_label": "Ballotpedia: Chris Van Hollen",
+          "source_date": "2022-08",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "ai": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "education": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "crime": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "democracy": {
+          "value": null,
+          "summary": "No clear public position found in the seed research.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        }
+      },
+      "links": {
+        "official_url": "https://www.vanhollen.senate.gov/",
         "official_label": "Senate office",
         "campaign_url": null,
         "needs_verification": true

@@ -1,6 +1,6 @@
 {
   "functions": {
-    "api/**/*.js": { "includeFiles": "{data/issues.json,js/survey.js}" }
+    "api/**/*.js": { "includeFiles": "{data/issues.json,data/candidates.json,js/survey.js}" }
   },
   "headers": [
     {

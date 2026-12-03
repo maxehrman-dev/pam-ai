@@ -14,6 +14,9 @@ export const IMPORTANCE = Object.freeze([
 ]);
 
 export const DEFAULT_IMPORTANCE = 2;
+// A match needs at least this many issues where both the user and the candidate have a position.
+// Below it the score rests on too little to rank, so the candidate is listed after everyone else.
+export const MIN_SCORED = 4;
 export const DEALBREAKER = 4;
 export const DEALBREAKER_GAP = 2;
 
@@ -93,6 +96,7 @@ export function scoreCandidate(answers, candidate, issues) {
     alignment,
     range,
     scored,
+    thin: alignment !== null && scored < Math.min(MIN_SCORED, answered),
     answered,
     counts,
     dealbreakers: rows.filter((r) => r.dealbreaker).map((r) => r.issueId),
@@ -101,7 +105,8 @@ export function scoreCandidate(answers, candidate, issues) {
 }
 
 /**
- * Rank candidates. Candidates with no scored issues always go last.
+ * Rank candidates. Candidates with too few scored issues (thin) come after the rest,
+ * and candidates with none at all go last.
  * sort 'alignment' (default): alignment desc, then coverage desc, then name.
  * sort 'coverage': issues covered desc, then alignment desc, then name.
  */
@@ -109,6 +114,8 @@ export function rankCandidates(answers, candidates, issues, sort = 'alignment') 
   return candidates
     .map((c) => ({ candidate: c, result: scoreCandidate(answers, c, issues) }))
     .sort((a, b) => {
+      const tier = (r) => (r.alignment === null ? 2 : r.thin ? 1 : 0);
+      if (tier(a.result) !== tier(b.result)) return tier(a.result) - tier(b.result);
       const aa = a.result.alignment;
       const ba = b.result.alignment;
       if (aa === null && ba !== null) return 1;
@@ -136,7 +143,7 @@ export const TIE_THRESHOLD = 5;
 
 /** The two highest-scoring candidates when they are within `threshold` points, else null. */
 export function closeContest(ranked, threshold = TIE_THRESHOLD) {
-  const scored = ranked.filter((e) => e.result.alignment !== null);
+  const scored = ranked.filter((e) => e.result.alignment !== null && !e.result.thin);
   if (scored.length < 2) return null;
   const [a, b] = scored;
   return a.result.alignment - b.result.alignment <= threshold ? [a, b] : null;

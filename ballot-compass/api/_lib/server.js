@@ -61,13 +61,13 @@ function clientIp(req) {
 }
 
 /** Salted, day-rotating hash so rate-limit keys never contain a raw IP address. */
-function ipKey(req) {
+export function ipKey(req) {
   const salt = process.env.BC_RATE_LIMIT_SALT || 'ballot-compass';
   const day = new Date().toISOString().slice(0, 10);
   return createHash('sha256').update(`${salt}:${day}:${clientIp(req)}`).digest('hex').slice(0, 32);
 }
 
-function memoryLimit(key, limit, windowMs) {
+export function memoryLimit(key, limit, windowMs) {
   const now = Date.now();
   const entry = memoryHits.get(key);
   if (!entry || entry.resetAt <= now) {

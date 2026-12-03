@@ -14,7 +14,7 @@ test('snapshot matches candidates, splits nomination vs presidency, lists uncove
   const ev = (t, s) => ({ event_ticker: t, series_ticker: s, title: t });
   const mk = (name, last, status = 'active') => ({ ticker: `T-${name}`, yes_sub_title: name, last_price_dollars: String(last), yes_bid_dollars: '0.1', yes_ask_dollars: '0.2', status });
   const snap = buildSnapshot(candidates, {
-    nomination_republican: { event: ev('R-28', 'KXR'), markets: [mk('Ann Able', 0.3), mk('Zed Other', 0.05), mk('Tiny Other', 0.01)] },
+    nomination_republican: { event: ev('R-28', 'KXR'), markets: [mk('Ann Able', 0.3), mk('Zed Other', 0.05), mk('Tiny Other', 0.005)] },
     presidency: { event: ev('P-28', 'KXP'), markets: [mk('Ann Able', 0.12), mk('Bee Doe', 0.04), mk('Closed Person', 0.5, 'settled')] },
   }, '2026-11-23T00:00:00Z');
   assert.equal(snap.candidates.a.nomination.last, 0.3);

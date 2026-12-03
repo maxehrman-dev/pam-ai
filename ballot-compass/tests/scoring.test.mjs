@@ -88,7 +88,7 @@ test('seed data is well formed', () => {
   const statuses = new Set(data.meta.status_values);
   const provenance = new Set(data.meta.provenance_values);
   const parties = new Set();
-  assert.equal(data.candidates.length, 22);
+  assert.equal(data.candidates.length, 30);
   for (const c of data.candidates) {
     parties.add(c.party);
     assert.ok(statuses.has(c.status), `${c.id} status`);
@@ -142,4 +142,19 @@ test('applyPriority only changes importance, never positions', () => {
   assert.equal(applyPriority(n, 'x', 'y'), n, 'already higher: unchanged');
   const top = applyPriority({ x: { value: 1, importance: 4 }, y: { value: 2, importance: 4 } }, 'x', 'y');
   assert.deepEqual([top.x.importance, top.y.importance], [4, 3]);
+});
+
+import { rankCandidates as rankAll, MIN_SCORED } from '../js/scoring.js';
+
+test('candidates with too few known positions are ranked after the rest and never tie', () => {
+  const issues = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id }));
+  const answers = Object.fromEntries(issues.map((i) => [i.id, { value: 2, importance: 2 }]));
+  const full = { id: 'full', name: 'Full', positions: Object.fromEntries(issues.map((i) => [i.id, { value: 3 }])) };
+  const thin = { id: 'thin', name: 'Thin', positions: { a: { value: 2 } } };
+  const ranked = rankAll(answers, [thin, full], issues);
+  assert.equal(MIN_SCORED, 4);
+  assert.deepEqual(ranked.map((e) => e.candidate.id), ['full', 'thin']);
+  assert.equal(ranked[1].result.thin, true);
+  assert.equal(ranked[1].result.alignment, 100);
+  assert.equal(closeContest(ranked), null);
 });

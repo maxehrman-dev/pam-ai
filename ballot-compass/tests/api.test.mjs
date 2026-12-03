@@ -4,6 +4,7 @@ import { validateResponse, validateSignup } from '../api/_lib/validate.js';
 import { CONSENT_VERSION } from '../js/survey.js';
 import responses from '../api/responses.js';
 import signup from '../api/signup.js';
+import markets from '../api/markets.js';
 
 const ID = '3f2b8c1e-4d5a-4b6c-9d7e-1a2b3c4d5e6f';
 const good = () => ({
@@ -173,4 +174,36 @@ test('signup stores the email and ignores duplicates', async () => {
   const write = calls.find((c) => c.url.includes('bc_signups'));
   assert.match(write.init.headers.Prefer, /ignore-duplicates/);
   assert.equal(JSON.parse(write.init.body).email, 'voter@example.com');
+});
+
+/* ---- live odds ---- */
+
+
+test('GET /api/markets serves live Kalshi odds, caches them, and has a kill switch', async () => {
+  const kalshi = [];
+  globalThis.fetch = async (url) => {
+    kalshi.push(String(url));
+    const name = String(url).includes('KXPRESNOMR') ? 'J.D. Vance' : 'Jon Ossoff';
+    return new Response(JSON.stringify({ markets: [{ ticker: 'T', yes_sub_title: name, last_price_dollars: '0.3', status: 'active' }], cursor: '' }), { status: 200 });
+  };
+  const bad = fakeRes();
+  await markets(fakeReq('POST'), bad);
+  assert.equal(bad.statusCode, 405);
+
+  const res = fakeRes();
+  await markets(fakeReq('GET'), res);
+  assert.equal(res.statusCode, 200);
+  assert.match(res.headers['cache-control'], /s-maxage=900/);
+  const body = res.json();
+  assert.equal(body.candidates.vance.nomination.last, 0.3);
+  assert.ok(kalshi.every((u) => u.startsWith('https://api.elections.kalshi.com/')));
+  assert.equal(kalshi.length, 3);
+
+  await markets(fakeReq('GET'), fakeRes()); // served from the instance cache
+  assert.equal(kalshi.length, 3);
+
+  process.env.BC_LIVE_MARKETS = 'off';
+  const off = fakeRes();
+  await markets(fakeReq('GET'), off);
+  assert.equal(off.statusCode, 503);
 });

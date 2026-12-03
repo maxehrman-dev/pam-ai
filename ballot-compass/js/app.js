@@ -11,6 +11,7 @@ import {
   priorityPairs,
   applyPriority,
   TIE_THRESHOLD,
+  MIN_SCORED,
 } from './scoring.js';
 import {
   CONSENT_VERSION,
@@ -997,7 +998,7 @@ function tradingCard(entry, { rank = null, label = null, scope = 'card' } = {}) 
   const toggleAttrs = scope === 'card'
     ? `aria-expanded="false" aria-controls="${uid}-more"`
     : `data-open-card="${esc(c.id)}"`;
-  return `<article class="tcard" id="${uid}" data-cand="${esc(c.id)}" tabindex="-1" aria-labelledby="${uid}-name">
+  return `<article class="tcard${r.thin ? ' is-thin' : ''}" id="${uid}" data-cand="${esc(c.id)}" tabindex="-1" aria-labelledby="${uid}-name">
     <div class="tcard-front">
       <div class="tcard-top">
         <span class="tcard-rank">${rank ? `#${rank}` : ''}</span>
@@ -1014,7 +1015,7 @@ function tradingCard(entry, { rank = null, label = null, scope = 'card' } = {}) 
         <span class="tcard-pct-l">${r.alignment === null ? 'no overlap' : 'your match'}</span>
       </div>
       ${scoreBar(r)}
-      <p class="tcard-basis">${r.alignment === null ? 'No known positions on your issues' : `${r.scored} of ${r.answered} issues${r.range ? ` &middot; could be ${r.range.low}&ndash;${r.range.high}%` : ''}`}</p>
+      <p class="tcard-basis">${r.alignment === null ? 'No known positions on your issues' : r.thin ? `Only ${r.scored} known position${r.scored === 1 ? '' : 's'} on your issues, too few to rank` : `${r.scored} of ${r.answered} issues${r.range ? ` &middot; could be ${r.range.low}&ndash;${r.range.high}%` : ''}`}</p>
       <div class="stats stats-3">
         ${stat('Agree', r.counts.Agree)}
         ${stat('Differ', r.counts.Disagree + r.counts.Partial)}
@@ -1229,9 +1230,10 @@ function leadershipLine() {
 function oddsNote() {
   const m = state.markets;
   if (!m) return '';
-  const when = new Date(m.fetched_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-  const others = (m.uncovered || []).filter((u) => u.market !== 'presidency').map((u) => `${esc(u.name)} ${esc(fmtOdds(u.last))}`);
-  return `<p class="small muted">Odds: ${externalLink(m.source_url, m.source)} traders, ${esc(when)}. Not part of your score.${others.length ? ` Also trading for a nomination but not covered here: ${others.join(', ')}.` : ''}</p>`;
+  const why = new Map((state.meta.excluded || []).map((x) => [x.market_name, x.reason]));
+  const others = (m.uncovered || []).filter((u) => u.market !== 'presidency')
+    .map((u) => `${esc(u.name)} ${esc(fmtOdds(u.last))}${why.has(u.name) ? ` (${esc(why.get(u.name))})` : ''}`);
+  return `<p class="small muted">Odds: ${externalLink(m.source_url, m.source)} traders, updated ${esc(fmtTimestamp(m.fetched_at))}. Not part of your score.${others.length ? ` Also priced for a nomination but not covered here: ${others.join(', ')}.` : ''}</p>`;
 }
 
 function viewResults() {
@@ -1783,9 +1785,9 @@ function viewMethodology() {
 alignment = &Sigma;(weight &times; match) &divide; &Sigma;(weight)</p>
       <p>Weights: Low 1, Medium 2, High 3, Dealbreaker 4. On a Dealbreaker issue, any candidate 2 or more steps away is flagged.</p>
       <p>Same position is <strong>Agree</strong>, one step apart is <strong>Partial</strong>, two or more is <strong>Disagree</strong>.</p>
-      <p>Skipped issues, and issues where a candidate has no clear position, are left out. Each score says how many issues it covers. <strong>"Could be"</strong> shows the range the score could move to if those unknown positions were filled in, from all disagree to all agree.</p>
+      <p>Skipped issues, and issues where a candidate has no clear position, are left out. Each score says how many issues it covers. <strong>"Could be"</strong> shows the range the score could move to if those unknown positions were filled in, from all disagree to all agree. Candidates with fewer than ${MIN_SCORED} known positions on your issues are listed after the rest, because their score rests on too little.</p>
       <p>Example: you agree on a High issue (3 &times; 1.0) and are two steps apart on a Low one (1 &times; 0.5). (3 + 0.5) &divide; 4 = 88%.</p>
-      <p><strong>Tie-breakers.</strong> When your top two are within ${TIE_THRESHOLD} points, you can answer up to three questions on the issues where they differ most. Their stances are shown without names. Your pick replaces your answer on that issue, and you can also change how much it matters.</p>
+      <p><strong>Tie-breakers.</strong> When your top two are within ${TIE_THRESHOLD} points, you can answer up to three "which matters more to you?" questions, each pairing an issue that favors one of them with one that favors the other. Your answers never change; your picks only change how much those issues count.</p>
 
       <h2 id="m-coding" tabindex="-1">How positions are coded</h2>
       <p>Each position has a one-line summary, a source and a date. <strong>Record</strong> means past votes, laws or older statements; <strong>Stated 2026</strong> means a 2026 statement. <strong>Unverified</strong> means no editor has checked the source yet. <strong>Older record</strong> marks sources more than ${OLD_SOURCE_YEARS} years old.</p>
@@ -1806,7 +1808,7 @@ alignment = &Sigma;(weight &times; match) &divide; &Sigma;(weight)</p>
       <p><strong>Alignment reflects only the issues you answered and weighted. It is not a prediction or an endorsement.</strong></p>
 
       <h2 id="m-markets" tabindex="-1">Market odds</h2>
-      <p>Odds come from Kalshi, a regulated prediction market. A contract pays $1 if the outcome happens, so a 23-cent price reads as a 23% chance. They show what traders expect, not what you agree with, and are never part of your score. Ballot Compass has no relationship with Kalshi.${state.markets ? ` Snapshot taken ${esc(fmtTimestamp(state.markets.fetched_at))}.` : ''}</p>
+      <p>Odds come from Kalshi, a regulated prediction market. A contract pays $1 if the outcome happens, so a 23-cent price reads as a 23% chance. They show what traders expect, not what you agree with, and are never part of your score. Ballot Compass has no relationship with Kalshi.${state.markets ? ` Last updated ${esc(fmtTimestamp(state.markets.fetched_at))}; prices refresh about every 15 minutes.` : ''}</p>
 
       <h2 id="m-privacy" tabindex="-1">Privacy and sharing</h2>
       <p>No accounts, tracking cookies or analytics.</p>
@@ -1877,7 +1879,7 @@ function viewTerms() {
       <h2>Accuracy</h2>
       <p>Candidate positions are summaries of public sources and may be incomplete, out of date or wrong. Statuses change. Check primary sources before you decide anything.${contactLine('Report a correction to')}</p>
       <h2>Market odds</h2>
-      <p>Odds are a snapshot of prices on Kalshi, shown for context only. They are not advice to trade or bet.</p>
+      <p>Odds are recent prices on Kalshi, shown for context only. They are not advice to trade or bet.</p>
       <h2>Fair use</h2>
       <p>Do not send automated or bulk submissions, try to break the service, or misrepresent the results as an endorsement. We may block traffic that does.</p>
       <h2>No warranty</h2>
@@ -2059,14 +2061,16 @@ async function boot() {
       const gRes = await fetch('data/glossary.json');
       if (gRes.ok) setGlossary((await gRes.json()).terms);
     } catch { /* no glossary: terms simply aren't underlined */ }
-    // Market prices are an optional, same-origin snapshot. The app works without them.
-    try {
-      const mRes = await fetch('data/markets.json');
-      if (mRes.ok) {
+    // Market prices are optional and same-origin: live from our own API (which calls Kalshi
+    // server-side), else the committed snapshot. The app works without either.
+    for (const src of PREVIEW ? ['data/markets.json'] : ['api/markets', 'data/markets.json']) {
+      try {
+        const mRes = await fetch(src);
+        if (!mRes.ok) continue;
         const m = await mRes.json();
-        if (m && m.candidates && m.events && m.fetched_at) state.markets = m;
-      }
-    } catch { /* no market snapshot: the section is simply hidden */ }
+        if (m && m.candidates && m.events && m.fetched_at) { state.markets = m; break; }
+      } catch { /* try the next source; with none, odds are simply hidden */ }
+    }
   } catch {
     main.innerHTML = `<div class="wrap measure"><h1>Data could not be loaded</h1>
       <p>Ballot Compass loads its candidate data from files next to this page. If you opened <code>index.html</code> directly from disk, serve the folder over HTTP instead, for example with <code>python3 -m http.server</code>, and open the address it prints.</p></div>`;
