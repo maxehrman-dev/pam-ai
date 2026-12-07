@@ -4206,7 +4206,7 @@ function renderAuthPage() {
       <header class="marketing-nav">
         <a class="foresee-brand" href="/">
           <span aria-hidden="true">PAM</span>
-          <div><strong>PAM SI</strong><small>Personal Asset Manager</small></div>
+          <div><strong>PAM AI</strong><small>Personal Asset Manager</small></div>
         </a>
         <button class="page-back-button" type="button" data-open-view="landing" aria-label="Back to landing">← Back</button>
       </header>
@@ -4358,7 +4358,7 @@ function renderMobileAppChrome() {
     <div class="mobile-app-chrome">
       <div class="mobile-brand-lockup">
         <span aria-hidden="true">PAM</span>
-        <div><strong>PAM SI</strong><small>Personal Asset Manager</small></div>
+        <div><strong>PAM AI</strong><small>Personal Asset Manager</small></div>
       </div>
       ${String(state.baseline?.source || "") === "plaid_mock" ? "" : renderDataSourceBadge()}
     </div>
@@ -5684,7 +5684,7 @@ function renderAccountSettingsPanel(baseline, account, isComplete) {
         ${!state.subscription || state.subscription.status === "inactive" ? (!subscriptionRequired() ? "" : `
         <article class="settings-card settings-card-wide upgrade-card">
           <div>
-            <span>PAM SI</span>
+            <span>PAM AI</span>
             <strong>${isFoundingMember() ? "Founding member · $7.99/mo" : "Upgrade · $9.99/mo"}</strong>
           </div>
           <p>Unlock unlimited decisions, Plaid account connections, and AI-powered guidance. Founding pricing locked in forever for early members.</p>
@@ -5697,7 +5697,7 @@ function renderAccountSettingsPanel(baseline, account, isComplete) {
         <article class="settings-card">
           <div>
             <span>Subscription</span>
-            <strong>${isFoundingMember() ? "Founding member · $7.99/mo" : "PAM SI · $9.99/mo"}</strong>
+            <strong>${isFoundingMember() ? "Founding member · $7.99/mo" : "PAM AI · $9.99/mo"}</strong>
           </div>
           <p>Status: ${escapeHtml(state.subscription.status)}${isFoundingMember() ? " · Founding pricing locked in." : ""}</p>
         </article>
@@ -6301,7 +6301,7 @@ function renderWaitlistPage() {
         <a class="foresee-brand" href="/waitlist">
           <span aria-hidden="true">PAM</span>
           <div>
-            <strong>PAM SI</strong>
+            <strong>PAM AI</strong>
             <small>Personal Asset Manager</small>
           </div>
         </a>
@@ -6312,7 +6312,7 @@ function renderWaitlistPage() {
           <div class="panel-kicker">PAM waitlist</div>
           <h1 id="waitlist-title">${state.waitlistJoined ? "You're on the list." : "Know what happens before you decide."}</h1>
           <p>
-            PAM SI helps young adults test financial decisions before making them. Join the founding list for launch access and founding pricing.
+            PAM AI helps young adults test financial decisions before making them. Join the founding list for launch access and founding pricing.
           </p>
           <div class="waitlist-proof-grid">
             <div><span>Decision engine</span><strong>Rent, cars, trips, job changes</strong></div>
@@ -6332,7 +6332,7 @@ function renderWaitlistPage() {
           `}
         </section>
       </main>
-      <p class="waitlist-page-footer">PAM SI is in private build. Waitlist signup does not open the work-in-progress app.</p>
+      <p class="waitlist-page-footer">PAM AI is in private build. Waitlist signup does not open the work-in-progress app.</p>
       ${renderLegalFooter()}
       ${renderCookieConsentBanner()}
     </div>
@@ -6402,7 +6402,7 @@ function renderLegalGate() {
       <form class="legal-acceptance-form" data-legal-acceptance-form>
         <label>
           <input type="checkbox" name="acceptedAdvisorDisclaimer" required />
-          <span>I understand PAM SI is a financial modeling tool, not a licensed advisor, and nothing is financial, tax, legal, or investment advice.</span>
+          <span>I understand PAM AI is a financial modeling tool, not a licensed advisor, and nothing is financial, tax, legal, or investment advice.</span>
         </label>
         <label>
           <input type="checkbox" name="acceptedTermsPrivacy" required />
@@ -6421,10 +6421,10 @@ function renderLegalPage(route) {
     terms: {
       title: "Terms of Service",
       eyebrow: "Legal · Last updated May 18, 2026",
-      intro: "Plain-English terms for using PAM SI. These terms protect both you and PAM while the product remains a financial modeling tool, not a licensed advisor.",
+      intro: "Plain-English terms for using PAM AI. These terms protect both you and PAM while the product remains a financial modeling tool, not a licensed advisor.",
       sections: [
-        ["Who these terms apply to", "By using PAM SI you agree to these terms. You must be at least 18 years old to create an account. Do not create an account on behalf of someone else without their permission."],
-        ["PAM is not a licensed advisor", "PAM SI is a software-based financial modeling tool. PAM SI is not a registered investment adviser, broker-dealer, bank, accountant, attorney, tax preparer, or fiduciary. Nothing in the product constitutes financial, investment, tax, legal, credit, insurance, or accounting advice."],
+        ["Who these terms apply to", "By using PAM AI you agree to these terms. You must be at least 18 years old to create an account. Do not create an account on behalf of someone else without their permission."],
+        ["PAM is not a licensed advisor", "PAM AI is a software-based financial modeling tool. PAM AI is not a registered investment adviser, broker-dealer, bank, accountant, attorney, tax preparer, or fiduciary. Nothing in the product constitutes financial, investment, tax, legal, credit, insurance, or accounting advice."],
         ["No guarantees", "PAM may show projections, scenarios, risk levels, goal delays, tax estimates, and compound-growth examples. These outputs are hypothetical, assumption-based, and not guaranteed. Real outcomes can differ materially."],
         ["Your responsibility", "You are responsible for your own financial decisions. Before acting on any PAM output, consult qualified professionals such as a licensed financial advisor, CPA, attorney, or tax professional."],
         ["Data use", "We use your data solely to provide and improve the PAM service. We do not sell user data to third parties."],
@@ -6433,7 +6433,7 @@ function renderLegalPage(route) {
         ["Plans, trials, billing, and refunds", "PAM may offer a free tier, free trial, or paid subscription in the future. A paid subscription is not active until Stripe or another payment provider is connected and you complete checkout. If paid billing is enabled, renewal, cancellation, failed-payment handling, receipts, and refund eligibility will be shown at checkout and in these terms before purchase."],
         ["Cancellation and data after cancellation", "Cancelling stops future subscription renewals but does not automatically delete your account data. You may request deletion by emailing hello@pamadvisor.com, subject to legal, security, fraud-prevention, and backup-retention requirements."],
         ["Account termination", "We may suspend or terminate accounts that abuse the service, attempt unauthorized access, violate these terms, or create legal or security risk. You may stop using PAM at any time."],
-        ["Limitation of liability", "To the fullest extent permitted by law, PAM SI and its operators are not liable for lost profits, investment losses, tax consequences, missed opportunities, data loss, or indirect, incidental, consequential, special, or punitive damages arising from use of the service."],
+        ["Limitation of liability", "To the fullest extent permitted by law, PAM AI and its operators are not liable for lost profits, investment losses, tax consequences, missed opportunities, data loss, or indirect, incidental, consequential, special, or punitive damages arising from use of the service."],
         ["Governing law", "These terms are governed by the laws of the State of California, without regard to conflict-of-law rules. Disputes will be resolved in the courts of California."],
         ["Contact", "Questions about these terms? Email hello@pamadvisor.com."]
       ]
@@ -6478,7 +6478,7 @@ function renderLegalPage(route) {
         ["Acceptable use", "Use PAM to ask financial decision questions, compare scenarios, understand tradeoffs, and learn how assumptions may affect your future."],
         ["Do not paste copyrighted material", "Do not paste books, articles, paid reports, proprietary documents, private legal or tax files, or any other copyrighted or confidential material unless you own the rights or have explicit permission."],
         ["No illegal or harmful use", "Do not use PAM to evade taxes, hide income, commit fraud, deceive lenders, bypass bank rules, or harm another person. PAM will not help you hide or misrepresent financial information."],
-        ["AI output limitations", "PAM SI outputs are generated by AI and may not be accurate. Always verify important financial information with authoritative sources or qualified professionals before acting on it."],
+        ["AI output limitations", "PAM AI outputs are generated by AI and may not be accurate. Always verify important financial information with authoritative sources or qualified professionals before acting on it."],
         ["Input filtering", "PAM may warn or block unusually large pasted text to reduce copyright and privacy risk. Summarize the financial decision in your own words instead of pasting third-party content."],
         ["Enforcement", "Violations may result in account suspension or termination. Report misuse to hello@pamadvisor.com."]
       ]
@@ -6494,7 +6494,7 @@ function renderLegalPage(route) {
         <a class="foresee-brand" href="/">
           <span aria-hidden="true">PAM</span>
           <div>
-            <strong>PAM SI</strong>
+            <strong>PAM AI</strong>
             <small>Personal Asset Manager</small>
           </div>
         </a>
@@ -6659,7 +6659,7 @@ function renderPublicLaunchGate(mode = "public") {
       <header class="marketing-nav">
         <a class="foresee-brand" href="/">
           <span aria-hidden="true">PAM</span>
-          <div><strong>PAM SI</strong><small>Personal Asset Manager</small></div>
+          <div><strong>PAM AI</strong><small>Personal Asset Manager</small></div>
         </a>
         <div class="marketing-nav-actions">
           <button class="marketing-signin-link" type="button" ${signinAttr}>Sign in</button>
@@ -6904,19 +6904,19 @@ function renderSessionRestoreError() {
 
 // WCAG 2.4.2: each route gets a title that says what the page is.
 const ROUTE_TITLES = {
-  terms: "Terms of Service | PAM SI",
-  privacy: "Privacy Policy | PAM SI",
-  "content-policy": "Content Policy | PAM SI",
-  "privacy-plain": "What PAM Stores | PAM SI",
-  help: "Help Center | PAM SI",
-  glossary: "Money Terms | PAM SI",
-  schools: "For Schools and Employers | PAM SI",
-  creators: "Creator Program | PAM SI",
-  advisors: "For Financial Professionals | PAM SI"
+  terms: "Terms of Service | PAM AI",
+  privacy: "Privacy Policy | PAM AI",
+  "content-policy": "Content Policy | PAM AI",
+  "privacy-plain": "What PAM Stores | PAM AI",
+  help: "Help Center | PAM AI",
+  glossary: "Money Terms | PAM AI",
+  schools: "For Schools and Employers | PAM AI",
+  creators: "Creator Program | PAM AI",
+  advisors: "For Financial Professionals | PAM AI"
 };
 
 function updateDocumentTitle() {
-  const title = ROUTE_TITLES[getLegalRoute() || getInfoRoute()] || (isWaitlistRoute() ? "Join the Waitlist | PAM SI" : "PAM SI | Personal Asset Manager");
+  const title = ROUTE_TITLES[getLegalRoute() || getInfoRoute()] || (isWaitlistRoute() ? "Join the Waitlist | PAM AI" : "PAM AI | Personal Asset Manager");
   if (document.title !== title) document.title = title;
 }
 
@@ -6988,7 +6988,7 @@ function render() {
         <a class="foresee-brand" href="/">
           <span aria-hidden="true">PAM</span>
           <div>
-            <strong>PAM SI</strong>
+            <strong>PAM AI</strong>
             <small>Personal Asset Manager</small>
           </div>
         </a>
@@ -7745,7 +7745,7 @@ export async function startApp() {
   const checkoutParam = new URLSearchParams(window.location.search).get("checkout");
   if (checkoutParam === "success") {
     await loadSubscription();
-    setStatus("You're subscribed. Welcome to PAM SI.", "account");
+    setStatus("You're subscribed. Welcome to PAM AI.", "account");
     if (state.userValues?.completed && !state.userValues?.deepdive_done) {
       saveWorkspaceView("deepdive");
       window.setTimeout(() => { if (!state.deepdive.messages.length && !state.deepdive.busy) sendDeepDiveTurn(); }, 80);

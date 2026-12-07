@@ -426,7 +426,7 @@ function toNormalizedBaseline({ accounts = [], transactions = [], liabilities = 
 
 exports.createLinkToken = async ({ clientUserId, legalName, emailAddress }) => {
   return callPlaid("/link/token/create", {
-    client_name: "PAM SI",
+    client_name: "PAM AI",
     country_codes: PLAID_COUNTRY_CODES,
     language: "en",
     user: {

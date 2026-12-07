@@ -217,7 +217,7 @@ function renderInfoHeader(chrome) {
     <header class="marketing-nav info-nav">
       <a class="foresee-brand" href="/">
         <span aria-hidden="true">PAM</span>
-        <div><strong>PAM SI</strong><small>Personal Asset Manager</small></div>
+        <div><strong>PAM AI</strong><small>Personal Asset Manager</small></div>
       </a>
       <a class="info-home-link" href="/">Home</a>
     </header>

@@ -14,7 +14,7 @@ const __pamRouteHandler = async (req, res) => {
   }
   return sendJson(res, 200, {
     ok: true,
-    app: "PAM SI",
+    app: "PAM AI",
     version: String(process.env.VERCEL_GIT_COMMIT_SHA || "local").slice(0, 7),
     time: new Date().toISOString()
   });

@@ -1,4 +1,4 @@
-# PAM SI
+# PAM AI
 
 **Know what happens before you decide.** PAM (Personal Asset Manager) helps young adults test money decisions before they make them: a lease, a car, a job offer, paying off loans, investing. It shows what each one does to their monthly buffer, goals, and long-term savings, using their real numbers.
 
@@ -28,4 +28,4 @@ Open it over HTTP, never with `file://`.
 
 Client: `src/main.js`, `src/styles.css`, engines in `src/utils/`. Server: `api/` (Vercel functions), shared helpers in `api/_lib/`. Database schema: `supabase/schema.sql`.
 
-PAM SI is a financial modeling tool, not a licensed financial advisor, investment adviser, tax professional, attorney, or RIA. Nothing in PAM is financial, tax, legal, or investment advice.
+PAM AI is a financial modeling tool, not a licensed financial advisor, investment adviser, tax professional, attorney, or RIA. Nothing in PAM is financial, tax, legal, or investment advice.

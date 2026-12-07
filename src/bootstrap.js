@@ -198,7 +198,7 @@ async function boot() {
     }
     await module.startApp();
   } catch (error) {
-    console.error("PAM SI failed to boot.", error);
+    console.error("PAM AI failed to boot.", error);
     if (window.__pamSentryReady && window.Sentry) {
       window.Sentry.captureException(error);
     }

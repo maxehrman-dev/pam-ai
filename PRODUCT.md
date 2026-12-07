@@ -1,4 +1,4 @@
-# PAM SI: Product
+# PAM AI: Product
 
 **Know what happens before you decide.**
 
@@ -62,5 +62,5 @@ Source: IRS Notice 2025-68 (December 2, 2025). These are the rules as of that no
 ## What PAM is not (yet)
 
 - **PAM does not hold or move money.** It models decisions; it never touches a dollar. Real accounts would come later, and only through a regulated brokerage partner, as a separate project with its own legal review.
-- **PAM is not a licensed advisor.** PAM SI is a financial modeling tool, not a licensed financial advisor, investment adviser, tax professional, attorney, or RIA. Nothing in PAM is financial, tax, legal, or investment advice.
+- **PAM is not a licensed advisor.** PAM AI is a financial modeling tool, not a licensed financial advisor, investment adviser, tax professional, attorney, or RIA. Nothing in PAM is financial, tax, legal, or investment advice.
 - **PAM does not pick investments.** No specific funds, stocks, or tickers. Guidance about what to do with a Trump Account must stay educational and show the math, with clear disclaimers wherever it gets close to personalized investment advice.
