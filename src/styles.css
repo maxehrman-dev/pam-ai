@@ -6253,7 +6253,7 @@ textarea::placeholder {
   margin: 0 0 18px;
   color: var(--forest);
 }
-.marketing-hero h1 em { font-style: italic; color: var(--mint-4); }
+.marketing-hero h1 em { font-style: normal; color: var(--accent-text); }
 
 .marketing-sub {
   font-size: clamp(1.02rem, 1.5vw, 1.2rem);
@@ -6346,7 +6346,7 @@ textarea::placeholder {
   color: var(--forest);
   margin: 10px 0 0;
 }
-.marketing-section-head h2 em { font-style: italic; color: var(--mint-4); }
+.marketing-section-head h2 em { font-style: normal; color: var(--accent-text); }
 .marketing-section-sub { color: var(--ink-3); font-size: 1.05rem; line-height: 1.5; margin: 14px auto 0; max-width: 52ch; }
 
 /* Result panel: secondary detail folded to cut scroll (mobile especially) */
@@ -7132,7 +7132,7 @@ textarea::placeholder {
   color: var(--forest);
   margin: 0;
 }
-.marketing-showcase-head h2 em { font-style: italic; color: var(--mint-4); }
+.marketing-showcase-head h2 em { font-style: normal; color: var(--accent-text); }
 .showcase-tabs {
   display: inline-flex;
   gap: 4px;
@@ -7236,7 +7236,7 @@ textarea::placeholder {
   color: var(--forest);
   margin: 10px 0 18px;
 }
-.marketing-why h2 em { font-style: italic; color: var(--mint-4); }
+.marketing-why h2 em { font-style: normal; color: var(--accent-text); }
 .marketing-why-list { display: grid; gap: 16px; }
 .marketing-why-point { padding-left: 14px; border-left: 3px solid var(--mint-3); }
 .marketing-why-point h3 { font-size: 1.02rem; color: var(--forest); margin: 0 0 4px; }
@@ -7303,7 +7303,7 @@ textarea::placeholder {
   color: var(--forest);
   margin: 0 0 12px;
 }
-.marketing-final-cta h2 em { font-style: italic; color: var(--mint-4); }
+.marketing-final-cta h2 em { font-style: normal; color: var(--accent-text); }
 .marketing-final-cta p { color: var(--ink-3); margin: 0 0 22px; }
 
 /* Range chart (Monte Carlo fan) and tax bars: SVG colored by tokens */
@@ -8363,110 +8363,95 @@ textarea::placeholder {
 .passkey-setting .auth-status-message { margin: 0; }
 
 /* ------------------------------------------------------------------
-   Magenta accent. One accent color, used consistently: buttons, active
+   Lavender accent. One accent color, used consistently: buttons, active
    states, focus, labels, the logo ring, the "aha" insight. Green stays
-   the base brand color for money and positive numbers. No gradients
-   except the hero word "before". */
+   the base brand color for money and positive numbers. Buttons are soft
+   lavender with deep indigo text (7.5:1); text accents use a darker
+   lavender so they stay readable on cream (6.5:1). No gradients. */
 :root {
-  --magenta-2: #f6cdea;
-  --magenta-4: #c21fa6;
-  --magenta-5: #9c1386;
-  --magenta-text: #a8158f;
-  --magenta-on: #ffffff;
-  --magenta-tint: rgba(194, 31, 166, 0.1);
-  --magenta-border: rgba(168, 21, 143, 0.3);
-  --magenta-shadow: 0 18px 34px rgba(156, 19, 134, 0.24);
+  --accent-2: #e6dffc;
+  --accent-4: #b9a8f4;
+  --accent-5: #a593ee;
+  --accent-text: #5b42c2;
+  --accent-on: #231a4d;
+  --accent-tint: rgba(185, 168, 244, 0.2);
+  --accent-border: rgba(91, 66, 194, 0.32);
+  --accent-shadow: 0 14px 30px rgba(91, 66, 194, 0.18);
 }
 
 :root[data-theme="dark"] {
-  --magenta-2: #5e2252;
-  --magenta-4: #f07ad8;
-  --magenta-5: #e055c6;
-  --magenta-text: #f07ad8;
-  --magenta-on: #1a0716;
-  --magenta-tint: rgba(240, 122, 216, 0.14);
-  --magenta-border: rgba(240, 122, 216, 0.36);
-  --magenta-shadow: 0 12px 26px rgba(224, 85, 198, 0.14);
+  --accent-2: #3a2f6b;
+  --accent-4: #c4b5fd;
+  --accent-5: #b6a4fb;
+  --accent-text: #c4b5fd;
+  --accent-on: #1b1238;
+  --accent-tint: rgba(196, 181, 253, 0.14);
+  --accent-border: rgba(196, 181, 253, 0.36);
+  --accent-shadow: 0 12px 26px rgba(150, 130, 240, 0.16);
 }
 
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] {
-    --magenta-2: #5e2252;
-    --magenta-4: #f07ad8;
-    --magenta-5: #e055c6;
-    --magenta-text: #f07ad8;
-    --magenta-on: #1a0716;
-    --magenta-tint: rgba(240, 122, 216, 0.14);
-    --magenta-border: rgba(240, 122, 216, 0.36);
-    --magenta-shadow: 0 12px 26px rgba(224, 85, 198, 0.14);
+    --accent-2: #3a2f6b;
+    --accent-4: #c4b5fd;
+    --accent-5: #b6a4fb;
+    --accent-text: #c4b5fd;
+    --accent-on: #1b1238;
+    --accent-tint: rgba(196, 181, 253, 0.14);
+    --accent-border: rgba(196, 181, 253, 0.36);
+    --accent-shadow: 0 12px 26px rgba(150, 130, 240, 0.16);
   }
 }
 
 ::selection {
-  background: var(--magenta-2);
+  background: var(--accent-2);
   color: var(--ink-5);
 }
 
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline-color: var(--magenta-text);
+  outline-color: var(--accent-text);
 }
 
-/* Logo mark: deep green with a magenta ring. White text in every theme
+/* Logo mark: deep green with a accent ring. White text in every theme
    (the cream token turns dark in dark mode). */
 .foresee-brand > span,
 .mobile-brand-lockup > span {
   color: #ffffff;
   background: #063f2b;
-  box-shadow: 0 0 0 2px var(--magenta-4), 0 14px 30px rgba(156, 19, 134, 0.14);
+  box-shadow: 0 0 0 2px var(--accent-4), 0 14px 30px rgba(91, 66, 194, 0.16);
 }
 
 /* Small uppercase labels. */
 .marketing-eyebrow,
 .panel-kicker {
-  color: var(--magenta-text);
+  color: var(--accent-text);
 }
-.marketing-partners-card .panel-kicker { color: #f5a3e3; } /* card is dark green in both themes */
+.marketing-partners-card .panel-kicker { color: #c4b5fd; } /* card is dark green in both themes */
 
-/* The one gradient in PAM: the hero word "before", bright pink-magenta
-   into deep magenta. Both ends clear 3:1 for large text in each theme. */
-:root {
-  --hero-grad-from: #e83fc4;
-  --hero-grad-to: #7d0b6c;
-}
-:root[data-theme="dark"] {
-  --hero-grad-from: #ffb0ee;
-  --hero-grad-to: #d63fb8;
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-theme="system"] {
-    --hero-grad-from: #ffb0ee;
-    --hero-grad-to: #d63fb8;
-  }
-}
-.marketing-hero h1 em {
-  color: var(--magenta-text);
-  background: linear-gradient(100deg, var(--hero-grad-from) 0%, var(--hero-grad-to) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  padding-right: 0.08em; /* keeps the italic f from clipping */
+/* Headline accent words ("before", "on your side"): upright, solid lavender. */
+.marketing-hero h1 em,
+.marketing-section-head h2 em,
+.marketing-why h2 em,
+.marketing-final-cta h2 em {
+  font-style: normal;
+  color: var(--accent-text);
 }
 
 /* The one-line "aha" insight is PAM's signature moment. */
 .aha-callout {
-  background: var(--magenta-tint);
-  border-left: 3px solid var(--magenta-4);
+  background: var(--accent-tint);
+  border-left: 3px solid var(--accent-4);
 }
 .aha-callout span {
-  background: var(--magenta-text);
+  background: var(--accent-text);
   color: #ffffff;
 }
-:root[data-theme="dark"] .aha-callout span { color: var(--magenta-on); }
+:root[data-theme="dark"] .aha-callout span { color: var(--accent-on); }
 @media (prefers-color-scheme: dark) {
-  :root[data-theme="system"] .aha-callout span { color: var(--magenta-on); }
+  :root[data-theme="system"] .aha-callout span { color: var(--accent-on); }
 }
 
-/* Magenta for buttons and interactive states. */
+/* Lavender for buttons and interactive states. */
 .button-primary,
 .ask-pam-card .decision-question-form .button-primary,
 .ask-pam-card.decision-ask-card .decision-question-form .button-primary,
@@ -8475,67 +8460,67 @@ textarea::placeholder {
 .auth-switch.active,
 .theme-toggle-row button.active,
 .mobile-home-section-header button {
-  background: var(--magenta-4);
-  color: var(--magenta-on);
+  background: var(--accent-4);
+  color: var(--accent-on);
   border-color: transparent;
-  box-shadow: var(--magenta-shadow);
+  box-shadow: var(--accent-shadow);
 }
 :root[data-theme="dark"] .button-primary,
 :root[data-theme="dark"] .theme-toggle-row button.active,
 :root[data-theme="dark"] .ask-pam-card .decision-question-form .button-primary {
-  color: var(--magenta-on);
+  color: var(--accent-on);
 }
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] .button-primary,
   :root[data-theme="system"] .theme-toggle-row button.active,
   :root[data-theme="system"] .ask-pam-card .decision-question-form .button-primary {
-    color: var(--magenta-on);
+    color: var(--accent-on);
   }
 }
 
 /* Ask PAM send arrow on the homepage demo. */
 .live-demo-send,
 :root[data-theme="dark"] .live-demo-send {
-  background: var(--magenta-4);
-  color: var(--magenta-on);
+  background: var(--accent-4);
+  color: var(--accent-on);
 }
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] .live-demo-send {
-    background: var(--magenta-4);
-    color: var(--magenta-on);
+    background: var(--accent-4);
+    color: var(--accent-on);
   }
 }
-.live-demo-send.is-sent { box-shadow: 0 0 0 8px var(--magenta-tint); }
+.live-demo-send.is-sent { box-shadow: 0 0 0 8px var(--accent-tint); }
 
 .button-secondary:hover {
-  border-color: var(--magenta-border);
-  color: var(--magenta-text);
+  border-color: var(--accent-border);
+  color: var(--accent-text);
 }
 
 .decision-type-tabs button.active {
-  color: var(--magenta-text);
-  border-color: var(--magenta-border);
+  color: var(--accent-text);
+  border-color: var(--accent-border);
 }
 
 .mobile-bottom-nav button.active {
-  color: var(--magenta-text);
-  background: var(--magenta-tint);
+  color: var(--accent-text);
+  background: var(--accent-tint);
 }
 
 .marketing-ask-chip:hover {
-  border-color: var(--magenta-border);
-  color: var(--magenta-text);
+  border-color: var(--accent-border);
+  color: var(--accent-text);
 }
 
 /* Private-beta pill and invite link. */
 .beta-pill {
-  background: var(--magenta-text);
+  background: var(--accent-text);
   color: #ffffff;
 }
-:root[data-theme="dark"] .beta-pill { color: var(--magenta-on); }
+:root[data-theme="dark"] .beta-pill { color: var(--accent-on); }
 @media (prefers-color-scheme: dark) {
-  :root[data-theme="system"] .beta-pill { color: var(--magenta-on); }
+  :root[data-theme="system"] .beta-pill { color: var(--accent-on); }
 }
 .invite-code-link {
-  color: var(--magenta-text);
+  color: var(--accent-text);
 }
