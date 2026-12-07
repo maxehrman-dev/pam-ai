@@ -76,26 +76,18 @@ body {
   min-height: 100vh;
   font-family: "Avenir Next", "Helvetica Neue", "Segoe UI", sans-serif;
   color: var(--ink-4);
-  background:
-    radial-gradient(circle at top left, rgba(111, 224, 190, 0.2), transparent 34%),
-    radial-gradient(circle at right 10% top 15%, rgba(20, 55, 41, 0.08), transparent 28%),
-    linear-gradient(180deg, #f5f2e8 0%, #fffdf7 38%, #edf7ef 100%);
+  background: #f8f6ef;
 }
 
 :root[data-theme="dark"] body {
-  background:
-    radial-gradient(circle at 12% 0%, rgba(75, 227, 174, 0.1), transparent 42%),
-    radial-gradient(circle at 88% 100%, rgba(47, 189, 138, 0.06), transparent 45%),
-    linear-gradient(180deg, #0a110e 0%, #0d1612 100%);
+  background: #0b1310;
 }
 
-/* Standalone page shells (legal/waitlist) carry their own light gradients —
+/* Standalone page shells (legal/waitlist) carry their own light backgrounds —
    swap them for the dark base so cards don't float on a light page. */
 :root[data-theme="dark"] .legal-page-shell,
 :root[data-theme="dark"] .waitlist-page-shell {
-  background:
-    radial-gradient(circle at 15% 8%, rgba(75, 227, 174, 0.1), transparent 36%),
-    linear-gradient(180deg, #0a110e 0%, #0d1612 100%);
+  background: #0b1310;
 }
 
 /* Dark-mode surfaces for the hero mockup card (otherwise renders light) */
@@ -186,17 +178,12 @@ body {
   }
 
   :root[data-theme="system"] body {
-    background:
-      radial-gradient(circle at 12% 0%, rgba(75, 227, 174, 0.1), transparent 42%),
-      radial-gradient(circle at 88% 100%, rgba(47, 189, 138, 0.06), transparent 45%),
-      linear-gradient(180deg, #0a110e 0%, #0d1612 100%);
+    background: #0b1310;
   }
 
   :root[data-theme="system"] .legal-page-shell,
   :root[data-theme="system"] .waitlist-page-shell {
-    background:
-      radial-gradient(circle at 15% 8%, rgba(75, 227, 174, 0.1), transparent 36%),
-      linear-gradient(180deg, #0a110e 0%, #0d1612 100%);
+    background: #0b1310;
   }
 
   :root[data-theme="system"] .hero-preview-card,
@@ -303,9 +290,7 @@ body {
   margin-top: 18px;
   padding: clamp(28px, 6vw, 72px);
   border-radius: 34px;
-  background:
-    radial-gradient(circle at top right, rgba(111, 224, 190, 0.22), transparent 28%),
-    rgba(255, 253, 247, 0.9);
+  background: rgba(255, 253, 247, 0.9);
 }
 
 .static-fallback-hero h1 {
@@ -394,9 +379,7 @@ body {
   padding: clamp(28px, 6vw, 64px);
   border-radius: 36px;
   border: 1px solid rgba(30, 138, 102, 0.14);
-  background:
-    radial-gradient(circle at top right, rgba(111, 224, 190, 0.22), transparent 32%),
-    rgba(255, 253, 247, 0.92);
+  background: rgba(255, 253, 247, 0.92);
   box-shadow: 0 34px 90px rgba(20, 55, 41, 0.14);
 }
 
@@ -548,7 +531,7 @@ input:disabled {
 
 .button-primary {
   color: white;
-  background: linear-gradient(135deg, var(--mint-4), var(--mint-5));
+  background: var(--mint-4);
   box-shadow: 0 18px 34px rgba(13, 101, 73, 0.22);
 }
 
@@ -577,10 +560,6 @@ input:disabled {
 
 .legal-disclaimer-banner strong {
   color: var(--mint-5);
-}
-
-.legal-disclaimer-banner strong {
-  color: var(--mint-2);
 }
 
 .disclaimer-compact {
@@ -737,9 +716,7 @@ input:disabled {
   min-height: 360px;
   overflow: hidden;
   position: relative;
-  background:
-    radial-gradient(circle at 88% 14%, rgba(111, 224, 190, 0.28), transparent 28%),
-    linear-gradient(135deg, rgba(255, 253, 247, 0.92), rgba(232, 247, 239, 0.76));
+  background: rgba(255, 253, 247, 0.92);
 }
 
 .pam-hero h1,
@@ -769,9 +746,7 @@ input:disabled {
   min-width: 0;
   padding: 18px;
   border-radius: 28px;
-  background:
-    linear-gradient(180deg, rgba(255, 253, 247, 0.94), rgba(255, 253, 249, 0.74)),
-    var(--cream-0);
+  background: var(--cream-0);
   border: 1px solid rgba(30, 138, 102, 0.13);
   box-shadow: 0 30px 70px rgba(12, 21, 18, 0.12);
 }
@@ -891,7 +866,7 @@ input:disabled {
   border-radius: 18px;
   background:
     linear-gradient(135deg, transparent 0 38%, rgba(30, 138, 102, 0.2) 38% 40%, transparent 40% 54%, rgba(30, 138, 102, 0.32) 54% 56%, transparent 56% 70%, rgba(30, 138, 102, 0.44) 70% 72%, transparent 72%),
-    linear-gradient(180deg, rgba(111, 224, 190, 0.22), rgba(111, 224, 190, 0));
+    rgba(111, 224, 190, 0.16);
   clip-path: polygon(0 70%, 16% 62%, 31% 66%, 48% 48%, 63% 54%, 82% 30%, 100% 18%, 100% 100%, 0 100%);
   pointer-events: none;
 }
@@ -901,7 +876,7 @@ input:disabled {
   z-index: 1;
   flex: 1;
   border-radius: 999px 999px 6px 6px;
-  background: linear-gradient(180deg, var(--mint-4), rgba(111, 224, 190, 0.38));
+  background: var(--mint-4);
   box-shadow: 0 12px 22px rgba(13, 101, 73, 0.08);
 }
 
@@ -1074,9 +1049,7 @@ input:disabled {
 
 .single-plan-card {
   margin-top: 14px;
-  background:
-    radial-gradient(circle at 100% 0%, rgba(216, 243, 229, 0.8), transparent 34%),
-    rgba(255, 255, 255, 0.74);
+  background: rgba(255, 255, 255, 0.74);
 }
 
 .single-plan-card p {
@@ -1084,9 +1057,7 @@ input:disabled {
 }
 
 .integrations-section {
-  background:
-    radial-gradient(circle at 90% 10%, rgba(216, 243, 229, 0.74), transparent 32%),
-    rgba(255, 255, 255, 0.76);
+  background: rgba(255, 255, 255, 0.76);
 }
 
 .example-output-grid {
@@ -1118,7 +1089,7 @@ input:disabled {
   height: 34px;
   border-radius: 999px;
   color: white;
-  background: linear-gradient(135deg, var(--mint-4), var(--mint-5));
+  background: var(--mint-4);
 }
 
 .disclaimer {
@@ -1139,9 +1110,7 @@ input:disabled {
 .foresee-panel {
   padding: 22px;
   border-radius: 30px;
-  background:
-    radial-gradient(circle at 10% 0%, rgba(216, 243, 229, 0.65), transparent 34%),
-    rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.78);
   border: 1px solid rgba(30, 138, 102, 0.13);
   box-shadow: var(--shadow-soft);
 }
@@ -1194,9 +1163,7 @@ input:disabled {
   align-content: start;
   padding: 22px;
   border-radius: 30px;
-  background:
-    radial-gradient(circle at 10% 0%, rgba(216, 243, 229, 0.68), transparent 34%),
-    rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.78);
   border: 1px solid rgba(30, 138, 102, 0.13);
   box-shadow: var(--shadow-soft);
 }
@@ -1293,7 +1260,7 @@ input:disabled {
 }
 
 .workspace-tab.active {
-  background: linear-gradient(135deg, var(--mint-4), var(--mint-5));
+  background: var(--mint-4);
   color: white;
   box-shadow: 0 16px 28px rgba(13, 101, 73, 0.18);
 }
@@ -1575,7 +1542,7 @@ input:disabled {
 
 .auth-switch.active {
   color: white;
-  background: linear-gradient(135deg, var(--mint-4), var(--mint-5));
+  background: var(--mint-4);
   box-shadow: 0 14px 24px rgba(13, 101, 73, 0.18);
 }
 
@@ -1915,9 +1882,7 @@ input:disabled {
 .cash-flow-preview {
   padding: 16px;
   border-radius: 24px;
-  background:
-    linear-gradient(145deg, rgba(13, 101, 73, 0.94), rgba(30, 138, 102, 0.82)),
-    var(--mint-5);
+  background: var(--mint-5);
   color: white;
   box-shadow: 0 24px 55px rgba(13, 101, 73, 0.18);
 }
@@ -1927,9 +1892,7 @@ input:disabled {
   gap: 14px;
   padding: 18px;
   border-radius: 26px;
-  background:
-    radial-gradient(circle at 100% 0%, rgba(216, 243, 229, 0.58), transparent 32%),
-    rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.72);
   border: 1px solid rgba(30, 138, 102, 0.13);
   box-shadow: var(--shadow-soft);
 }
@@ -1988,9 +1951,7 @@ input:disabled {
 }
 
 .cash-flow-preview.incomplete-preview {
-  background:
-    linear-gradient(145deg, rgba(52, 90, 75, 0.92), rgba(81, 132, 111, 0.78)),
-    var(--mint-4);
+  background: #3d6a58;
 }
 
 .cash-flow-preview .panel-kicker,
@@ -2700,7 +2661,7 @@ input:disabled {
   justify-content: center;
   text-align: center;
   color: white;
-  background: linear-gradient(135deg, var(--mint-4), var(--mint-5));
+  background: var(--mint-4);
   border-color: transparent;
 }
 
@@ -2816,7 +2777,7 @@ input:disabled {
   border-radius: 24px;
   background:
     linear-gradient(180deg, transparent 0 24%, rgba(30, 138, 102, 0.08) 24% 25%, transparent 25% 49%, rgba(30, 138, 102, 0.08) 49% 50%, transparent 50% 74%, rgba(30, 138, 102, 0.08) 74% 75%, transparent 75%),
-    linear-gradient(180deg, rgba(216, 243, 229, 0.2), rgba(255, 255, 255, 0.4));
+    rgba(244, 250, 246, 0.6);
 }
 
 .daily-chart-placeholder {
@@ -2844,7 +2805,7 @@ input:disabled {
   position: relative;
   flex: 1;
   border-radius: 999px 999px 8px 8px;
-  background: linear-gradient(180deg, var(--mint-4), rgba(216, 243, 229, 0.32));
+  background: var(--mint-4);
   box-shadow: 0 14px 24px rgba(30, 138, 102, 0.12);
 }
 
@@ -3083,9 +3044,7 @@ input:disabled {
   display: grid;
   gap: 14px;
   padding: clamp(16px, 2.3vw, 24px);
-  background:
-    radial-gradient(circle at 10% 0%, rgba(116, 232, 185, 0.26), transparent 40%),
-    linear-gradient(135deg, rgba(216, 243, 229, 0.72), rgba(255, 253, 249, 0.88));
+  background: rgba(232, 247, 239, 0.85);
   border-color: rgba(30, 138, 102, 0.18);
   box-shadow: 0 22px 55px rgba(20, 55, 41, 0.08);
 }
@@ -3269,7 +3228,7 @@ input:disabled {
   padding: 18px 20px;
   margin-bottom: 18px;
   border-radius: 18px;
-  background: linear-gradient(120deg, var(--mint-4), var(--mint-5));
+  background: var(--mint-4);
   color: #06231a;
   box-shadow: 0 14px 36px rgba(30, 138, 102, 0.32);
 }
@@ -3555,9 +3514,7 @@ input:disabled {
 
 .legal-gate-panel {
   margin: 18px 0;
-  background:
-    linear-gradient(135deg, rgba(255, 253, 249, 0.96), rgba(216, 243, 229, 0.52)),
-    var(--cream-0);
+  background: var(--cream-0);
 }
 
 .legal-gate-panel h2 {
@@ -3868,7 +3825,7 @@ input:disabled {
 
 .theme-toggle-row button.active {
   color: var(--cream-0);
-  background: linear-gradient(135deg, var(--mint-4), var(--mint-5));
+  background: var(--mint-4);
 }
 
 .compact-password-form {
@@ -3894,9 +3851,7 @@ input:disabled {
 }
 
 .walkthrough-panel {
-  background:
-    linear-gradient(135deg, rgba(20, 55, 41, 0.95), rgba(13, 101, 73, 0.9)),
-    var(--forest);
+  background: #15402f;
   color: var(--cream-0);
 }
 
@@ -3989,9 +3944,7 @@ input:disabled {
 .legal-page-shell {
   min-height: 100vh;
   padding: 24px;
-  background:
-    radial-gradient(circle at 15% 8%, rgba(111, 224, 190, 0.22), transparent 34%),
-    linear-gradient(135deg, #f0f2ec 0%, #fffdf9 52%, #d8f3e5 100%);
+  background: #f6f4ec;
   color: var(--forest);
 }
 
@@ -4068,9 +4021,7 @@ input:disabled {
 .waitlist-page-shell {
   min-height: 100vh;
   padding: 24px;
-  background:
-    radial-gradient(circle at 12% 8%, rgba(116, 232, 185, 0.28), transparent 34%),
-    linear-gradient(135deg, var(--cream-0) 0%, var(--cream-1) 58%, rgba(216, 243, 229, 0.72) 100%);
+  background: var(--cream-0);
   color: var(--forest);
 }
 
@@ -4205,9 +4156,7 @@ input:disabled {
 
 @media (max-width: 900px) {
   body {
-    background:
-      radial-gradient(circle at 20% 0%, rgba(111, 224, 190, 0.18), transparent 36%),
-      linear-gradient(180deg, #f6f3ea 0%, #fffdf9 44%, #edf7ef 100%);
+    background: #f8f6ef;
   }
 
   .static-fallback-shell {
@@ -4730,7 +4679,7 @@ input:disabled {
     display: block;
     padding: 14px 16px;
     border-radius: 24px;
-    background: linear-gradient(135deg, rgba(216, 243, 229, 0.62), rgba(255, 253, 249, 0.86));
+    background: rgba(236, 248, 241, 0.8);
     border: 1px solid rgba(30, 138, 102, 0.11);
   }
 
@@ -5008,7 +4957,7 @@ input:disabled {
 
   .ask-pam-card.decision-ask-card .decision-question-form .button-primary {
     color: white;
-    background: linear-gradient(135deg, var(--mint-4), var(--mint-5));
+    background: var(--mint-4);
     border-color: transparent;
   }
 
@@ -5374,7 +5323,7 @@ input:disabled {
     border-radius: 999px;
     padding: 0 16px;
     color: white;
-    background: linear-gradient(135deg, var(--mint-4), var(--mint-5));
+    background: var(--mint-4);
     font-size: 1rem;
     font-weight: 850;
   }
@@ -5387,7 +5336,7 @@ input:disabled {
     padding: 18px;
     overflow: hidden;
     border-radius: 24px;
-    background: linear-gradient(180deg, rgba(255,255,255,0.8), rgba(216,243,229,0.32));
+    background: rgba(244, 250, 246, 0.7);
     border: 1px solid rgba(30, 138, 102, 0.1);
   }
 
@@ -5395,7 +5344,7 @@ input:disabled {
     flex: 1;
     min-height: 18%;
     border-radius: 999px 999px 0 0;
-    background: linear-gradient(180deg, rgba(30, 159, 120, 0.9), rgba(30, 159, 120, 0.08));
+    background: rgba(30, 159, 120, 0.6);
   }
 
   .mobile-kpi-grid {
@@ -5592,7 +5541,7 @@ input:disabled {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #1e7a5f, #72dcb4);
+  background: var(--mint-4);
 }
 
 .readiness-list,
@@ -5851,7 +5800,7 @@ textarea::placeholder {
 .mobile-home-chart {
   background:
     linear-gradient(180deg, transparent 0 24%, rgba(111, 224, 190, 0.12) 24% 25%, transparent 25% 49%, rgba(111, 224, 190, 0.12) 49% 50%, transparent 50% 74%, rgba(111, 224, 190, 0.12) 74% 75%, transparent 75%),
-    linear-gradient(180deg, var(--pam-surface-tint), rgba(255, 255, 255, 0.03));
+    var(--pam-surface-tint);
 }
 
 .spending-row i,
@@ -6585,7 +6534,7 @@ textarea::placeholder {
   border-radius: 12px;
   font-weight: 900;
   color: #fff;
-  background: linear-gradient(135deg, var(--mint-4), var(--forest));
+  background: var(--mint-4);
 }
 @media (max-width: 640px) {
   .answer-stats { grid-template-columns: 1fr 1fr; }
@@ -6954,7 +6903,7 @@ textarea::placeholder {
   height: 20px;
   margin-top: 1px;
   border-radius: 6px;
-  background: linear-gradient(135deg, var(--mint-4), var(--mint-5));
+  background: var(--mint-4);
   position: relative;
 }
 .trust-check::after {
@@ -7062,7 +7011,7 @@ textarea::placeholder {
   width: 30px;
   height: 3px;
   border-radius: 3px;
-  background: linear-gradient(90deg, var(--mint-4), var(--mint-5));
+  background: var(--mint-4);
   margin-bottom: 16px;
 }
 .auth-clean-legal { font-size: 0.78rem; line-height: 1.5; color: var(--ink-2); margin: 0; }
@@ -7539,7 +7488,7 @@ textarea::placeholder {
   .mobile-welcome-card {
     padding: 14px 16px;
     border-radius: 24px;
-    background: linear-gradient(135deg, rgba(216, 243, 229, 0.62), rgba(255, 253, 249, 0.86));
+    background: rgba(236, 248, 241, 0.8);
     border: 1px solid rgba(30, 138, 102, 0.11);
   }
 
@@ -8101,8 +8050,6 @@ textarea::placeholder {
 /* Questions people ask, drifting by. Nothing to click; it just keeps moving. */
 .ask-marquee {
   overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
 }
 .ask-marquee-track {
   display: flex;
@@ -8414,3 +8361,181 @@ textarea::placeholder {
 .passkey-setting small { color: var(--ink-3); line-height: 1.45; }
 .passkey-setting .button { justify-self: start; }
 .passkey-setting .auth-status-message { margin: 0; }
+
+/* ------------------------------------------------------------------
+   Magenta accent. One accent color, used consistently: buttons, active
+   states, focus, labels, the logo ring, the "aha" insight. Green stays
+   the base brand color for money and positive numbers. No gradients
+   except the hero word "before". */
+:root {
+  --magenta-2: #f6cdea;
+  --magenta-4: #c21fa6;
+  --magenta-5: #9c1386;
+  --magenta-text: #a8158f;
+  --magenta-on: #ffffff;
+  --magenta-tint: rgba(194, 31, 166, 0.1);
+  --magenta-border: rgba(168, 21, 143, 0.3);
+  --magenta-shadow: 0 18px 34px rgba(156, 19, 134, 0.24);
+}
+
+:root[data-theme="dark"] {
+  --magenta-2: #5e2252;
+  --magenta-4: #f07ad8;
+  --magenta-5: #e055c6;
+  --magenta-text: #f07ad8;
+  --magenta-on: #1a0716;
+  --magenta-tint: rgba(240, 122, 216, 0.14);
+  --magenta-border: rgba(240, 122, 216, 0.36);
+  --magenta-shadow: 0 12px 26px rgba(224, 85, 198, 0.14);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    --magenta-2: #5e2252;
+    --magenta-4: #f07ad8;
+    --magenta-5: #e055c6;
+    --magenta-text: #f07ad8;
+    --magenta-on: #1a0716;
+    --magenta-tint: rgba(240, 122, 216, 0.14);
+    --magenta-border: rgba(240, 122, 216, 0.36);
+    --magenta-shadow: 0 12px 26px rgba(224, 85, 198, 0.14);
+  }
+}
+
+::selection {
+  background: var(--magenta-2);
+  color: var(--ink-5);
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline-color: var(--magenta-text);
+}
+
+/* Logo mark: deep green with a magenta ring. White text in every theme
+   (the cream token turns dark in dark mode). */
+.foresee-brand > span,
+.mobile-brand-lockup > span {
+  color: #ffffff;
+  background: #063f2b;
+  box-shadow: 0 0 0 2px var(--magenta-4), 0 14px 30px rgba(156, 19, 134, 0.14);
+}
+
+/* Small uppercase labels. */
+.marketing-eyebrow,
+.panel-kicker {
+  color: var(--magenta-text);
+}
+.marketing-partners-card .panel-kicker { color: #f5a3e3; } /* card is dark green in both themes */
+
+/* The one gradient in PAM: the hero word "before", bright pink-magenta
+   into deep magenta. Both ends clear 3:1 for large text in each theme. */
+:root {
+  --hero-grad-from: #e83fc4;
+  --hero-grad-to: #7d0b6c;
+}
+:root[data-theme="dark"] {
+  --hero-grad-from: #ffb0ee;
+  --hero-grad-to: #d63fb8;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    --hero-grad-from: #ffb0ee;
+    --hero-grad-to: #d63fb8;
+  }
+}
+.marketing-hero h1 em {
+  color: var(--magenta-text);
+  background: linear-gradient(100deg, var(--hero-grad-from) 0%, var(--hero-grad-to) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  padding-right: 0.08em; /* keeps the italic f from clipping */
+}
+
+/* The one-line "aha" insight is PAM's signature moment. */
+.aha-callout {
+  background: var(--magenta-tint);
+  border-left: 3px solid var(--magenta-4);
+}
+.aha-callout span {
+  background: var(--magenta-text);
+  color: #ffffff;
+}
+:root[data-theme="dark"] .aha-callout span { color: var(--magenta-on); }
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .aha-callout span { color: var(--magenta-on); }
+}
+
+/* Magenta for buttons and interactive states. */
+.button-primary,
+.ask-pam-card .decision-question-form .button-primary,
+.ask-pam-card.decision-ask-card .decision-question-form .button-primary,
+.inline-action-button,
+.workspace-tab.active,
+.auth-switch.active,
+.theme-toggle-row button.active,
+.mobile-home-section-header button {
+  background: var(--magenta-4);
+  color: var(--magenta-on);
+  border-color: transparent;
+  box-shadow: var(--magenta-shadow);
+}
+:root[data-theme="dark"] .button-primary,
+:root[data-theme="dark"] .theme-toggle-row button.active,
+:root[data-theme="dark"] .ask-pam-card .decision-question-form .button-primary {
+  color: var(--magenta-on);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .button-primary,
+  :root[data-theme="system"] .theme-toggle-row button.active,
+  :root[data-theme="system"] .ask-pam-card .decision-question-form .button-primary {
+    color: var(--magenta-on);
+  }
+}
+
+/* Ask PAM send arrow on the homepage demo. */
+.live-demo-send,
+:root[data-theme="dark"] .live-demo-send {
+  background: var(--magenta-4);
+  color: var(--magenta-on);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .live-demo-send {
+    background: var(--magenta-4);
+    color: var(--magenta-on);
+  }
+}
+.live-demo-send.is-sent { box-shadow: 0 0 0 8px var(--magenta-tint); }
+
+.button-secondary:hover {
+  border-color: var(--magenta-border);
+  color: var(--magenta-text);
+}
+
+.decision-type-tabs button.active {
+  color: var(--magenta-text);
+  border-color: var(--magenta-border);
+}
+
+.mobile-bottom-nav button.active {
+  color: var(--magenta-text);
+  background: var(--magenta-tint);
+}
+
+.marketing-ask-chip:hover {
+  border-color: var(--magenta-border);
+  color: var(--magenta-text);
+}
+
+/* Private-beta pill and invite link. */
+.beta-pill {
+  background: var(--magenta-text);
+  color: #ffffff;
+}
+:root[data-theme="dark"] .beta-pill { color: var(--magenta-on); }
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .beta-pill { color: var(--magenta-on); }
+}
+.invite-code-link {
+  color: var(--magenta-text);
+}
