@@ -855,7 +855,6 @@ input:disabled {
   gap: 9px;
   border-radius: 22px;
   background:
-    linear-gradient(180deg, transparent 0 24%, rgba(30, 138, 102, 0.08) 24% 25%, transparent 25% 49%, rgba(30, 138, 102, 0.08) 49% 50%, transparent 50% 74%, rgba(30, 138, 102, 0.08) 74% 75%, transparent 75%),
     rgba(216, 243, 229, 0.28);
 }
 
@@ -865,7 +864,6 @@ input:disabled {
   inset: 24px 18px 28px;
   border-radius: 18px;
   background:
-    linear-gradient(135deg, transparent 0 38%, rgba(30, 138, 102, 0.2) 38% 40%, transparent 40% 54%, rgba(30, 138, 102, 0.32) 54% 56%, transparent 56% 70%, rgba(30, 138, 102, 0.44) 70% 72%, transparent 72%),
     rgba(111, 224, 190, 0.16);
   clip-path: polygon(0 70%, 16% 62%, 31% 66%, 48% 48%, 63% 54%, 82% 30%, 100% 18%, 100% 100%, 0 100%);
   pointer-events: none;
@@ -2776,7 +2774,6 @@ input:disabled {
   gap: 14px;
   border-radius: 24px;
   background:
-    linear-gradient(180deg, transparent 0 24%, rgba(30, 138, 102, 0.08) 24% 25%, transparent 25% 49%, rgba(30, 138, 102, 0.08) 49% 50%, transparent 50% 74%, rgba(30, 138, 102, 0.08) 74% 75%, transparent 75%),
     rgba(244, 250, 246, 0.6);
 }
 
@@ -5799,7 +5796,6 @@ textarea::placeholder {
 .daily-chart,
 .mobile-home-chart {
   background:
-    linear-gradient(180deg, transparent 0 24%, rgba(111, 224, 190, 0.12) 24% 25%, transparent 25% 49%, rgba(111, 224, 190, 0.12) 49% 50%, transparent 50% 74%, rgba(111, 224, 190, 0.12) 74% 75%, transparent 75%),
     var(--pam-surface-tint);
 }
 
