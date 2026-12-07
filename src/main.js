@@ -4346,7 +4346,7 @@ function renderSampleDataBar() {
     <div class="sample-data-bar" role="note">
       <p><strong>Sample numbers.</strong> This dashboard is a demo so you can try PAM. None of it is your real money.</p>
       <div class="sample-data-bar-actions">
-        <button class="button button-primary" type="button" data-connect-sandbox ${state.plaidBusy ? "disabled" : ""}>${state.plaidBusy ? "Connecting..." : "Connect accounts"}</button>
+        <button class="button button-secondary" type="button" data-connect-sandbox ${state.plaidBusy ? "disabled" : ""}>${state.plaidBusy ? "Connecting..." : "Connect accounts"}</button>
         <button type="button" class="sample-data-manual-link" data-open-view="account">or enter numbers manually</button>
       </div>
     </div>
@@ -4703,8 +4703,7 @@ function renderDailyDashboardHome() {
   return `
     <section class="daily-home-shell mobile-screen mobile-screen-home" id="daily-home">
       <aside class="daily-column daily-advisor-card">
-        <div>
-          <div class="panel-kicker">Today</div>
+        <div class="daily-greeting">
           <h2>Hi ${escapeHtml(ui.firstName || "there")}</h2>
           <p>Here’s what changed in your money.</p>
         </div>
@@ -4740,22 +4739,22 @@ function renderDailyDashboardHome() {
           <summary>Readiness</summary>
           <div class="daily-context-body">${renderReadinessList(readinessChecks)}</div>
         </details>
-        <details class="daily-context-section">
-          <summary>Recent decisions</summary>
-          <div class="daily-context-body">${renderDecisionMemoryList(recentDecisions, "history")}</div>
-        </details>
-        <details class="daily-context-section">
-          <summary>Saved scenarios</summary>
-          <div class="daily-context-body">${renderDecisionMemoryList(savedScenarios, "saved", "Save scenarios from a result to compare later.")}</div>
-        </details>
+        ${recentDecisions.length || savedScenarios.length ? `
+          <details class="daily-context-section">
+            <summary>Your decisions</summary>
+            <div class="daily-context-body">
+              ${recentDecisions.length ? renderDecisionMemoryList(recentDecisions, "history") : ""}
+              ${savedScenarios.length ? `<h3 class="daily-subhead">Saved</h3>${renderDecisionMemoryList(savedScenarios, "saved")}` : ""}
+            </div>
+          </details>
+        ` : ""}
       </aside>
 
       <div class="daily-action-column">
         ${renderDecisionPanel()}
         ${renderResult()}
         ${state.plaidBusy ? `<div class="dashboard-refreshing-banner" role="status" aria-live="polite"><span class="plaid-spinner" aria-hidden="true"></span> Refreshing your connected data…</div>` : ""}
-        ${state.userValues?.completed ? `${renderFinishProfileCard() || renderDeepDiveCard() || renderPasskeyNudge()}` : `<button class="nudge-row" type="button" data-open-view="values"><span><strong>Two minutes</strong> of setup so answers fit your goals, not generic advice.</span><span class="nudge-go" aria-hidden="true">Set up →</span></button>`}
-        ${renderInsightCards()}
+        ${(state.userValues?.completed ? renderFinishProfileCard() || renderDeepDiveCard() || renderPasskeyNudge() : `<button class="nudge-row" type="button" data-open-view="values"><span><strong>Two minutes</strong> of setup so answers fit your goals, not generic advice.</span><span class="nudge-go" aria-hidden="true">Set up →</span></button>`) || renderInsightCards()}
         <div class="daily-main-card${dashboardFreshClass}${state.plaidBusy ? " dashboard-loading-overlay" : ""}">
         <div class="daily-networth-header">
           <div class="panel-kicker">Net worth ${renderDataSourceBadge()}</div>
@@ -5896,19 +5895,16 @@ function renderDecisionPanel() {
   return `
     <section class="foresee-panel decision-panel mobile-screen mobile-screen-ask" id="decision-input">
       <div class="decision-advisor-intro">
-        <div>
-          <div class="panel-kicker">Decision simulator</div>
-          <h2>Ask a financial question</h2>
-          <p>One decision at a time, run against your numbers.</p>
-        </div>
+        <h2>Ask PAM</h2>
       </div>
       <div class="ask-pam-card decision-ask-card">
         <form class="foresee-question-form ask-pam-mini-form decision-question-form" data-question-form>
-          <textarea id="pam-question" name="question" rows="2" aria-label="Ask a financial question" placeholder="Ask anything about a money decision…">${escapeHtml(state.question)}</textarea>
-          <button class="button button-primary" type="submit" ${state.decisionBusy ? "disabled" : ""}>${state.decisionBusy ? "Analyzing..." : "Analyze"}</button>
+          <textarea id="pam-question" name="question" rows="2" aria-label="Ask a financial question" placeholder="A money decision you're weighing, like “Can I afford a $1,800 apartment?”">${escapeHtml(state.question)}</textarea>
+          <button class="button button-primary" type="submit" ${state.decisionBusy ? "disabled" : ""}>${state.decisionBusy ? "Thinking..." : "Ask"}</button>
         </form>
-        <div class="quick-question-row decision-prompt-stack">
-          ${prompts.map((prompt) => `<button type="button" data-question-example="${escapeHtml(prompt)}">${escapeHtml(prompt)}</button>`).join("")}
+        <div class="decision-try-row">
+          <span>Try</span>
+          ${prompts.map((prompt) => `<button type="button" class="decision-try-chip" data-question-example="${escapeHtml(prompt)}">${escapeHtml(prompt)}</button>`).join("")}
         </div>
         ${state.inputWarning ? `<p class="input-warning">${escapeHtml(state.inputWarning)}</p>` : ""}
         <details class="decision-builder-toggle">
