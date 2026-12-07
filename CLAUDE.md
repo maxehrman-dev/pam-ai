@@ -42,6 +42,7 @@ Important files:
 - `server.js` - local Node server.
 - `api/*.js` - Vercel API routes.
 - `api/_lib/*.js` - shared backend helpers.
+- Vercel Hobby allows at most 12 functions (every `api/**/*.js` outside `api/_lib/`), and there are 12 now. A 13th fails the deploy after the build. Add new routes as a branch of an existing function, with the logic in `api/_lib/`.
 - `supabase/schema.sql` - database schema.
 - `tests/*.test.mjs` - Node test suite.
 - `vercel.json` - routes, headers, cron, function config.
@@ -92,7 +93,7 @@ Always keep GitHub and Vercel in sync after meaningful changes unless the user e
 
 The private-beta gate is ON by default until launch. Turn it off from Admin → Controls, or with `PAM_LAUNCH_GATE=off` in Vercel. No deploy needed to flip it; it reaches the browser through `/api/integrations/status` (`clientConfig.launchGate`), and the browser treats a missing or failed config as locked.
 
-Founding reservations: the waitlist offers "Reserve the founding price" ($7.99/mo, card saved, first charge on the launch date set in Admin → Controls) or "Just remind me" (free, $11.99/mo after launch). Stripe Checkout starts the subscription in a trial that ends on launch day (`api/integrations/reserve.js`, `api/_lib/reservations.js`); the waitlist row's `source` becomes `founding_reserved`. The Stripe webhook must listen to `checkout.session.completed`, `customer.subscription.trial_will_end` and `customer.subscription.deleted`. Pricing and costs: `docs/PRICING.md`.
+Founding reservations: the waitlist offers "Reserve the founding price" ($7.99/mo, card saved, first charge on the launch date set in Admin → Controls) or "Just remind me" (free, $11.99/mo after launch). Stripe Checkout starts the subscription in a trial that ends on launch day (`api/_lib/reserveRoute.js`, served by `api/integrations/checkout.js` when the body has `reserve: true`; `api/_lib/reservations.js`); the waitlist row's `source` becomes `founding_reserved`. The Stripe webhook must listen to `checkout.session.completed`, `customer.subscription.trial_will_end` and `customer.subscription.deleted`. Pricing and costs: `docs/PRICING.md`.
 
 When it's on, visitors see the marketing page in waitlist mode: a "Private beta" pill, "Join the waitlist", and "Have an invite code?" (a dialog that checks the code via `api/account/session.js`). Members always get through: anyone signed in, or any device unlocked by a code (30 days, stored locally). "Sign in" opens the real sign-in.
 

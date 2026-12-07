@@ -7315,10 +7315,10 @@ function wireInteractions() {
       state.waitlistBusy = true;
       state.waitlistMessage = "";
       render();
-      const { payload, error } = await requestJson("/api/integrations/reserve", {
+      const { payload, error } = await requestJson("/api/integrations/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ emailAddress, fullName, age: ageRaw ? Number(ageRaw) : null, stage, goal, agree: true })
+        body: JSON.stringify({ reserve: true, emailAddress, fullName, age: ageRaw ? Number(ageRaw) : null, stage, goal, agree: true })
       });
       if (error || !payload?.ok || !payload.url) {
         state.waitlistBusy = false;

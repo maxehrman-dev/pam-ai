@@ -1,12 +1,14 @@
 // Founding reservation from the waitlist: joins the waitlist, then opens a
 // Stripe Checkout that saves the card and starts the subscription in a free
 // trial ending on the launch date (set in /admin). Nothing is charged today.
-const { reportServerError, withErrorReporting } = require("../_lib/observability.js");
-const { sendJson, sendMethodNotAllowed } = require("../_lib/http.js");
-const { assertServiceEnabled, checkRateLimit, validatePayload } = require("../_lib/security.js");
-const { loadRuntimeSettings } = require("../_lib/runtimeSettings.js");
-const { findWaitlistEntry, hasSupabaseConfig, upsertWaitlistEntry } = require("../_lib/supabase.js");
-const { RESERVED_SOURCE, buildReservationCheckout, hasReservationBilling, reservationWindow } = require("../_lib/reservations.js");
+// Served by api/integrations/checkout.js when the body has `reserve: true`:
+// the Hobby plan allows 12 functions, so this doesn't get its own.
+const { reportServerError } = require("./observability.js");
+const { sendJson } = require("./http.js");
+const { assertServiceEnabled, checkRateLimit, validatePayload } = require("./security.js");
+const { loadRuntimeSettings } = require("./runtimeSettings.js");
+const { findWaitlistEntry, hasSupabaseConfig, upsertWaitlistEntry } = require("./supabase.js");
+const { RESERVED_SOURCE, buildReservationCheckout, hasReservationBilling, reservationWindow } = require("./reservations.js");
 
 const reserveSchema = {
   properties: {
@@ -15,7 +17,8 @@ const reserveSchema = {
     age: { type: "integer", minimum: 13, maximum: 120, allowNull: true },
     stage: { type: "string", maxLength: 80 },
     goal: { type: "string", maxLength: 220 },
-    agree: { type: "boolean" }
+    agree: { type: "boolean" },
+    reserve: { type: "boolean" }
   },
   required: ["emailAddress", "agree"]
 };
@@ -36,8 +39,7 @@ async function stripePost(path, body, idempotencyKey) {
   return data;
 }
 
-const __pamRouteHandler = async (req, res) => {
-  if (req.method !== "POST") return sendMethodNotAllowed(res);
+async function handleReservation(req, res) {
   if (!hasReservationBilling()) {
     return sendJson(res, 503, { ok: false, error: "Reservations aren't open yet. Join the waitlist and we'll tell you when they are." });
   }
@@ -87,9 +89,9 @@ const __pamRouteHandler = async (req, res) => {
     }), idempotencyKey);
     return sendJson(res, 200, { ok: true, url: session.url });
   } catch (error) {
-    await reportServerError(error, { route: "integrations/reserve", method: "POST", statusCode: 500 });
+    await reportServerError(error, { route: "integrations/checkout:reserve", method: "POST", statusCode: 500 });
     return sendJson(res, 500, { ok: false, error: "Couldn't open checkout. Try again in a moment." });
   }
-};
+}
 
-module.exports = withErrorReporting("integrations/reserve", __pamRouteHandler);
+module.exports = { handleReservation };

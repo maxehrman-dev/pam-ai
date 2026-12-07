@@ -61,9 +61,9 @@ async function reserve(body, { launchDate = isoInDays(30), existingSource = null
     return new Response(JSON.stringify(data), { status: 200, headers: { "content-type": "application/json" } });
   };
   try {
-    const handler = freshRequire("api/integrations/reserve.js");
+    const handler = freshRequire("api/integrations/checkout.js");
     const res = mockRes();
-    await handler({ method: "POST", url: "/api/integrations/reserve", query: {}, body, headers: { "x-forwarded-for": `198.51.100.${Math.floor(Math.random() * 200) + 1}` } }, res);
+    await handler({ method: "POST", url: "/api/integrations/checkout", query: {}, body: { reserve: true, ...body }, headers: { "x-forwarded-for": `198.51.100.${Math.floor(Math.random() * 200) + 1}` } }, res);
     return { status: res.statusCode, payload: JSON.parse(res.body || "{}"), calls };
   } finally {
     global.fetch = realFetch;

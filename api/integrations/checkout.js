@@ -3,6 +3,7 @@ const { reportServerError, withErrorReporting } = require("../_lib/observability
 const { sendJson, sendMethodNotAllowed } = require("../_lib/http.js");
 const { assertServiceEnabled, checkRateLimit, validatePayload } = require("../_lib/security.js");
 const { findSubscriptionByClerkUserId, hasSupabaseConfig } = require("../_lib/supabase.js");
+const { handleReservation } = require("../_lib/reserveRoute.js");
 
 // Stripe statuses where the user is (or is about to be) billed.
 const ACTIVE_STATUSES = new Set(["active", "trialing", "past_due"]);
@@ -41,6 +42,9 @@ const checkoutSchema = {
 
 const __pamRouteHandler = async (req, res) => {
   if (req.method !== "POST") return sendMethodNotAllowed(res);
+
+  // Founding reservation from the waitlist (no account needed).
+  if (req.body && req.body.reserve === true) return handleReservation(req, res);
 
   if (!hasStripeConfig()) {
     return sendJson(res, 503, { ok: false, error: "Billing is not configured yet." });
