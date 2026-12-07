@@ -225,7 +225,7 @@ function renderOverview() {
     ["Waitlist", stats.totals.waitlist, "people"],
     ["Decisions run", stats.totals.decisionsRun, "all time"],
     ["Saved profiles", stats.totals.accounts ?? "n/a", "accounts"],
-    ["Partner requests", stats.totals.partnerRequests, "open the Partners tab"]
+    ["Founding reservations", stats.totals.foundingReservations ?? 0, data.settings?.launchDate ? `charged ${formatDate(`${data.settings.launchDate}T17:00:00Z`)}` : "set a launch date in Controls"]
   ]) {
     kpis.appendChild(el("div", { className: "admin-kpi" }, [el("span", { text: label }), el("strong", { text: value }), el("small", { text: note })]));
   }
@@ -283,6 +283,7 @@ function renderPeople() {
       const isPartner = Boolean(PARTNER_STAGES[person.stage]);
       if (state.filter === "people" && isPartner) return false;
       if (state.filter === "partners" && !isPartner) return false;
+      if (state.filter === "reserved" && person.source !== "founding_reserved") return false;
       return !query || [person.email, person.name, person.stage, person.goal].join(" ").toLowerCase().includes(query);
     });
     count.textContent = `${rows.length} ${rows.length === 1 ? "person" : "people"}`;
@@ -317,7 +318,10 @@ function renderPeople() {
       ]);
       list.appendChild(el("div", { className: "admin-row", attrs: { role: "row" } }, [
         el("span", { className: "admin-person", attrs: { role: "cell" } }, [el("strong", { text: person.name || person.email.split("@")[0] }), el("small", { text: person.email })]),
-        el("span", { attrs: { role: "cell" } }, [person.stage ? chip(PARTNER_STAGES[person.stage] || person.stage, PARTNER_STAGES[person.stage] ? "partner" : "neutral") : el("small", { text: "Not given" })]),
+        el("span", { className: "admin-chips", attrs: { role: "cell" } }, [
+          person.source === "founding_reserved" ? chip("Reserved", "ok") : person.source === "founding_canceled" ? chip("Canceled reservation", "off") : null,
+          person.stage ? chip(PARTNER_STAGES[person.stage] || person.stage, PARTNER_STAGES[person.stage] ? "partner" : "neutral") : el("small", { text: "Not given" })
+        ]),
         el("span", { className: "admin-goal", text: person.goal || "", attrs: { role: "cell" } }),
         el("span", { className: "admin-date", text: formatDate(person.joined), attrs: { role: "cell" } }),
         actions
@@ -330,7 +334,7 @@ function renderPeople() {
   wrap.append(
     el("div", { className: "admin-toolbar" }, [
       search,
-      segmented([["people", "Waitlist"], ["partners", "Partner requests"], ["all", "Everyone"]], state.filter, (value) => { state.filter = value; draw(); }, "Filter people"),
+      segmented([["people", "Waitlist"], ["reserved", "Reserved"], ["partners", "Partner requests"], ["all", "Everyone"]], state.filter, (value) => { state.filter = value; draw(); }, "Filter people"),
       count
     ]),
     platter("", "", list, "admin-platter-flush")
@@ -431,6 +435,7 @@ function describeSettings(settings) {
   if (settings.disablePlaid) parts.push("bank connections paused");
   if (settings.disableEmail) parts.push("emails paused");
   parts.push(settings.announcement ? `Banner: "${settings.announcement}"` : "No banner");
+  if (settings.launchDate) parts.push(`Launch ${settings.launchDate}`);
   if (Array.isArray(settings.inviteCodes)) parts.push(`${settings.inviteCodes.length} invite code${settings.inviteCodes.length === 1 ? "" : "s"}`);
   return parts.join(" · ");
 }
@@ -487,8 +492,40 @@ function renderControls() {
   };
   drawCodes();
 
+  const launchInput = el("input", { className: "admin-input", attrs: { type: "date", name: "launchDate", "aria-label": "Launch date" } });
+  launchInput.value = settings.launchDate || "";
+  const launchNote = el("small", { className: "admin-note" });
+  const drawLaunchNote = () => {
+    const value = launchInput.value;
+    if (!value) {
+      launchNote.textContent = "No date yet: the waitlist only offers \"remind me\". Set one to open founding reservations.";
+      return;
+    }
+    const days = Math.round((Date.parse(`${value}T17:00:00Z`) - Date.now()) / (24 * 60 * 60 * 1000));
+    launchNote.textContent = days < 3
+      ? "Reservations need a date at least 3 days out."
+      : `Founding reservations are charged at noon Eastern that day, ${days} days from now. Saving applies it to new reservations; use the button to move existing ones.`;
+  };
+  launchInput.addEventListener("input", drawLaunchNote);
+  drawLaunchNote();
   const saveMessage = el("p", { className: "admin-status", attrs: { role: "status" } });
   formNode.append(
+    platter("Launch date", "The day PAM opens and founding members are first charged.", el("div", { className: "admin-stack admin-stack-tight" }, [
+      launchInput,
+      launchNote,
+      el("div", { className: "admin-inline" }, [button("Move existing reservations to this date", async (event) => {
+        const target = event.currentTarget;
+        if (!launchInput.value) {
+          notify("Pick a date first.");
+          return;
+        }
+        if (!window.confirm(`Move every founding reservation's first charge to ${launchInput.value}?`)) return;
+        target.disabled = true;
+        const { response, payload } = await api(ENDPOINT, { method: "POST", body: JSON.stringify({ action: "move_reservations", launchDate: launchInput.value }) });
+        target.disabled = false;
+        notify(response.ok && payload.ok ? `Moved ${payload.moved} reservation${payload.moved === 1 ? "" : "s"}. Save to use this date for new ones too.` : payload.error || "Couldn't move reservations.");
+      }, { small: true })])
+    ])),
     grid([
       platter("Private beta gate", "Who can get past the homepage.", gate),
       platter("Pause services", "Protects costs. Vercel switches still win if they're on.", switches)
@@ -519,7 +556,8 @@ function renderControls() {
       disablePlaid: values.get("disablePlaid") === "on",
       disableEmail: values.get("disableEmail") === "on",
       announcement: String(values.get("announcement") || ""),
-      inviteCodes: draft.inviteCodes
+      inviteCodes: draft.inviteCodes,
+      launchDate: String(values.get("launchDate") || "")
     };
     saveMessage.textContent = "Saving...";
     const { response, payload } = await api(ENDPOINT, { method: "POST", body: JSON.stringify({ action: "update_settings", settings: settingsPatch }) });

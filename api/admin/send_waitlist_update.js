@@ -6,6 +6,7 @@ const { checkRateLimit, validatePayload } = require("../_lib/security.js");
 const { buildAdminStats } = require("../_lib/adminStats.js");
 const { listSettingsHistory, loadRuntimeSettings, saveRuntimeSettings } = require("../_lib/runtimeSettings.js");
 const { insertTelemetryEvent } = require("../_lib/supabase.js");
+const { getLaunchTimestamp } = require("../_lib/reservations.js");
 const { envFlagEnabled } = require("../_lib/security.js");
 
 const broadcastSchema = {
@@ -245,6 +246,52 @@ async function adminTableWrite(path, method) {
 
 const PARTNER_STATUSES = ["new", "contacted", "accepted", "declined"];
 
+// Moving launch day: every founding reservation still in its pre-launch
+// trial gets the new first-charge date, so nobody is charged before launch.
+async function stripeRequest(path, { method = "GET", body = null } = {}) {
+  const response = await fetch(`https://api.stripe.com/v1${path}`, {
+    method,
+    signal: AbortSignal.timeout(10000),
+    headers: {
+      Authorization: `Bearer ${String(process.env.STRIPE_SECRET_KEY || "").trim()}`,
+      ...(body ? { "Content-Type": "application/x-www-form-urlencoded" } : {})
+    },
+    body: body ? new URLSearchParams(body).toString() : undefined
+  });
+  const data = await response.json();
+  if (data.error) throw new Error(data.error.message);
+  return data;
+}
+
+async function moveReservations(launchDate) {
+  const launchTs = getLaunchTimestamp(launchDate);
+  if (!launchTs || launchTs * 1000 - Date.now() < 3 * 24 * 60 * 60 * 1000) {
+    const error = new Error("Pick a launch date at least 3 days out.");
+    error.statusCode = 400;
+    throw error;
+  }
+  if (!String(process.env.STRIPE_SECRET_KEY || "").trim()) {
+    const error = new Error("Stripe isn't set up.");
+    error.statusCode = 503;
+    throw error;
+  }
+  const query = encodeURIComponent("status:'trialing' AND metadata['reservation']:'true'");
+  let page = "";
+  let moved = 0;
+  for (let round = 0; round < 20; round += 1) {
+    const result = await stripeRequest(`/subscriptions/search?limit=100&query=${query}${page ? `&page=${encodeURIComponent(page)}` : ""}`);
+    for (const subscription of result.data || []) {
+      if (Number(subscription.trial_end) === launchTs) continue;
+      await stripeRequest(`/subscriptions/${encodeURIComponent(subscription.id)}`, { method: "POST", body: { trial_end: String(launchTs), proration_behavior: "none" } });
+      moved += 1;
+    }
+    if (!result.has_more || !result.next_page) break;
+    page = result.next_page;
+  }
+  await insertTelemetryEvent({ eventType: "admin", eventName: "reservations_moved", page: "/admin", properties: { launchDate, moved } });
+  return moved;
+}
+
 // Partner follow-up status lives in append-only admin events (no schema
 // change); the latest event per email wins.
 async function readPartnerStatuses() {
@@ -325,7 +372,7 @@ function getEnvironmentChecks() {
       email: envFlagEnabled("PAM_DISABLE_EMAIL") || envFlagEnabled("DISABLE_EMAIL"),
       billing: envFlagEnabled("PAM_DISABLE_BILLING")
     },
-    launchGateEnv: envFlagEnabled("PAM_LAUNCH_GATE"),
+    launchGateEnv: !["0", "false", "no", "off"].includes(String(process.env.PAM_LAUNCH_GATE || "").trim().toLowerCase()),
     setup: {
       mailingAddress: isSet("PAM_MAILING_ADDRESS"),
       inviteCodes: isSet("DEMO_ACCESS_CODE"),
@@ -369,7 +416,7 @@ async function handleAdminStats(req, res) {
   }
   const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
   const [waitlist, events, runs, feedbackDesc, accountCount] = await Promise.all([
-    readAdminTable("pam_waitlist?select=age,stage,goal,created_at&order=created_at.asc&limit=10000"),
+    readAdminTable("pam_waitlist?select=age,stage,goal,source,created_at&order=created_at.asc&limit=10000"),
     readAdminTable(`pam_events?select=id,event_name,session_id,created_at&created_at=gte.${encodeURIComponent(since)}&limit=20000`),
     readAdminTable("pam_scenario_runs?select=question,created_at&order=created_at.desc&limit=5000"),
     readAdminTable("pam_feedback?select=rating,message,page,created_at&order=created_at.desc&limit=8"),
@@ -416,6 +463,11 @@ const __pamRouteHandler = async (req, res) => {
     assertAdmin(req);
     if (req.body?.action === "delete_person" || req.body?.action === "set_partner_status") {
       return await handlePersonAction(req, res);
+    }
+    if (req.body?.action === "move_reservations") {
+      if (!checkRateLimit(req, res, { routeKey: "admin:move-reservations", userKey: "admin", ipLimit: { windowMs: 60 * 1000, max: 3 } })) return;
+      const moved = await moveReservations(String(req.body.launchDate || ""));
+      return sendJson(res, 200, { ok: true, moved });
     }
     if (req.body?.action === "update_settings") {
       const update = validatePayload(req.body, settingsSchema, "request body");

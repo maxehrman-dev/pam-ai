@@ -241,7 +241,7 @@ test("account passwords are hashed at rest and never persisted in plaintext", as
   });
 });
 
-test("the launch gate is off unless PAM_LAUNCH_GATE is set, and a wrong invite code gets a helpful 401", async () => {
+test("the launch gate is on unless PAM_LAUNCH_GATE turns it off, and a wrong invite code gets a helpful 401", async () => {
   const statusPath = accountSessionModulePath.replace(/account[\\/]session\.js$/, "integrations/status.js");
   const original = process.env.PAM_LAUNCH_GATE;
   const readGate = async () => {
@@ -253,9 +253,9 @@ test("the launch gate is off unless PAM_LAUNCH_GATE is set, and a wrong invite c
   };
   try {
     delete process.env.PAM_LAUNCH_GATE;
-    assert.equal(await readGate(), false);
-    process.env.PAM_LAUNCH_GATE = "on";
     assert.equal(await readGate(), true);
+    process.env.PAM_LAUNCH_GATE = "off";
+    assert.equal(await readGate(), false);
   } finally {
     if (original === undefined) delete process.env.PAM_LAUNCH_GATE;
     else process.env.PAM_LAUNCH_GATE = original;

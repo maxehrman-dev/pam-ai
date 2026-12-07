@@ -187,7 +187,11 @@ async function boot() {
     initSentry(config.sentryDsn);
     // Paywall enforcement flag (server env PAM_REQUIRE_SUBSCRIPTION) — read by main.js.
     window.__pamRequireSubscription = Boolean(config.requireSubscription);
-    window.__pamLaunchGate = Boolean(config.launchGate);
+    // Locked unless the server says otherwise, so a slow or failed config
+    // load never opens the app by accident.
+    window.__pamLaunchGate = config.launchGate !== false;
+    window.__pamLaunchDate = String(config.launchDate || "");
+    window.__pamReservationsOpen = Boolean(config.reservationsOpen);
     window.__pamAnnouncement = String(config.announcement || "").slice(0, 160);
     window.__pamFoundingClaimed = Number(config.foundingClaimed || 0);
     await initClerk(config.clerkPublishableKey);

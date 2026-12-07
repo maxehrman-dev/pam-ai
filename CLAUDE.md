@@ -90,7 +90,9 @@ Always keep GitHub and Vercel in sync after meaningful changes unless the user e
 
 ## Access / Launch Gate
 
-The private-beta gate is switched by the `PAM_LAUNCH_GATE` env var in Vercel (`on`/`true` = gated, unset = open). No deploy needed to flip it; it reaches the browser through `/api/integrations/status` (`clientConfig.launchGate`).
+The private-beta gate is ON by default until launch. Turn it off from Admin → Controls, or with `PAM_LAUNCH_GATE=off` in Vercel. No deploy needed to flip it; it reaches the browser through `/api/integrations/status` (`clientConfig.launchGate`), and the browser treats a missing or failed config as locked.
+
+Founding reservations: the waitlist offers "Reserve the founding price" ($7.99/mo, card saved, first charge on the launch date set in Admin → Controls) or "Just remind me" (free, $11.99/mo after launch). Stripe Checkout starts the subscription in a trial that ends on launch day (`api/integrations/reserve.js`, `api/_lib/reservations.js`); the waitlist row's `source` becomes `founding_reserved`. The Stripe webhook must listen to `checkout.session.completed`, `customer.subscription.trial_will_end` and `customer.subscription.deleted`. Pricing and costs: `docs/PRICING.md`.
 
 When it's on, visitors see the marketing page in waitlist mode: a "Private beta" pill, "Join the waitlist", and "Have an invite code?" (a dialog that checks the code via `api/account/session.js`). Members always get through: anyone signed in, or any device unlocked by a code (30 days, stored locally). "Sign in" opens the real sign-in.
 
@@ -380,7 +382,7 @@ git diff --check
 Current expected test count:
 
 ```text
-141 passing tests
+146 passing tests
 ```
 
 Known harmless warning:

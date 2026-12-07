@@ -8524,3 +8524,41 @@ textarea::placeholder {
 .invite-code-link {
   color: var(--accent-text);
 }
+
+/* Waitlist: reserve the founding price, or just get reminded. */
+.waitlist-plans { display: grid; gap: 10px; margin: 4px 0 0; padding: 0; border: 0; }
+.waitlist-plans legend { margin-bottom: 8px; padding: 0; font-weight: 700; color: var(--ink-4); }
+.waitlist-plan {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1.5px solid var(--pam-border);
+  background: var(--pam-surface-strong);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.waitlist-plan.is-selected { border-color: var(--accent-text); background: var(--accent-tint); }
+.waitlist-plan input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--accent-text); flex: none; }
+.waitlist-plan-body { display: grid; gap: 3px; }
+.waitlist-plan-body strong { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink-5); }
+.waitlist-plan-body > small { color: var(--ink-3); line-height: 1.45; }
+.waitlist-plan-price { font-size: 1.35rem; font-weight: 800; color: var(--ink-5); font-variant-numeric: tabular-nums; }
+.waitlist-plan-price small { font-size: 0.8rem; font-weight: 600; color: var(--ink-2); }
+.waitlist-plan-tag {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-style: normal;
+  font-weight: 800;
+  color: var(--accent-on);
+  background: var(--accent-4);
+}
+.waitlist-consent { display: flex; gap: 10px; align-items: flex-start; font-size: 0.88rem; line-height: 1.45; color: var(--ink-3); }
+.waitlist-consent input { margin-top: 2px; width: 18px; height: 18px; accent-color: var(--accent-text); flex: none; }
+.profile-form .waitlist-plan,
+.profile-form .waitlist-consent { display: flex; grid-template-columns: none; }
+.profile-form .waitlist-plan input,
+.profile-form .waitlist-consent input { width: 18px; min-height: 0; height: 18px; padding: 0; margin: 3px 0 0; border: 0; box-shadow: none; }

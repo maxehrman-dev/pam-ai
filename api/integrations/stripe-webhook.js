@@ -1,6 +1,9 @@
 const { sendJson } = require("../_lib/http.js");
 const { withErrorReporting } = require("../_lib/observability.js");
-const { hasSupabaseConfig, upsertSubscription } = require("../_lib/supabase.js");
+const { hasSupabaseConfig, insertTelemetryEvent, setWaitlistSource, upsertSubscription } = require("../_lib/supabase.js");
+const { sendReservationConfirmation, sendReservationReminder } = require("../_lib/email.js");
+const { CANCELED_SOURCE, FOUNDING_PRICE_LABEL, RESERVED_SOURCE, formatLaunchDate, getLaunchTimestamp } = require("../_lib/reservations.js");
+const { loadRuntimeSettings } = require("../_lib/runtimeSettings.js");
 
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || "";
 const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET || "";
@@ -64,7 +67,48 @@ function readRawBody(req) {
   });
 }
 
+// Founding reservations come from the waitlist, without a PAM account. The
+// waitlist row records the state; emails confirm and remind before launch.
+function reservationEmail(object) {
+  return String(object?.metadata?.email || object?.customer_details?.email || object?.customer_email || "").trim().toLowerCase();
+}
+
+async function handleReservationCompleted(session) {
+  const email = reservationEmail(session);
+  if (!email) return;
+  if (hasSupabaseConfig()) {
+    await setWaitlistSource(email, RESERVED_SOURCE).catch(() => null);
+    await insertTelemetryEvent({ eventType: "billing", eventName: "founding_reserved", page: "/waitlist", properties: { subscriptionId: session.subscription || "" } }).catch(() => null);
+  }
+  const settings = await loadRuntimeSettings().catch(() => ({}));
+  const launchTs = getLaunchTimestamp(settings.launchDate);
+  await sendReservationConfirmation({
+    emailAddress: email,
+    launchDateLabel: launchTs ? formatLaunchDate(launchTs) : "launch day",
+    priceLabel: FOUNDING_PRICE_LABEL
+  }).catch(() => null);
+}
+
+async function handleReservationTrialEnding(subscription) {
+  const email = reservationEmail(subscription);
+  if (!email || !subscription.trial_end) return;
+  await sendReservationReminder({
+    emailAddress: email,
+    launchDateLabel: formatLaunchDate(Number(subscription.trial_end)),
+    priceLabel: FOUNDING_PRICE_LABEL
+  }).catch(() => null);
+}
+
+async function handleReservationCanceled(subscription) {
+  const email = reservationEmail(subscription);
+  if (!email || !hasSupabaseConfig()) return;
+  await setWaitlistSource(email, CANCELED_SOURCE).catch(() => null);
+}
+
+const isReservation = (object) => object?.metadata?.reservation === "true";
+
 async function handleCheckoutCompleted(session) {
+  if (isReservation(session)) return handleReservationCompleted(session);
   const clerkUserId = session.client_reference_id || session.metadata?.clerkUserId;
   if (!clerkUserId) return;
 
@@ -154,7 +198,11 @@ async function stripeWebhookHandler(req, res) {
         await handleSubscriptionUpdated(event.data.object);
         break;
       case "customer.subscription.deleted":
+        if (isReservation(event.data.object)) await handleReservationCanceled(event.data.object);
         await handleSubscriptionDeleted(event.data.object);
+        break;
+      case "customer.subscription.trial_will_end":
+        if (isReservation(event.data.object)) await handleReservationTrialEnding(event.data.object);
         break;
       case "invoice.payment_failed":
         // Log but don't block — subscription status will update via subscription.updated

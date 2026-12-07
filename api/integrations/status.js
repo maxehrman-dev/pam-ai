@@ -6,6 +6,12 @@ const { sendJson, sendMethodNotAllowed } = require("../_lib/http.js");
 const { checkRateLimit, envFlagEnabled } = require("../_lib/security.js");
 const { checkSupabaseConnection } = require("../_lib/supabase.js");
 const { loadRuntimeSettings } = require("../_lib/runtimeSettings.js");
+const { hasReservationBilling, reservationWindow } = require("../_lib/reservations.js");
+
+// "off", "false", "0" or "no" turns a default-on switch off.
+function envFlagOff(name) {
+  return ["0", "false", "no", "off"].includes(String(process.env[name] || "").trim().toLowerCase());
+}
 
 const __pamRouteHandler = async (req, res) => {
   if (req.method !== "GET") {
@@ -49,7 +55,10 @@ const __pamRouteHandler = async (req, res) => {
     },
     clientConfig: {
       requireSubscription: envFlagEnabled("PAM_REQUIRE_SUBSCRIPTION"),
-      launchGate: typeof runtime.launchGate === "boolean" ? runtime.launchGate : envFlagEnabled("PAM_LAUNCH_GATE"),
+      // Locked until launch: the gate is on unless admin or Vercel turns it off.
+      launchGate: typeof runtime.launchGate === "boolean" ? runtime.launchGate : !envFlagOff("PAM_LAUNCH_GATE"),
+      launchDate: runtime.launchDate || "",
+      reservationsOpen: hasReservationBilling() && reservationWindow(runtime.launchDate).open,
       announcement: runtime.announcement || "",
       foundingClaimed: Number.parseInt(process.env.PAM_FOUNDING_CLAIMED || "0", 10) || 0,
       sentryDsn: process.env.SENTRY_DSN || "",

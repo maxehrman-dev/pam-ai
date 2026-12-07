@@ -3778,7 +3778,7 @@ function renderPaywallScreen() {
         </div>
         <div class="paywall-price-card">
           <div class="paywall-price"><strong>$7.99</strong><span>/month</span></div>
-          <p>Founding price, locked for life. $9.99 after launch. Cancel anytime.</p>
+          <p>Founding price, locked for life. $11.99 after launch. Cancel anytime.</p>
           ${Number(window.__pamFoundingClaimed || 0) >= 15 ? `<p class="paywall-founding-count">${Math.min(Number(window.__pamFoundingClaimed), 100)} of 100 founding spots claimed</p>` : ""}
         </div>
         <button class="button button-primary marketing-btn-lg paywall-cta" type="button" data-checkout="monthly">Unlock PAM →</button>
@@ -4224,7 +4224,7 @@ function renderAuthPage() {
             <h1>Set up PAM in about two minutes.</h1>
             <p class="auth-value-sub">Set up your profile and try sample data free. You only pay when you connect real money and start modeling decisions.</p>
             <ul class="auth-value-list">
-              <li><strong>$7.99/mo founding price</strong>, locked for life ($9.99 after launch). Cancel anytime.</li>
+              <li><strong>$7.99/mo founding price</strong>, locked for life ($11.99 after launch). Cancel anytime.</li>
               <li><strong>Free to start.</strong> Build your profile before you pay a cent.</li>
               <li><strong>Your data stays yours.</strong> Encrypted connection; never sold, never used to train models.</li>
             </ul>
@@ -5685,19 +5685,19 @@ function renderAccountSettingsPanel(baseline, account, isComplete) {
         <article class="settings-card settings-card-wide upgrade-card">
           <div>
             <span>PAM AI</span>
-            <strong>${isFoundingMember() ? "Founding member · $7.99/mo" : "Upgrade · $9.99/mo"}</strong>
+            <strong>${isFoundingMember() ? "Founding member · $7.99/mo" : "Upgrade · $11.99/mo"}</strong>
           </div>
           <p>Unlock unlimited decisions, Plaid account connections, and AI-powered guidance. Founding pricing locked in forever for early members.</p>
           <div class="settings-action-row">
             <button class="button button-primary" type="button" data-checkout="founding" ${state.checkoutBusy ? "disabled" : ""}>${state.checkoutBusy ? "Loading..." : "Get founding price · $7.99/mo"}</button>
-            <button class="button button-secondary" type="button" data-checkout="monthly" ${state.checkoutBusy ? "disabled" : ""}>${state.checkoutBusy ? "Loading..." : "Monthly · $9.99/mo"}</button>
+            <button class="button button-secondary" type="button" data-checkout="monthly" ${state.checkoutBusy ? "disabled" : ""}>${state.checkoutBusy ? "Loading..." : "Monthly · $11.99/mo"}</button>
           </div>
         </article>
         `) : `
         <article class="settings-card">
           <div>
             <span>Subscription</span>
-            <strong>${isFoundingMember() ? "Founding member · $7.99/mo" : "PAM AI · $9.99/mo"}</strong>
+            <strong>${isFoundingMember() ? "Founding member · $7.99/mo" : "PAM AI · $11.99/mo"}</strong>
           </div>
           <p>Status: ${escapeHtml(state.subscription.status)}${isFoundingMember() ? " · Founding pricing locked in." : ""}</p>
         </article>
@@ -5782,7 +5782,7 @@ function renderBaselinePanel() {
             <button class="button button-primary auth-clean-primary" type="button" data-clerk-signup>Start free →</button>
             <button class="auth-clean-link" type="button" data-clerk-signin>Already have an account? <strong>Sign in</strong></button>
           </div>
-          <p class="auth-clean-price">Then <strong>$7.99/mo</strong> for founding members ($9.99 after launch) · cancel anytime</p>
+          <p class="auth-clean-price">Then <strong>$7.99/mo</strong> for founding members ($11.99 after launch) · cancel anytime</p>
         `}
         <ul class="auth-clean-trust">
           <li>Read-only: PAM can't move money</li>
@@ -6259,7 +6259,8 @@ function renderWaitlistModal() {
         ${state.waitlistJoined ? "" : `
           <form class="profile-form" data-waitlist-form>
             ${renderWaitlistFields()}
-            <button class="button button-primary" type="submit" ${state.waitlistBusy ? "disabled" : ""}>${state.waitlistBusy ? "Saving your spot..." : "Save my spot"}</button>
+            ${renderWaitlistPlanChoice()}
+            <button class="button button-primary" type="submit" ${state.waitlistBusy ? "disabled" : ""}>${waitlistSubmitLabel(state.waitlistBusy)}</button>
           </form>
         `}
         <button class="button button-secondary" type="button" data-close-waitlist-button>Close</button>
@@ -6292,6 +6293,62 @@ function renderWaitlistFields() {
   `;
 }
 
+// Founding reservation vs free reminder. Shown only while reservations are
+// open (launch date set, Stripe ready); otherwise the waitlist is just a list.
+const FOUNDING_PRICE = "$7.99";
+const REGULAR_PRICE = "$11.99";
+
+function reservationsOpen() {
+  return Boolean(window.__pamReservationsOpen && window.__pamLaunchDate);
+}
+
+function formatLaunchDateLabel() {
+  const date = new Date(`${window.__pamLaunchDate}T17:00:00Z`);
+  return Number.isNaN(date.getTime()) ? "launch day" : date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/New_York" });
+}
+
+function getWaitlistPlan() {
+  return reservationsOpen() && state.waitlistPlan !== "remind" ? "reserve" : "remind";
+}
+
+function renderWaitlistPlanChoice() {
+  if (!reservationsOpen()) return "";
+  const plan = getWaitlistPlan();
+  const launch = formatLaunchDateLabel();
+  return `
+    <fieldset class="waitlist-plans">
+      <legend>How do you want to join?</legend>
+      <label class="waitlist-plan${plan === "reserve" ? " is-selected" : ""}">
+        <input type="radio" name="waitlistPlan" value="reserve" ${plan === "reserve" ? "checked" : ""} data-waitlist-plan />
+        <span class="waitlist-plan-body">
+          <strong>Reserve the founding price <em class="waitlist-plan-tag">Best value</em></strong>
+          <span class="waitlist-plan-price">${FOUNDING_PRICE}<small>/mo for as long as you stay</small></span>
+          <small>Card saved today. First charge on ${escapeHtml(launch)}. Cancel any time before and you pay nothing.</small>
+        </span>
+      </label>
+      <label class="waitlist-plan${plan === "remind" ? " is-selected" : ""}">
+        <input type="radio" name="waitlistPlan" value="remind" ${plan === "remind" ? "checked" : ""} data-waitlist-plan />
+        <span class="waitlist-plan-body">
+          <strong>Just remind me</strong>
+          <span class="waitlist-plan-price">Free<small> to join</small></span>
+          <small>We'll email you at launch. ${REGULAR_PRICE}/mo after that.</small>
+        </span>
+      </label>
+    </fieldset>
+    ${plan === "reserve" ? `
+      <label class="waitlist-consent">
+        <input type="checkbox" name="waitlistAgree" required />
+        <span>I agree to be charged ${FOUNDING_PRICE}/month starting ${escapeHtml(launch)} until I cancel.</span>
+      </label>
+    ` : ""}
+  `;
+}
+
+function waitlistSubmitLabel(busy) {
+  if (getWaitlistPlan() === "reserve") return busy ? "Opening secure checkout..." : "Reserve with card →";
+  return busy ? "Saving your spot..." : reservationsOpen() ? "Remind me at launch" : "Save my spot";
+}
+
 function renderWaitlistPage() {
   return `
     <div class="waitlist-page-shell">
@@ -6322,12 +6379,13 @@ function renderWaitlistPage() {
         </section>
         <section class="waitlist-page-form-panel" aria-label="Join the PAM waitlist">
           <h2>${state.waitlistJoined ? "Check your inbox." : "Join the early access list."}</h2>
-          <p>${state.waitlistJoined ? escapeHtml(state.waitlistMessage || WAITLIST_FOUNDING_NOTE) : "First 100 founding members lock in $7.99/mo for life. After launch it's $9.99. Free to join."}</p>
+          <p>${state.waitlistJoined ? escapeHtml(state.waitlistMessage || WAITLIST_FOUNDING_NOTE) : reservationsOpen() ? `PAM launches ${escapeHtml(formatLaunchDateLabel())}. Reserve the ${FOUNDING_PRICE}/mo founding price now, or join free and pay ${REGULAR_PRICE}/mo after launch.` : `Founding members get ${FOUNDING_PRICE}/mo for as long as they stay. After launch it's ${REGULAR_PRICE}. Free to join.`}</p>
           ${state.waitlistMessage && !state.waitlistJoined ? `<p class="auth-status-message waitlist-modal-status">${escapeHtml(state.waitlistMessage)}</p>` : ""}
           ${state.waitlistJoined ? "" : `
             <form class="profile-form waitlist-page-form" data-waitlist-form>
               ${renderWaitlistFields()}
-              <button class="button button-primary" type="submit" ${state.waitlistBusy ? "disabled" : ""}>${state.waitlistBusy ? "Saving your spot..." : "Save my spot"}</button>
+              ${renderWaitlistPlanChoice()}
+              <button class="button button-primary" type="submit" ${state.waitlistBusy ? "disabled" : ""}>${waitlistSubmitLabel(state.waitlistBusy)}</button>
             </form>
           `}
         </section>
@@ -6633,8 +6691,8 @@ function renderPublicLaunchGate(mode = "public") {
   // create-account page that "Start free" opens.
   const signinAttr = "data-signin";
   const heroNote = isApp
-    ? "Set up your profile free. You only pay when you start modeling: $7.99/mo founding price ($9.99 after), cancel anytime."
-    : "PAM is in private beta. Join the list for early access and the $7.99/mo founding price, locked for life ($9.99 after launch).";
+    ? "Set up your profile free. You only pay when you start modeling: $7.99/mo founding price ($11.99 after), cancel anytime."
+    : "PAM is in private beta. Join the list for early access and the $7.99/mo founding price, locked for life ($11.99 after launch).";
   const steps = [
     { title: "Tell PAM what you want", body: "Your goals set the bar every answer is judged against." },
     { title: "Add your numbers", body: "Connect through Plaid or type a few in. Linking is optional." },
@@ -7251,6 +7309,32 @@ function wireInteractions() {
       render();
       return;
     }
+    // Founding reservation: save the card with Stripe, charged on launch day.
+    if (!state.waitlistPartnerMode && getWaitlistPlan() === "reserve") {
+      if (formData.get("waitlistAgree") !== "on") {
+        state.waitlistMessage = "Tick the box to agree to the launch-day charge.";
+        render();
+        return;
+      }
+      state.waitlistBusy = true;
+      state.waitlistMessage = "";
+      render();
+      const { payload, error } = await requestJson("/api/integrations/reserve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ emailAddress, fullName, age: ageRaw ? Number(ageRaw) : null, stage, goal, agree: true })
+      });
+      if (error || !payload?.ok || !payload.url) {
+        state.waitlistBusy = false;
+        state.waitlistMessage = payload?.error || "Couldn't open checkout. Try again, or choose Just remind me.";
+        render();
+        return;
+      }
+      trackEvent("founding_checkout_opened");
+      window.location.assign(payload.url);
+      return;
+    }
+
     state.waitlistBusy = true;
     state.waitlistMessage = state.waitlistPartnerMode ? "" : "Joining waitlist...";
     render();
@@ -7480,6 +7564,23 @@ function wireInteractions() {
       requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }));
     });
   });
+  document.querySelectorAll("[data-waitlist-plan]").forEach((input) => input.addEventListener("change", () => {
+    // Keep what was typed: copy the fields into the draft before re-rendering.
+    const formNode = input.closest("form");
+    if (formNode) {
+      const values = new FormData(formNode);
+      state.waitlistDraft = {
+        emailAddress: String(values.get("waitlistEmail") || ""),
+        fullName: String(values.get("waitlistFullName") || ""),
+        age: String(values.get("waitlistAge") || ""),
+        stage: String(values.get("waitlistStage") || ""),
+        goal: String(values.get("waitlistGoal") || "")
+      };
+    }
+    state.waitlistPlan = input.value;
+    state.waitlistMessage = "";
+    render();
+  }));
   document.querySelectorAll("[data-open-waitlist]").forEach((button) => button.addEventListener("click", () => {
     const presetStage = button.dataset.waitlistStage || "";
     state.inviteOpen = false;
@@ -7659,6 +7760,9 @@ export async function startApp() {
     lastMobileViewportState = nextMobileState;
     render();
   });
+  // Localhost preview signs in before the gate check so local review works
+  // while the site is locked (inert in production, see the function).
+  applyDevPreviewAccount();
   if (shouldShowPublicLaunchGate()) {
     trackEvent("launch_gate_viewed", {
       path: window.location.pathname || "/"
@@ -7670,7 +7774,6 @@ export async function startApp() {
     render();
     return;
   }
-  applyDevPreviewAccount();
   // Listen for Clerk auth changes (sign-in/out happen in Clerk modal)
   if (isClerkMode()) {
     window.addEventListener("pam:clerk:change", async () => {
@@ -7740,6 +7843,17 @@ export async function startApp() {
   if (["/newsletter", "/waitlist"].includes(window.location.pathname)) {
     saveWorkspaceView("landing");
     state.waitlistOpen = false;
+  }
+  // Founding reservation return from Stripe.
+  const reserveParams = new URLSearchParams(window.location.search);
+  if (reserveParams.get("reserved") === "1") {
+    saveWaitlistJoined();
+    state.waitlistMessage = `You're a founding member: ${FOUNDING_PRICE}/mo for as long as you stay. Nothing was charged today. Your first charge is on ${formatLaunchDateLabel()}, and we'll email you before it.`;
+    trackEvent("founding_reserved_return");
+    window.history.replaceState({}, "", window.location.pathname);
+  } else if (reserveParams.get("reserve") === "cancelled") {
+    state.waitlistMessage = "No card was saved. You can reserve any time, or choose Just remind me.";
+    window.history.replaceState({}, "", window.location.pathname);
   }
   // Handle Stripe return URLs
   const checkoutParam = new URLSearchParams(window.location.search).get("checkout");

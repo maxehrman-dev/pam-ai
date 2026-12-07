@@ -11,7 +11,9 @@ const DEFAULTS = Object.freeze({
   disablePlaid: false,
   disableEmail: false,
   announcement: "",
-  inviteCodes: []
+  inviteCodes: [],
+  // YYYY-MM-DD. Founding reservations are charged on this day.
+  launchDate: ""
 });
 
 // Invite codes the founder creates from /admin, on top of DEMO_ACCESS_CODE.
@@ -46,6 +48,7 @@ function sanitizeSettings(raw = {}) {
   if (typeof raw.announcement === "string") next.announcement = raw.announcement.replace(/\s+/g, " ").trim().slice(0, 160);
   const inviteCodes = sanitizeInviteCodes(raw.inviteCodes);
   if (inviteCodes) next.inviteCodes = inviteCodes;
+  if (typeof raw.launchDate === "string" && (raw.launchDate === "" || /^\d{4}-\d{2}-\d{2}$/.test(raw.launchDate))) next.launchDate = raw.launchDate;
   return next;
 }
 

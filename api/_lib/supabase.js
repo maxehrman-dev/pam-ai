@@ -185,6 +185,20 @@ async function upsertWaitlistEntry({ emailAddress, fullName = "", age = null, st
   });
 }
 
+// Reservation state lives in the waitlist row's `source` column.
+async function setWaitlistSource(emailAddress, source) {
+  await supabaseRequest("pam_waitlist", {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify({ email_address: emailAddress, source, updated_at: new Date().toISOString() })
+  });
+}
+
+async function findWaitlistEntry(emailAddress) {
+  const rows = await supabaseRequest(`pam_waitlist?select=email_address,source&email_address=eq.${encodeFilter(emailAddress)}&limit=1`);
+  return rows?.[0] || null;
+}
+
 async function upsertWaitlistEntryLegacy(emailAddress) {
   await supabaseRequest("pam_waitlist", {
     method: "POST",
@@ -468,6 +482,8 @@ async function checkSupabaseConnection() {
 }
 
 module.exports = {
+  findWaitlistEntry,
+  setWaitlistSource,
   supabaseRequest,
   checkSupabaseConnection,
   findSubscriptionByClerkUserId,

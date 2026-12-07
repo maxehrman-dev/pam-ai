@@ -487,3 +487,4 @@
   .admin-column-track i,
   .admin-ring-value { transition: none; }
 }
+.admin-chips { display: flex; flex-wrap: wrap; gap: 4px; }

@@ -116,6 +116,7 @@ function buildAdminStats({ waitlist = [], events = [], runs = [], feedback = [],
     totals: {
       waitlist: people.length,
       partnerRequests: partners.length,
+      foundingReservations: people.filter((row) => row.source === "founding_reserved").length,
       accounts: accountCount,
       decisionsRun: runs.length,
       eventsLast30Days: recentEvents.length

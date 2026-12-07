@@ -5,7 +5,7 @@ const WAITLIST_NOTIFY_EMAIL = process.env.WAITLIST_NOTIFY_EMAIL || "mbewebdesign
 const PAM_SITE_URL = (process.env.PAM_SITE_URL || "https://pamadvisor.com").replace(/\/$/, "");
 const WAITLIST_URL = `${PAM_SITE_URL}/waitlist`;
 const WAITLIST_FOUNDING_NOTE =
-  "Hey, you're in. We'll email you the moment PAM launches with a direct link to sign up. As an early member you'll lock in our founding price of $7.99/month permanently. We're building something that actually helps you make smarter money decisions. Stay tuned. The PAM AI team";
+  "Hey, you're in. We'll email you the moment PAM launches with a direct link to sign up. Want the founding price of $7.99/month instead of $11.99? Reserve it on the waitlist page with a card; nothing is charged until launch day. The PAM AI team";
 
 function getResendClient() {
   if (!RESEND_API_KEY) return null;
@@ -125,7 +125,8 @@ async function sendWaitlistConfirmation({ emailAddress, fullName = "" }) {
     preview: "You are on the PAM AI waitlist.",
     body: `
       <p style="${styles.paragraph}">${greeting} you're on the PAM AI waitlist.</p>
-      <p style="${styles.paragraph}">We'll email you when early access opens with a direct signup link. Early members will lock in founding pricing at <strong>$7.99/month</strong>.</p>
+      <p style="${styles.paragraph}">We'll email you when early access opens with a direct signup link. After launch PAM is <strong>$11.99/month</strong>.</p>
+      <p style="${styles.paragraph}">Want the founding price of <strong>$7.99/month</strong> for as long as you stay? Reserve it on the waitlist page. Your card is saved, and nothing is charged until launch day.</p>
       <p style="${styles.paragraph}">PAM is being built to help people test money decisions before making them.</p>
       <a href="${WAITLIST_URL}" style="${styles.button}">View waitlist page</a>
       <p style="${styles.signature}">The PAM AI team</p>
@@ -137,6 +138,53 @@ async function sendWaitlistConfirmation({ emailAddress, fullName = "" }) {
     subject: "You're on the PAM AI waitlist",
     html,
     text: WAITLIST_FOUNDING_NOTE
+  });
+}
+
+// Founding reservation emails. Plain and specific: amount, date, how to cancel.
+function cancelLine() {
+  const portal = String(process.env.STRIPE_PORTAL_LOGIN_URL || "").trim();
+  return portal
+    ? `To cancel or change your card, use <a href="${portal}" style="color:#0d6549;font-weight:800;">your billing page</a> (sign in with this email).`
+    : "To cancel, just reply to this email before then.";
+}
+
+async function sendReservationConfirmation({ emailAddress, launchDateLabel, priceLabel }) {
+  const html = renderPamEmail({
+    eyebrow: "Founding member",
+    title: "Your founding price is reserved",
+    preview: `${priceLabel}/month, starting ${launchDateLabel}. Nothing is charged today.`,
+    body: `
+      <p style="${styles.paragraph}">You're a PAM AI founding member. Your price is <strong>${priceLabel}/month</strong> for as long as you stay.</p>
+      <p style="${styles.paragraph}">Nothing is charged today. Your first charge is on <strong>${launchDateLabel}</strong>, the day PAM launches, and we'll email you three days before.</p>
+      <p style="${styles.paragraph}">${cancelLine()}</p>
+      <p style="${styles.signature}">The PAM AI team</p>
+    `
+  });
+  await sendEmail({
+    to: emailAddress,
+    subject: "Your PAM AI founding price is reserved",
+    html,
+    text: `You're a PAM AI founding member: ${priceLabel}/month for as long as you stay. Nothing is charged today. Your first charge is on ${launchDateLabel}, and we'll email you three days before. Reply to this email to cancel.`
+  });
+}
+
+async function sendReservationReminder({ emailAddress, launchDateLabel, priceLabel }) {
+  const html = renderPamEmail({
+    eyebrow: "Founding member",
+    title: `PAM launches ${launchDateLabel}`,
+    preview: `Your first ${priceLabel} charge is on ${launchDateLabel}.`,
+    body: `
+      <p style="${styles.paragraph}">A heads-up before launch: your founding membership starts on <strong>${launchDateLabel}</strong>, and your card will be charged <strong>${priceLabel}</strong> that day, then monthly.</p>
+      <p style="${styles.paragraph}">${cancelLine()}</p>
+      <p style="${styles.signature}">The PAM AI team</p>
+    `
+  });
+  await sendEmail({
+    to: emailAddress,
+    subject: `PAM AI launches ${launchDateLabel}: your first charge`,
+    html,
+    text: `Your PAM AI founding membership starts on ${launchDateLabel}. Your card will be charged ${priceLabel} that day, then monthly. Reply to this email to cancel.`
   });
 }
 
@@ -224,6 +272,8 @@ module.exports = {
   hasNewsletterAudience,
   hasEmailProvider,
   isResendTestingRestriction,
+  sendReservationConfirmation,
+  sendReservationReminder,
   sendVerificationEmail,
   sendWaitlistConfirmation,
   sendWaitlistNotification,
