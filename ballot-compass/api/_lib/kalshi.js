@@ -7,7 +7,11 @@ export const EVENTS = {
   nomination_republican: { ticker: 'KXPRESNOMR-28', series: 'KXPRESNOMR', title: '2028 Republican presidential nominee' },
   nomination_democratic: { ticker: 'KXPRESNOMD-28', series: 'KXPRESNOMD', title: '2028 Democratic presidential nominee' },
   presidency: { ticker: 'KXPRESPERSON-28', series: 'KXPRESPERSON', title: '2028 U.S. Presidential Election winner?' },
+  // Will they announce a campaign before Jan 1, 2028?
+  run_democratic: { ticker: 'KX2028DRUN-28', series: 'KX2028DRUN', title: 'Who will run for the 2028 Democratic nomination?' },
+  run_republican: { ticker: 'KX2028RRUN-28', series: 'KX2028RRUN', title: 'Who will run for the 2028 Republican nomination?' },
 };
+const FIELD = { presidency: 'presidency', run_democratic: 'run', run_republican: 'run' }; // the rest: 'nomination'
 // Names traded on Kalshi but not covered by Ballot Compass are listed when priced at or above this.
 export const UNCOVERED_MIN = 0.01;
 
@@ -41,7 +45,7 @@ async function getJson(path, { retries, timeoutMs, maxWaitMs }) {
   }
 }
 
-/** Fetch every market in the three events. Three to a few calls, spaced out to respect Kalshi's limits. */
+/** Fetch every market in the events. One call per event, spaced out to respect Kalshi's limits. */
 export async function fetchMarkets({ gapMs = 1500, retries = 8, timeoutMs = 15000, maxWaitMs = 30000 } = {}) {
   const fetched = {};
   for (const [key, ev] of Object.entries(EVENTS)) {
@@ -82,13 +86,14 @@ export function buildSnapshot(candidates, fetched, fetchedAt) {
         last: price(m.last_price_dollars),
         bid: price(m.yes_bid_dollars),
         ask: price(m.yes_ask_dollars),
+        prev: price(m.previous_price_dollars), // last price a day earlier, for the movers list
       };
       const id = byName.get(normalizeName(m.yes_sub_title));
       if (id) {
         out.candidates[id] = out.candidates[id] || {};
-        // Each candidate is only in their own party's nomination market.
-        out.candidates[id][key === 'presidency' ? 'presidency' : 'nomination'] = entry;
-      } else if (entry.last !== null && entry.last >= UNCOVERED_MIN) {
+        // Each candidate is only in their own party's nomination and run markets.
+        out.candidates[id][FIELD[key] || 'nomination'] = entry;
+      } else if (!FIELD[key]?.startsWith('run') && entry.last !== null && entry.last >= UNCOVERED_MIN) {
         out.uncovered.push({ name: m.yes_sub_title, market: key, last: entry.last });
       }
     }

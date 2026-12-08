@@ -47,6 +47,7 @@ const state = {
   candidates: [],
   meta: {},
   markets: null,
+  news: null, // recent headlines for the home page, loaded after first paint
   profile: emptyProfile(),
   share: null, // { id, sharedOn, sig } once answers are in the anonymous tally
   shareOff: false, // the visitor chose to leave their answers out of the tally
@@ -452,8 +453,117 @@ function viewIntro() {
       </ul>
       <div class="actions">${primary}<a href="#how-it-works">How scoring works</a></div>
       ${seedNotice()}
-    </div>`,
+    </div>
+    ${homeLive()}`,
   };
+}
+
+/* ----- home page: live odds, movers and headlines ----- */
+
+const HOME_ODDS_ROWS = 5;
+const MOVERS_SHOWN = 3;
+const MOVER_MIN = 0.01; // ignore moves under one point
+const NEWS_SHOWN = 6;
+const NEWS_MAX_AGE_DAYS = 14;
+
+function homeLive() {
+  const odds = homeOdds();
+  const movers = homeMovers();
+  return `<div class="home-live">${odds}${movers}<div class="home-news" data-news>${homeNews()}</div></div>`;
+}
+
+function homeOdds() {
+  const m = state.markets;
+  if (!m) return '';
+  const tables = ['Democratic', 'Republican'].map((party) => {
+    const rows = state.candidates.filter((c) => c.party === party)
+      .map((c) => ({ c, o: oddsFor(c) }))
+      .filter((r) => r.o && r.o.nom !== null)
+      .sort((x, y) => y.o.nom - x.o.nom)
+      .slice(0, HOME_ODDS_ROWS);
+    if (!rows.length) return '';
+    return `<table class="odds-table">
+      <thead><tr><th scope="col">${esc(PARTY_MEMBER[party])}s</th><th scope="col">Runs</th><th scope="col">Nominee</th><th scope="col">President</th></tr></thead>
+      <tbody>${rows.map(({ c, o }) => `<tr><th scope="row"><a href="#candidate-${esc(c.id)}">${esc(c.name)}</a></th><td>${o.run === null ? '&ndash;' : esc(fmtOdds(o.run))}</td><td class="is-key">${esc(fmtOdds(o.nom))}</td><td>${o.pres === null ? '&ndash;' : esc(fmtOdds(o.pres))}</td></tr>`).join('')}</tbody>
+    </table>`;
+  }).join('');
+  return `<section class="home-odds" aria-labelledby="odds-h">
+    <div class="home-h"><h2 id="odds-h">Live odds</h2><a href="${esc(kalshiUrl())}" target="_blank" rel="noopener noreferrer">${kalshiMark()}<span class="sr-only"> (opens in a new tab)</span></a><span class="home-when">Updated ${esc(fmtTimestamp(m.fetched_at))}</span></div>
+    <div class="odds-tables">${tables}</div>
+    <p class="home-note">Chance traders give each person of announcing a run before 2028, winning the nomination and winning the presidency. Not part of your score.</p>
+  </section>`;
+}
+
+/** Biggest one-day moves in the run and nomination markets, one entry per person. */
+function marketMovers() {
+  const m = state.markets;
+  if (!m) return { up: [], down: [] };
+  const best = new Map();
+  for (const c of state.candidates) {
+    const e = m.candidates[c.id] || {};
+    for (const [field, what] of [['run', 'to run'], ['nomination', 'to win the nomination']]) {
+      const x = e[field];
+      if (!x || x.last === null || x.prev === null || x.prev === undefined) continue;
+      const change = x.last - x.prev;
+      if (Math.abs(change) < MOVER_MIN) continue;
+      const had = best.get(c.id);
+      if (!had || Math.abs(change) > Math.abs(had.change)) best.set(c.id, { c, what, change, from: x.prev, to: x.last });
+    }
+  }
+  const all = [...best.values()];
+  return {
+    up: all.filter((x) => x.change > 0).sort((a, b) => b.change - a.change).slice(0, MOVERS_SHOWN),
+    down: all.filter((x) => x.change < 0).sort((a, b) => a.change - b.change).slice(0, MOVERS_SHOWN),
+  };
+}
+
+function homeMovers() {
+  if (!state.markets) return '';
+  const { up, down } = marketMovers();
+  const list = (items, dir) => (items.length
+    ? `<ol class="movers">${items.map((x) => `<li><a href="#candidate-${esc(x.c.id)}">${esc(x.c.name)}</a>
+        <span class="mv-d mv-${dir}">${dir === 'up' ? '&#9650;' : '&#9660;'} ${Math.round(Math.abs(x.change) * 100)} pts</span>
+        <span class="mv-what">${esc(x.what)}: ${esc(fmtOdds(x.from))} &rarr; ${esc(fmtOdds(x.to))}</span></li>`).join('')}</ol>`
+    : '<p class="muted small">No big moves today.</p>');
+  return `<section class="home-movers" aria-labelledby="movers-h">
+    <div class="home-h"><h2 id="movers-h">Market movers</h2><span class="home-when">Past day</span></div>
+    <div class="movers-cols">
+      <div><h3 class="mini-h">Biggest risers</h3>${list(up, 'up')}</div>
+      <div><h3 class="mini-h">Biggest fallers</h3>${list(down, 'down')}</div>
+    </div>
+  </section>`;
+}
+
+function homeNews() {
+  const n = state.news;
+  const cutoff = Date.now() - NEWS_MAX_AGE_DAYS * 86400000;
+  const items = n && Array.isArray(n.items)
+    ? n.items.filter((i) => i && i.title && /^https:\/\//.test(i.url) && Date.parse(i.published) > cutoff).slice(0, NEWS_SHOWN)
+    : [];
+  if (!items.length) return '';
+  const day = (iso) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return `<section aria-labelledby="news-h">
+    <div class="home-h"><h2 id="news-h">Big news</h2></div>
+    <ul class="news-list">${items.map((i) => `<li><a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${esc(i.title)}<span class="sr-only"> (opens in a new tab)</span></a>
+      <span class="news-meta">${i.source ? `${esc(i.source)} &middot; ` : ''}${esc(day(i.published))}</span></li>`).join('')}</ul>
+    <p class="home-note">Headlines via ${esc(n.source || 'Google News')}. Ballot Compass doesn't write or pick them.</p>
+  </section>`;
+}
+
+/** Headlines are optional: load them after the page is up, then fill the home page slot. */
+async function loadNews() {
+  for (const src of PREVIEW ? ['data/news.json'] : ['api/news', 'data/news.json']) {
+    try {
+      const res = await fetch(src);
+      if (!res.ok) continue;
+      const n = await res.json();
+      if (!n || !Array.isArray(n.items)) continue;
+      state.news = n;
+      const slot = main.querySelector('[data-news]');
+      if (slot) slot.innerHTML = homeNews();
+      return;
+    } catch { /* try the next source; with none, the section stays hidden */ }
+  }
 }
 
 function viewQuestion(n) {
@@ -998,14 +1108,14 @@ function kalshiBadge(c, { big = false } = {}) {
   const o = oddsFor(c);
   if (!o || (o.nom === null && o.pres === null)) return `<div class="kalshi-badge is-empty${big ? ' is-big' : ''}">${kalshiMark()}<span class="kb-l">No market yet</span></div>`;
   const nom = o.nom === null ? '&ndash;' : esc(fmtOdds(o.nom));
-  return `<div class="kalshi-badge${big ? ' is-big' : ''}">${kalshiMark()}<span class="kb-v">${nom}</span><span class="kb-l">to win the ${esc(c.party)} nomination</span>${big && o.pres !== null ? `<span class="kb-sub">${esc(fmtOdds(o.pres))} to win the presidency</span>` : ''}</div>`;
+  return `<div class="kalshi-badge${big ? ' is-big' : ''}">${kalshiMark()}<span class="kb-v">${nom}</span><span class="kb-l">to win the ${esc(c.party)} nomination</span>${big ? `<span class="kb-sub">${[o.run !== null ? `${esc(fmtOdds(o.run))} to run` : '', o.pres !== null ? `${esc(fmtOdds(o.pres))} to win the presidency` : ''].filter(Boolean).join(' &middot; ')}</span>` : ''}</div>`;
 }
 
 function oddsFor(c) {
   const m = state.markets;
   if (!m) return null;
   const e = m.candidates[c.id] || {};
-  return { nom: e.nomination ? e.nomination.last : null, pres: e.presidency ? e.presidency.last : null };
+  return { nom: e.nomination ? e.nomination.last : null, pres: e.presidency ? e.presidency.last : null, run: e.run ? e.run.last : null };
 }
 
 /** Front-runners: 4% or better on Kalshi to win their party's nomination. Everyone else is a long shot. */
@@ -2172,6 +2282,7 @@ async function boot() {
     contact.hidden = false;
   }
   render();
+  loadNews();
 }
 
 boot();

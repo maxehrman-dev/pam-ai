@@ -12,7 +12,7 @@ let inflight = null;
 
 async function refresh() {
   const { candidates } = JSON.parse(await readFile(new URL('../data/candidates.json', import.meta.url), 'utf8'));
-  const fetched = await fetchMarkets({ gapMs: 1000, retries: 2, timeoutMs: 6000, maxWaitMs: 3000 });
+  const fetched = await fetchMarkets({ gapMs: 250, retries: 2, timeoutMs: 6000, maxWaitMs: 3000 });
   const body = buildSnapshot(candidates, fetched, new Date().toISOString());
   cached = { at: Date.now(), body };
   return body;

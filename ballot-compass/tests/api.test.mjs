@@ -5,6 +5,7 @@ import { CONSENT_VERSION } from '../js/survey.js';
 import responses from '../api/responses.js';
 import signup from '../api/signup.js';
 import markets from '../api/markets.js';
+import news from '../api/news.js';
 
 const ID = '3f2b8c1e-4d5a-4b6c-9d7e-1a2b3c4d5e6f';
 const good = () => ({
@@ -208,16 +209,43 @@ test('GET /api/markets serves live Kalshi odds, caches them, and has a kill swit
   assert.match(res.headers['cache-control'], /s-maxage=900/);
   const body = res.json();
   assert.equal(body.candidates.vance.nomination.last, 0.3);
+  assert.equal(body.candidates.ossoff.run.last, 0.3);
   assert.ok(kalshi.every((u) => u.startsWith('https://api.elections.kalshi.com/')));
-  assert.equal(kalshi.length, 3);
+  assert.equal(kalshi.length, 5);
 
   await markets(fakeReq('GET'), fakeRes()); // served from the instance cache
-  assert.equal(kalshi.length, 3);
+  assert.equal(kalshi.length, 5);
 
   process.env.BC_LIVE_MARKETS = 'off';
   const off = fakeRes();
   await markets(fakeReq('GET'), off);
   assert.equal(off.statusCode, 503);
+});
+
+test('GET /api/news serves parsed headlines, caches them, and has a kill switch', async () => {
+  process.env.BC_LIVE_NEWS = 'off';
+  const off = fakeRes();
+  await news(fakeReq('GET'), off);
+  assert.equal(off.statusCode, 503);
+  delete process.env.BC_LIVE_NEWS;
+
+  globalThis.fetch = async () => new Response('nope', { status: 500 });
+  const down = fakeRes();
+  await news(fakeReq('GET'), down);
+  assert.equal(down.statusCode, 502); // nothing cached yet, so the page falls back to data/news.json
+
+  const feed = [];
+  globalThis.fetch = async (url) => {
+    feed.push(String(url));
+    return new Response('<rss><channel><item><title>Big story - Outlet</title><link>https://news.example/a</link><pubDate>Mon, 07 Dec 2026 20:00:27 GMT</pubDate><source url="https://outlet.example">Outlet</source></item></channel></rss>', { status: 200 });
+  };
+  const res = fakeRes();
+  await news(fakeReq('GET'), res);
+  assert.equal(res.statusCode, 200);
+  assert.match(res.headers['cache-control'], /s-maxage=1800/);
+  assert.deepEqual(res.json().items, [{ title: 'Big story', source: 'Outlet', url: 'https://news.example/a', published: '2026-12-07T20:00:27.000Z' }]);
+  await news(fakeReq('GET'), fakeRes());
+  assert.equal(feed.length, 1); // second request served from the instance cache
 });
 
 test('income takes the finer brackets and still accepts the old ones', () => {

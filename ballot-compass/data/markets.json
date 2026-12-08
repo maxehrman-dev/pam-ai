@@ -1,7 +1,7 @@
 {
   "source": "Kalshi",
   "source_url": "https://kalshi.com",
-  "fetched_at": "2026-12-03T03:30:54.395Z",
+  "fetched_at": "2026-12-08T16:33:21.626Z",
   "note": "Odds are the last traded price of a $1 contract, read as a percentage chance. They show what traders expect; they are not polls, endorsements or Ballot Compass forecasts, and never enter alignment scores.",
   "events": {
     "nomination_republican": {
@@ -18,6 +18,16 @@
       "ticker": "KXPRESPERSON-28",
       "title": "2028 U.S. Presidential Election winner?",
       "url": "https://kalshi.com/markets/kxpresperson"
+    },
+    "run_democratic": {
+      "ticker": "KX2028DRUN-28",
+      "title": "Who will run for the 2028 Democratic nomination?",
+      "url": "https://kalshi.com/markets/kx2028drun"
+    },
+    "run_republican": {
+      "ticker": "KX2028RRUN-28",
+      "title": "Who will run for the 2028 Republican nomination?",
+      "url": "https://kalshi.com/markets/kx2028rrun"
     }
   },
   "candidates": {
@@ -26,63 +36,107 @@
         "market_ticker": "KXPRESNOMR-28-TMAS",
         "last": 0.015,
         "bid": 0.015,
-        "ask": 0.016
+        "ask": 0.016,
+        "prev": 0.016
       },
       "presidency": {
         "market_ticker": "KXPRESPERSON-28-TMAS",
-        "last": 0.012,
+        "last": 0.01,
         "bid": 0.01,
-        "ask": 0.012
+        "ask": 0.011,
+        "prev": 0.012
+      },
+      "run": {
+        "market_ticker": "KX2028RRUN-28-TMAS",
+        "last": 0.6,
+        "bid": 0.6,
+        "ask": 0.62,
+        "prev": 0.6
       }
     },
     "hawley": {
       "nomination": {
         "market_ticker": "KXPRESNOMR-28-JH",
-        "last": 0.019,
+        "last": 0.018,
         "bid": 0.017,
-        "ask": 0.02
+        "ask": 0.018,
+        "prev": 0.019
       },
       "presidency": {
         "market_ticker": "KXPRESPERSON-28-JHAW",
-        "last": 0.005,
-        "bid": 0.005,
-        "ask": 0.007
+        "last": 0.004,
+        "bid": 0.004,
+        "ask": 0.005,
+        "prev": 0.005
+      },
+      "run": {
+        "market_ticker": "KX2028RRUN-28-JHAW",
+        "last": 0.48,
+        "bid": 0.48,
+        "ask": 0.53,
+        "prev": 0.53
       }
     },
     "carlson": {
       "nomination": {
         "market_ticker": "KXPRESNOMR-28-TCAR",
         "last": 0.03,
-        "bid": 0.029,
-        "ask": 0.03
+        "bid": 0.028,
+        "ask": 0.031,
+        "prev": 0.029
       },
       "presidency": {
         "market_ticker": "KXPRESPERSON-28-TCAR",
-        "last": 0.009,
-        "bid": 0.008,
-        "ask": 0.009
+        "last": 0.012,
+        "bid": 0.01,
+        "ask": 0.012,
+        "prev": 0.011
+      },
+      "run": {
+        "market_ticker": "KX2028RRUN-28-TUC",
+        "last": 0.22,
+        "bid": 0.18,
+        "ask": 0.24,
+        "prev": 0.25
       }
     },
     "paul": {
       "nomination": {
         "market_ticker": "KXPRESNOMR-28-RPAU",
-        "last": 0.006,
-        "bid": 0.005,
-        "ask": 0.006
+        "last": 0.007,
+        "bid": 0.007,
+        "ask": 0.008,
+        "prev": 0.006
       },
       "presidency": {
         "market_ticker": "KXPRESPERSON-28-RPAU",
         "last": 0.002,
         "bid": 0.001,
-        "ask": 0.002
+        "ask": 0.002,
+        "prev": 0.002
+      },
+      "run": {
+        "market_ticker": "KX2028RRUN-28-RPAU",
+        "last": 0.74,
+        "bid": 0.73,
+        "ask": 0.74,
+        "prev": 0.74
       }
     },
     "miller": {
       "nomination": {
         "market_ticker": "KXPRESNOMR-28-SMIL",
-        "last": 0.013,
-        "bid": 0.012,
-        "ask": 0.015
+        "last": 0.005,
+        "bid": 0.005,
+        "ask": 0.007,
+        "prev": 0.008
+      },
+      "run": {
+        "market_ticker": "KX2028RRUN-28-SMIL",
+        "last": 0.12,
+        "bid": 0.12,
+        "ask": 0.15,
+        "prev": 0.12
       }
     },
     "vance": {
@@ -90,13 +144,22 @@
         "market_ticker": "KXPRESNOMR-28-JDV",
         "last": 0.32,
         "bid": 0.31,
-        "ask": 0.32
+        "ask": 0.32,
+        "prev": 0.31
       },
       "presidency": {
         "market_ticker": "KXPRESPERSON-28-JVAN",
-        "last": 0.097,
-        "bid": 0.096,
-        "ask": 0.097
+        "last": 0.096,
+        "bid": 0.095,
+        "ask": 0.096,
+        "prev": 0.095
+      },
+      "run": {
+        "market_ticker": "KX2028RRUN-28-JVAN",
+        "last": 0.79,
+        "bid": 0.82,
+        "ask": 0.84,
+        "prev": 0.82
       }
     },
     "youngkin": {
@@ -104,203 +167,153 @@
         "market_ticker": "KXPRESNOMR-28-GY",
         "last": 0.025,
         "bid": 0.024,
-        "ask": 0.025
+        "ask": 0.025,
+        "prev": 0.025
       },
       "presidency": {
         "market_ticker": "KXPRESPERSON-28-GYOU",
         "last": 0.008,
         "bid": 0.007,
-        "ask": 0.008
+        "ask": 0.008,
+        "prev": 0.008
+      },
+      "run": {
+        "market_ticker": "KX2028RRUN-28-GYOU",
+        "last": 0.73,
+        "bid": 0.72,
+        "ask": 0.73,
+        "prev": 0.73
       }
     },
     "rubio": {
       "nomination": {
         "market_ticker": "KXPRESNOMR-28-MR",
-        "last": 0.2,
+        "last": 0.21,
         "bid": 0.2,
-        "ask": 0.21
+        "ask": 0.21,
+        "prev": 0.22
       },
       "presidency": {
         "market_ticker": "KXPRESPERSON-28-MRUB",
-        "last": 0.098,
-        "bid": 0.097,
-        "ask": 0.098
+        "last": 0.097,
+        "bid": 0.096,
+        "ask": 0.097,
+        "prev": 0.096
+      },
+      "run": {
+        "market_ticker": "KX2028RRUN-28-MRUB",
+        "last": 0.64,
+        "bid": 0.63,
+        "ask": 0.64,
+        "prev": 0.64
       }
     },
     "kemp": {
       "nomination": {
         "market_ticker": "KXPRESNOMR-28-BK",
-        "last": 0.022,
+        "last": 0.02,
         "bid": 0.02,
-        "ask": 0.022
+        "ask": 0.021,
+        "prev": 0.016
       },
       "presidency": {
         "market_ticker": "KXPRESPERSON-28-BKEM",
-        "last": 0.005,
-        "bid": 0.005,
-        "ask": 0.007
+        "last": 0.007,
+        "bid": 0.006,
+        "ask": 0.007,
+        "prev": 0.006
+      },
+      "run": {
+        "market_ticker": "KX2028RRUN-28-BKEM",
+        "last": 0.59,
+        "bid": 0.55,
+        "ask": 0.6,
+        "prev": 0.54
       }
     },
     "mcentee": {
       "nomination": {
         "market_ticker": "KXPRESNOMR-28-JMCE",
-        "last": 0.041,
-        "bid": 0.035,
-        "ask": 0.042
+        "last": 0.029,
+        "bid": 0.029,
+        "ask": 0.035,
+        "prev": 0.032
       },
       "presidency": {
         "market_ticker": "KXPRESPERSON-28-JMCE",
         "last": 0.007,
         "bid": 0.007,
-        "ask": 0.008
+        "ask": 0.009,
+        "prev": 0.009
+      },
+      "run": {
+        "market_ticker": "KX2028RRUN-28-JMCE",
+        "last": 0.66,
+        "bid": 0.66,
+        "ask": 0.72,
+        "prev": 0.8
       }
     },
     "cruz": {
       "nomination": {
         "market_ticker": "KXPRESNOMR-28-TC",
-        "last": 0.024,
-        "bid": 0.024,
-        "ask": 0.025
+        "last": 0.026,
+        "bid": 0.025,
+        "ask": 0.026,
+        "prev": 0.024
       },
       "presidency": {
         "market_ticker": "KXPRESPERSON-28-TCRU",
-        "last": 0.008,
+        "last": 0.006,
         "bid": 0.006,
-        "ask": 0.008
+        "ask": 0.007,
+        "prev": 0.007
+      },
+      "run": {
+        "market_ticker": "KX2028RRUN-28-TCRU",
+        "last": 0.83,
+        "bid": 0.81,
+        "ask": 0.83,
+        "prev": 0.8
       }
     },
     "desantis": {
       "nomination": {
         "market_ticker": "KXPRESNOMR-28-RDS",
-        "last": 0.16,
+        "last": 0.15,
         "bid": 0.15,
-        "ask": 0.16
+        "ask": 0.16,
+        "prev": 0.15
       },
       "presidency": {
         "market_ticker": "KXPRESPERSON-28-RDES",
-        "last": 0.053,
-        "bid": 0.052,
-        "ask": 0.053
+        "last": 0.05,
+        "bid": 0.047,
+        "ask": 0.05,
+        "prev": 0.05
+      },
+      "run": {
+        "market_ticker": "KX2028RRUN-28-RDES",
+        "last": 0.83,
+        "bid": 0.83,
+        "ask": 0.84,
+        "prev": 0.83
       }
     },
     "huckabee-sanders": {
       "nomination": {
         "market_ticker": "KXPRESNOMR-28-SHS",
         "last": 0.014,
-        "bid": 0.012,
-        "ask": 0.014
-      }
-    },
-    "ocasio-cortez": {
-      "nomination": {
-        "market_ticker": "KXPRESNOMD-28-AOC",
-        "last": 0.18,
-        "bid": 0.17,
-        "ask": 0.18
-      },
-      "presidency": {
-        "market_ticker": "KXPRESPERSON-28-AOCA",
-        "last": 0.12,
-        "bid": 0.11,
-        "ask": 0.12
-      }
-    },
-    "newsom": {
-      "nomination": {
-        "market_ticker": "KXPRESNOMD-28-GN",
-        "last": 0.11,
-        "bid": 0.11,
-        "ask": 0.12
-      },
-      "presidency": {
-        "market_ticker": "KXPRESPERSON-28-GNEWS",
-        "last": 0.088,
-        "bid": 0.087,
-        "ask": 0.088
-      }
-    },
-    "moore": {
-      "nomination": {
-        "market_ticker": "KXPRESNOMD-28-WM",
-        "last": 0.026,
-        "bid": 0.025,
-        "ask": 0.026
-      },
-      "presidency": {
-        "market_ticker": "KXPRESPERSON-28-WMOO",
-        "last": 0.014,
         "bid": 0.013,
-        "ask": 0.014
-      }
-    },
-    "buttigieg": {
-      "nomination": {
-        "market_ticker": "KXPRESNOMD-28-PB",
-        "last": 0.058,
-        "bid": 0.056,
-        "ask": 0.058
+        "ask": 0.014,
+        "prev": 0.013
       },
-      "presidency": {
-        "market_ticker": "KXPRESPERSON-28-PBUT",
-        "last": 0.03,
-        "bid": 0.029,
-        "ask": 0.03
-      }
-    },
-    "beshear": {
-      "nomination": {
-        "market_ticker": "KXPRESNOMD-28-AB",
-        "last": 0.037,
-        "bid": 0.036,
-        "ask": 0.037
-      },
-      "presidency": {
-        "market_ticker": "KXPRESPERSON-28-ABES",
-        "last": 0.024,
-        "bid": 0.023,
-        "ask": 0.024
-      }
-    },
-    "pritzker": {
-      "nomination": {
-        "market_ticker": "KXPRESNOMD-28-JBP",
-        "last": 0.026,
-        "bid": 0.025,
-        "ask": 0.026
-      },
-      "presidency": {
-        "market_ticker": "KXPRESPERSON-28-JPRI",
-        "last": 0.02,
-        "bid": 0.019,
-        "ask": 0.02
-      }
-    },
-    "warnock": {
-      "nomination": {
-        "market_ticker": "KXPRESNOMD-28-RW",
-        "last": 0.039,
-        "bid": 0.039,
-        "ask": 0.04
-      },
-      "presidency": {
-        "market_ticker": "KXPRESPERSON-28-RWAR",
-        "last": 0.023,
-        "bid": 0.022,
-        "ask": 0.023
-      }
-    },
-    "kelly": {
-      "nomination": {
-        "market_ticker": "KXPRESNOMD-28-MK",
-        "last": 0.029,
-        "bid": 0.028,
-        "ask": 0.029
-      },
-      "presidency": {
-        "market_ticker": "KXPRESPERSON-28-MKEL",
-        "last": 0.028,
-        "bid": 0.027,
-        "ask": 0.028
+      "run": {
+        "market_ticker": "KX2028RRUN-28-SHS",
+        "last": 0.6,
+        "bid": 0.54,
+        "ask": 0.6,
+        "prev": 0.53
       }
     },
     "ossoff": {
@@ -308,41 +321,252 @@
         "market_ticker": "KXPRESNOMD-28-JOSS",
         "last": 0.22,
         "bid": 0.21,
-        "ask": 0.22
+        "ask": 0.22,
+        "prev": 0.21
       },
       "presidency": {
         "market_ticker": "KXPRESPERSON-28-JOSS",
         "last": 0.16,
-        "bid": 0.16,
-        "ask": 0.17
+        "bid": 0.15,
+        "ask": 0.16,
+        "prev": 0.16
+      },
+      "run": {
+        "market_ticker": "KX2028DRUN-28-JOSS",
+        "last": 0.55,
+        "bid": 0.55,
+        "ask": 0.56,
+        "prev": 0.56
+      }
+    },
+    "ocasio-cortez": {
+      "nomination": {
+        "market_ticker": "KXPRESNOMD-28-AOC",
+        "last": 0.013,
+        "bid": 0.013,
+        "ask": 0.014,
+        "prev": 0.16
+      },
+      "presidency": {
+        "market_ticker": "KXPRESPERSON-28-AOCA",
+        "last": 0.01,
+        "bid": 0.006,
+        "ask": 0.01,
+        "prev": 0.11
+      },
+      "run": {
+        "market_ticker": "KX2028DRUN-28-AOC",
+        "last": 0.036,
+        "bid": 0.018,
+        "ask": 0.036,
+        "prev": 0.43
+      }
+    },
+    "newsom": {
+      "nomination": {
+        "market_ticker": "KXPRESNOMD-28-GN",
+        "last": 0.13,
+        "bid": 0.12,
+        "ask": 0.13,
+        "prev": 0.11
+      },
+      "presidency": {
+        "market_ticker": "KXPRESPERSON-28-GNEWS",
+        "last": 0.079,
+        "bid": 0.079,
+        "ask": 0.08,
+        "prev": 0.08
+      },
+      "run": {
+        "market_ticker": "KX2028DRUN-28-GNEW",
+        "last": 0.8,
+        "bid": 0.79,
+        "ask": 0.8,
+        "prev": 0.78
+      }
+    },
+    "moore": {
+      "nomination": {
+        "market_ticker": "KXPRESNOMD-28-WM",
+        "last": 0.026,
+        "bid": 0.025,
+        "ask": 0.026,
+        "prev": 0.026
+      },
+      "presidency": {
+        "market_ticker": "KXPRESPERSON-28-WMOO",
+        "last": 0.014,
+        "bid": 0.013,
+        "ask": 0.014,
+        "prev": 0.014
+      },
+      "run": {
+        "market_ticker": "KX2028DRUN-28-WMOO",
+        "last": 0.79,
+        "bid": 0.75,
+        "ask": 0.78,
+        "prev": 0.79
+      }
+    },
+    "buttigieg": {
+      "nomination": {
+        "market_ticker": "KXPRESNOMD-28-PB",
+        "last": 0.079,
+        "bid": 0.078,
+        "ask": 0.079,
+        "prev": 0.06
+      },
+      "presidency": {
+        "market_ticker": "KXPRESPERSON-28-PBUT",
+        "last": 0.037,
+        "bid": 0.036,
+        "ask": 0.037,
+        "prev": 0.03
+      },
+      "run": {
+        "market_ticker": "KX2028DRUN-28-PBUT",
+        "last": 0.966,
+        "bid": 0.967,
+        "ask": 0.972,
+        "prev": 0.968
+      }
+    },
+    "beshear": {
+      "nomination": {
+        "market_ticker": "KXPRESNOMD-28-AB",
+        "last": 0.041,
+        "bid": 0.04,
+        "ask": 0.041,
+        "prev": 0.041
+      },
+      "presidency": {
+        "market_ticker": "KXPRESPERSON-28-ABES",
+        "last": 0.029,
+        "bid": 0.028,
+        "ask": 0.029,
+        "prev": 0.027
+      },
+      "run": {
+        "market_ticker": "KX2028DRUN-28-ABES",
+        "last": 0.901,
+        "bid": 0.901,
+        "ask": 0.927,
+        "prev": 0.943
+      }
+    },
+    "pritzker": {
+      "nomination": {
+        "market_ticker": "KXPRESNOMD-28-JBP",
+        "last": 0.034,
+        "bid": 0.034,
+        "ask": 0.035,
+        "prev": 0.027
+      },
+      "presidency": {
+        "market_ticker": "KXPRESPERSON-28-JPRI",
+        "last": 0.02,
+        "bid": 0.019,
+        "ask": 0.02,
+        "prev": 0.02
+      },
+      "run": {
+        "market_ticker": "KX2028DRUN-28-JPRI",
+        "last": 0.911,
+        "bid": 0.922,
+        "ask": 0.969,
+        "prev": 0.954
+      }
+    },
+    "warnock": {
+      "nomination": {
+        "market_ticker": "KXPRESNOMD-28-RW",
+        "last": 0.04,
+        "bid": 0.039,
+        "ask": 0.04,
+        "prev": 0.039
+      },
+      "presidency": {
+        "market_ticker": "KXPRESPERSON-28-RWAR",
+        "last": 0.026,
+        "bid": 0.024,
+        "ask": 0.026,
+        "prev": 0.026
+      },
+      "run": {
+        "market_ticker": "KX2028DRUN-28-RWAR",
+        "last": 0.7,
+        "bid": 0.68,
+        "ask": 0.74,
+        "prev": 0.74
+      }
+    },
+    "kelly": {
+      "nomination": {
+        "market_ticker": "KXPRESNOMD-28-MK",
+        "last": 0.031,
+        "bid": 0.03,
+        "ask": 0.031,
+        "prev": 0.03
+      },
+      "presidency": {
+        "market_ticker": "KXPRESPERSON-28-MKEL",
+        "last": 0.025,
+        "bid": 0.023,
+        "ask": 0.025,
+        "prev": 0.025
+      },
+      "run": {
+        "market_ticker": "KX2028DRUN-28-MKEL",
+        "last": 0.8,
+        "bid": 0.8,
+        "ask": 0.84,
+        "prev": 0.81
       }
     },
     "el-sayed": {
       "nomination": {
         "market_ticker": "KXPRESNOMD-28-AELS",
-        "last": 0.015,
-        "bid": 0.012,
-        "ask": 0.015
+        "last": 0.046,
+        "bid": 0.043,
+        "ask": 0.046,
+        "prev": 0.02
       },
       "presidency": {
         "market_ticker": "KXPRESPERSON-28-AELS",
-        "last": 0.006,
-        "bid": 0.006,
-        "ask": 0.007
+        "last": 0.033,
+        "bid": 0.027,
+        "ask": 0.03,
+        "prev": 0.008
+      },
+      "run": {
+        "market_ticker": "KX2028DRUN-28-AELS",
+        "last": 0.18,
+        "bid": 0.17,
+        "ask": 0.18,
+        "prev": 0.17
       }
     },
     "van-hollen": {
       "nomination": {
         "market_ticker": "KXPRESNOMD-28-CHOL",
-        "last": 0.011,
-        "bid": 0.009,
-        "ask": 0.01
+        "last": 0.013,
+        "bid": 0.011,
+        "ask": 0.013,
+        "prev": 0.005
       },
       "presidency": {
         "market_ticker": "KXPRESPERSON-28-CHOL",
-        "last": 0.005,
-        "bid": 0.003,
-        "ask": 0.004
+        "last": 0.004,
+        "bid": 0.004,
+        "ask": 0.005,
+        "prev": 0.005
+      },
+      "run": {
+        "market_ticker": "KX2028DRUN-28-CHOL",
+        "last": 0.28,
+        "bid": 0.25,
+        "ask": 0.3,
+        "prev": 0.16
       }
     },
     "talarico": {
@@ -350,77 +574,130 @@
         "market_ticker": "KXPRESNOMD-28-JTAL",
         "last": 0.015,
         "bid": 0.014,
-        "ask": 0.015
+        "ask": 0.015,
+        "prev": 0.016
       },
       "presidency": {
         "market_ticker": "KXPRESPERSON-28-JTAL",
-        "last": 0.008,
-        "bid": 0.008,
-        "ask": 0.01
+        "last": 0.007,
+        "bid": 0.007,
+        "ask": 0.01,
+        "prev": 0.012
+      },
+      "run": {
+        "market_ticker": "KX2028DRUN-28-JTAL",
+        "last": 0.06,
+        "bid": 0.06,
+        "ask": 0.08,
+        "prev": 0.09
       }
     },
     "harris": {
       "nomination": {
         "market_ticker": "KXPRESNOMD-28-KH",
-        "last": 0.049,
-        "bid": 0.046,
-        "ask": 0.049
+        "last": 0.068,
+        "bid": 0.067,
+        "ask": 0.068,
+        "prev": 0.05
       },
       "presidency": {
         "market_ticker": "KXPRESPERSON-28-KHAR",
-        "last": 0.03,
-        "bid": 0.029,
-        "ask": 0.03
+        "last": 0.035,
+        "bid": 0.034,
+        "ask": 0.035,
+        "prev": 0.035
+      },
+      "run": {
+        "market_ticker": "KX2028DRUN-28-KHAR",
+        "last": 0.65,
+        "bid": 0.58,
+        "ask": 0.59,
+        "prev": 0.59
       }
     },
     "gallego": {
       "nomination": {
         "market_ticker": "KXPRESNOMD-28-RGAL",
-        "last": 0.006,
-        "bid": 0.005,
-        "ask": 0.006
+        "last": 0.005,
+        "bid": 0.006,
+        "ask": 0.007,
+        "prev": 0.006
+      },
+      "run": {
+        "market_ticker": "KX2028DRUN-28-RGAL",
+        "last": 0.56,
+        "bid": 0.54,
+        "ask": 0.59,
+        "prev": 0.56
       }
     },
     "emanuel": {
       "nomination": {
         "market_ticker": "KXPRESNOMD-28-REMA",
-        "last": 0.025,
-        "bid": 0.024,
-        "ask": 0.025
+        "last": 0.027,
+        "bid": 0.026,
+        "ask": 0.027,
+        "prev": 0.025
       },
       "presidency": {
         "market_ticker": "KXPRESPERSON-28-REMA",
-        "last": 0.012,
+        "last": 0.013,
         "bid": 0.012,
-        "ask": 0.013
+        "ask": 0.013,
+        "prev": 0.012
+      },
+      "run": {
+        "market_ticker": "KX2028DRUN-28-REMA",
+        "last": 0.96,
+        "bid": 0.96,
+        "ask": 0.968,
+        "prev": 0.96
       }
     },
     "shapiro": {
       "nomination": {
         "market_ticker": "KXPRESNOMD-28-JS",
-        "last": 0.047,
-        "bid": 0.047,
-        "ask": 0.048
+        "last": 0.051,
+        "bid": 0.05,
+        "ask": 0.051,
+        "prev": 0.048
       },
       "presidency": {
         "market_ticker": "KXPRESPERSON-28-JSHA",
-        "last": 0.03,
-        "bid": 0.029,
-        "ask": 0.03
+        "last": 0.031,
+        "bid": 0.03,
+        "ask": 0.031,
+        "prev": 0.031
+      },
+      "run": {
+        "market_ticker": "KX2028DRUN-28-JSHA",
+        "last": 0.89,
+        "bid": 0.88,
+        "ask": 0.902,
+        "prev": 0.84
       }
     },
     "khanna": {
       "nomination": {
         "market_ticker": "KXPRESNOMD-28-RKHA",
-        "last": 0.018,
-        "bid": 0.017,
-        "ask": 0.018
+        "last": 0.028,
+        "bid": 0.026,
+        "ask": 0.028,
+        "prev": 0.019
       },
       "presidency": {
         "market_ticker": "KXPRESPERSON-28-RKHA",
         "last": 0.01,
         "bid": 0.009,
-        "ask": 0.01
+        "ask": 0.01,
+        "prev": 0.009
+      },
+      "run": {
+        "market_ticker": "KX2028DRUN-28-RKHA",
+        "last": 0.976,
+        "bid": 0.95,
+        "ask": 0.976,
+        "prev": 0.978
       }
     }
   },
@@ -428,11 +705,21 @@
     {
       "name": "Donald J. Trump",
       "market": "nomination_republican",
-      "last": 0.015
+      "last": 0.014
+    },
+    {
+      "name": "Elissa Slotkin",
+      "market": "nomination_democratic",
+      "last": 0.012
     },
     {
       "name": "Donald J. Trump",
       "market": "presidency",
+      "last": 0.011
+    },
+    {
+      "name": "Donald J. Trump Jr.",
+      "market": "nomination_republican",
       "last": 0.01
     }
   ]

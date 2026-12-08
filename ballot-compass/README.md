@@ -34,6 +34,8 @@ There are 37 tests. They cover the scoring formula and score ranges, ranking and
 | `js/survey.js` | The optional "about you" questions and the consent version, shared by the browser and the server. |
 | `api/responses.js` | `POST` shares anonymous answers; `DELETE` removes them. |
 | `api/markets.js` | `GET` live Kalshi odds, fetched server-side and cached. |
+| `api/news.js` | `GET` recent 2028 race headlines, fetched server-side and cached. |
+| `api/_lib/news.js` | News feed fetching and parsing, shared by the route and the script. |
 | `api/_lib/kalshi.js` | Kalshi fetching and name matching, shared by the route and the script. |
 | `api/signup.js` | `POST` adds an email to the updates list. |
 | `api/_lib/` | Validation, rate limits, kill switch, Supabase calls. |
@@ -41,9 +43,11 @@ There are 37 tests. They cover the scoring formula and score ranges, ranking and
 | `data/issues.json` | The 15 issues, positions (0-4) and background notes. Voter ID has its own issue (`voting`); the courts issue (`democracy`) no longer mentions it, so it isn't counted twice. People who finished before the voter ID issue was added are asked it before seeing results again. `leadership_traits` is legacy: only the server validator reads it, for old clients. |
 | `data/candidates.json` | Candidates, statuses, links and coded positions. |
 | `data/markets.json` | Kalshi odds snapshot, used when live odds are unavailable. |
+| `data/news.json` | Headlines snapshot, used when live news is unavailable. |
 | `data/glossary.json` | Plain-English definitions for terms like Roe v. Wade or the 2017 tax cuts. The first mention in each block of text gets a dotted underline you can tap; all terms are listed under How it works. |
 | `js/glossary.js` | Term matching (pure, tested). |
 | `scripts/fetch-markets.mjs` | Refreshes the odds snapshot and lists priced names missing from the data. |
+| `scripts/fetch-news.mjs` | Refreshes the headlines snapshot. |
 | `robots.txt`, `llms.txt` | Crawlers (AI crawlers included) are welcome; `llms.txt` describes the data and method. |
 | `404.html`, `og-image.png` | Not-found page and the 1200x630 share image. |
 
@@ -103,7 +107,7 @@ The site's copy promises that we publish totals only and never sell or share ind
    - `SUPABASE_URL`
    - `SUPABASE_SERVICE_ROLE_KEY` (server-only, never in the browser)
    - `BC_RATE_LIMIT_SALT` (any long random string)
-   - Optional: `BC_COLLECTION=off` (kill switch for sharing), `BC_LIVE_MARKETS=off` (use the odds snapshot instead of live odds), `BC_RESPONSES_GLOBAL_DAILY`, `BC_SIGNUP_GLOBAL_DAILY`, `BC_RESPONSES_IP_DAILY`, `BC_SIGNUP_IP_DAILY`.
+   - Optional: `BC_COLLECTION=off` (kill switch for sharing), `BC_LIVE_MARKETS=off` (use the odds snapshot instead of live odds), `BC_LIVE_NEWS=off` (use the headlines snapshot), `BC_RESPONSES_GLOBAL_DAILY`, `BC_SIGNUP_GLOBAL_DAILY`, `BC_RESPONSES_IP_DAILY`, `BC_SIGNUP_IP_DAILY`.
 3. Deploy. Without the Supabase variables, sharing replies "not set up yet" and nothing is sent.
 
 ### Before launch
@@ -122,7 +126,7 @@ Per-visitor cost is close to zero:
 
 - Pages, data and odds are static files served from a CDN.
 - A visitor who finishes makes one small database write, and another only if they change answers; joining the email list is a second. Opting out makes none.
-- Live odds cost at most one Kalshi refresh per server instance every 10 minutes, and the CDN serves cached copies for 15 minutes, so visitor traffic never reaches Kalshi.
+- Live odds cost at most one Kalshi refresh per server instance every 10 minutes, and the CDN serves cached copies for 15 minutes, so visitor traffic never reaches Kalshi. Headlines work the same way: at most one feed read per instance every 30 minutes, cached 30 minutes at the CDN.
 
 Free tiers of Vercel and Supabase cover a lot of traffic, and the global daily caps stop a bot from running up a bill.
 
@@ -155,6 +159,16 @@ Each option is a concrete action a president could push for, one idea each where
 ## Glossary
 
 `data/glossary.json` holds the dotted-underlined terms. Each has a `definition` (what it is) and `in_practice` (what has actually happened: laws passed, measured results, court rulings, agency counts). Keep `in_practice` to track record, not campaign claims or forecasts, and update it when facts change. A test requires both fields.
+
+## Home page: live odds, movers and news
+
+Below the intro, the home page shows:
+
+- **Live odds**: the top five per party by nomination odds, each with three Kalshi prices: announces a run before 2028 (`KX2028DRUN-28` / `KX2028RRUN-28`), wins the nomination, wins the presidency.
+- **Market movers**: the biggest one-day risers and fallers across the run and nomination markets (Kalshi's price a day earlier vs now), one entry per person, moves under one point ignored.
+- **Big news**: six recent headlines from a Google News search for the 2028 presidential race (headline, outlet, date and link only; nothing is rewritten). Items older than two weeks are hidden. They load after the page is up, so a slow feed never delays it.
+
+Google News RSS is offered for personal, non-commercial use. Before a commercial launch, swap `FEED_URL` in `api/_lib/news.js` for a licensed news API.
 
 ## Market odds (Kalshi)
 
