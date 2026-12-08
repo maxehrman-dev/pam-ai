@@ -1,8 +1,10 @@
 // Ballot Compass scoring. Pure functions only: no DOM, no storage.
 //
-// Per-issue match  = 1 - (|user - candidate| / 4)^2     (0..1)
-//   The penalty grows with distance: one step apart barely costs (94%), opposite ends cost
-//   everything (0%). An opposite view costs 16x a one-step difference, not 4x.
+// Per-issue match  = 1 - gap / furthest     (0..1)
+//   gap      = steps between the candidate and you.
+//   furthest = the most steps anyone could be from you on that issue (4 if you're at an end,
+//              2 if you're in the middle). So 100% = exactly where you are, 0% = as far from
+//              you as anyone could be, and cost grows in step with distance.
 // Issue weight     = Low 1, Medium 2, High 3, Dealbreaker 4
 // Alignment        = sum(weight * match) / sum(weight)   over scored issues
 // Scored issues    = issues the user answered AND the candidate has a known position.
@@ -63,11 +65,29 @@ export function matchLevel(userValue, candidateValue, ideal = null) {
   return 'Opposed';
 }
 
+/** The most steps any position could be from the user's answer (or answer-to-ideal range). */
+export function furthestGap(userValue, ideal = null) {
+  if (!isValidValue(userValue)) return null;
+  const lo = isValidValue(ideal) ? Math.min(userValue, ideal) : userValue;
+  const hi = isValidValue(ideal) ? Math.max(userValue, ideal) : userValue;
+  return Math.max(lo, 4 - hi);
+}
+
 export function issueMatch(userValue, candidateValue, ideal = null) {
   const gap = answerGap(userValue, candidateValue, ideal);
   if (gap === null) return null;
-  const d = gap / 4;
-  return 1 - d * d;
+  const furthest = furthestGap(userValue, ideal);
+  return furthest === 0 ? 1 : 1 - gap / furthest;
+}
+
+/** A plain-words label for a % match. */
+export function matchWord(pct) {
+  if (pct === null || pct === undefined) return null;
+  if (pct >= 80) return 'Strong match';
+  if (pct >= 60) return 'Good match';
+  if (pct >= 40) return 'Mixed';
+  if (pct >= 20) return 'Weak match';
+  return 'Opposite';
 }
 
 /**

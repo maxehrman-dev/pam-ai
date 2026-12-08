@@ -13,6 +13,7 @@ import {
   TIE_THRESHOLD,
   MIN_SCORED,
   idealOf,
+  matchWord,
 } from './scoring.js';
 import {
   CONSENT_VERSION,
@@ -1069,7 +1070,7 @@ function tradingCard(entry, { rank = null, label = null, scope = 'card' } = {}) 
       </div>
       <div class="tcard-match">
         <span class="tcard-pct">${r.alignment === null ? '&ndash;' : `${r.alignment}<small>%</small>`}</span>
-        <span class="tcard-pct-l">${r.alignment === null ? 'no overlap' : 'your match'}</span>
+        <span class="tcard-pct-l">${r.alignment === null ? 'no overlap' : r.thin ? 'match' : esc(matchWord(r.alignment))}</span>
       </div>
       ${scoreBar(r)}
       <p class="tcard-basis">${r.alignment === null ? 'No known positions on your issues' : r.thin ? `Only ${r.scored} known position${r.scored === 1 ? '' : 's'} on your issues, too few to rank` : `${r.scored} of ${r.answered} issues${r.range ? ` &middot; could be ${r.range.low}&ndash;${r.range.high}%` : ''}`}</p>
@@ -1182,7 +1183,7 @@ function featuredCard(entry, runnerUp) {
       ${affiliationChips(c, 3)}
       <div class="tcard-match fcard-match">
         <span class="tcard-pct">${r.alignment}<small>%</small></span>
-        <span class="tcard-pct-l">your match</span>
+        <span class="tcard-pct-l">${esc(matchWord(r.alignment))}</span>
       </div>
       ${scoreBar(r)}
       <p class="tcard-basis">${r.scored} of ${r.answered} issues${r.range ? ` &middot; could be ${r.range.low}&ndash;${r.range.high}%` : ''}</p>
@@ -1219,7 +1220,7 @@ function spectrum(ranked, highlights) {
     const h = highlights.get(c.id);
     const rank = h && h.rank ? `<span class="spec-n">${h.rank}</span>` : '';
     const cls = ['spec-dot', `party-${shortParty(c.party).toLowerCase()}`, h ? 'is-key' : '', h && h.rank ? 'is-top' : ''].join(' ');
-    return `<button type="button" class="${cls}" data-x="${r.alignment}" data-cand="${esc(c.id)}" aria-label="${esc(c.name)}, ${esc(c.party)}, ${r.alignment}%. Show card">${rank}<span class="spec-name">${esc(lastName(c.name))}</span> <span class="spec-pct">${r.alignment}</span></button>`;
+    return `<button type="button" class="${cls}" data-x="${r.alignment}" data-cand="${esc(c.id)}" aria-label="${esc(c.name)}, ${esc(c.party)}, ${r.alignment}% match. Show card">${rank}<span class="spec-name">${esc(lastName(c.name))}</span> <span class="spec-pct">${r.alignment}</span></button>`;
   }).join('');
   const missing = ranked.length - scored.length;
   return `<section class="field-chart" aria-labelledby="chart-h">
@@ -1253,15 +1254,10 @@ function activeParty() {
 }
 
 /**
- * Opps: candidates 20+ points below your best match. They are kept out of the party lists
+ * Opps: candidates under 40% match (a weak match or an opposite). They are kept out of the party lists
  * and shown together in their own section, furthest from you first.
  */
-const OPP_GAP = 20;
-
-function oppCut() {
-  const best = fieldRanked().find((e) => e.result.alignment !== null && !e.result.thin);
-  return best ? best.result.alignment - OPP_GAP : null;
-}
+const OPP_BELOW = 40; // under 40% match: a weak match or an opposite
 
 function isOpp(entry, cut) {
   return cut !== null && entry.result.alignment !== null && !entry.result.thin && entry.result.alignment < cut;
@@ -1271,7 +1267,7 @@ function isOpp(entry, cut) {
 function cardGridHtml() {
   const rankOf = new Map(fieldRanked().map((e, i) => [e.candidate.id, i + 1]));
   const list = filtered(rankedNow());
-  const cut = oppCut();
+  const cut = OPP_BELOW;
   const matches = list.filter((e) => !isOpp(e, cut));
   const opps = list.filter((e) => isOpp(e, cut)).sort((a, b) => a.result.alignment - b.result.alignment);
   const active = activeParty();
@@ -1293,7 +1289,7 @@ function cardGridHtml() {
   const oppHtml = opps.length ? `<section class="opps" aria-labelledby="opps-h">
       <div class="section-head">
         <h3 id="opps-h" class="opps-h">Your opps <span class="muted">${opps.length}</span></h3>
-        <p class="small muted">${OPP_GAP}+ points below your top match, so not a match for you. Furthest from you first.</p>
+        <p class="small muted">Under ${OPP_BELOW}% match: weak matches and opposites. Furthest from you first.</p>
       </div>
       <div class="card-grid opp-grid">${opps.map((e) => tradingCard(e, { rank: rankOf.get(e.candidate.id), label: 'Opp' })).join('')}</div>
     </section>` : '';
@@ -1675,7 +1671,7 @@ function viewCandidate(id) {
     : r.alignment === null
       ? '<div class="pc-match pc-locked"><p>No known positions on the issues you answered.</p></div>'
       : `<div class="pc-match">
-          <div class="tcard-match"><span class="tcard-pct">${r.alignment}<small>%</small></span><span class="tcard-pct-l">your match</span></div>
+          <div class="tcard-match"><span class="tcard-pct">${r.alignment}<small>%</small></span><span class="tcard-pct-l">${esc(r.thin ? 'match' : matchWord(r.alignment))}</span></div>
           ${scoreBar(r)}
           <p class="tcard-basis">${r.scored} of ${r.answered} issues${r.range ? ` &middot; could be ${r.range.low}&ndash;${r.range.high}%` : ''}</p>
           <p class="fcard-why">${esc(matchSentence(r))}</p>
@@ -1859,16 +1855,18 @@ function viewMethodology() {
 
       <h2 id="m-score" tabindex="-1">Scoring</h2>
       <p>Each issue has five positions, numbered 0 to 4 along one spectrum. The numbers order positions; they don't mean left or right. Each is a concrete action a president could push for. Your answer is what you'd want actually pursued. If your ideal goes further or elsewhere, you can add it: anything from your answer to your ideal counts as full agreement, and a candidate only loses points for being outside that range, by how far outside.</p>
-      <p class="formula">gap       = |you &minus; candidate|          (0 to 4 steps)
-match     = 1 &minus; (gap &divide; 4)&sup2;
-alignment = &Sigma;(weight &times; match) &divide; &Sigma;(weight)</p>
-      <p>The further apart you are, the more it costs, and the cost grows faster than the distance. Per issue: same position 100%, one step 94%, two steps 75%, three steps 44%, opposite ends 0%. So holding the opposite view on an issue counts 16 times as much against a candidate as being one step apart.</p>
+      <p class="formula">gap       = steps between you and the candidate
+furthest  = the most steps anyone could be from you on that issue
+match     = 1 &minus; gap &divide; furthest
+% match   = &Sigma;(weight &times; match) &divide; &Sigma;(weight)</p>
+      <p><strong>100% match</strong> means a candidate holds exactly your position on every issue you answered. <strong>0%</strong> means they are as far from you as anyone could be on every one. Cost grows with distance: if your answer is at one end of the scale, one step apart is 75%, two steps 50%, three 25%, and the opposite end 0%. If your answer is in the middle, nobody can be more than two steps away, so two steps is already 0%. That way your least-matched candidates read low instead of sitting near 50%.</p>
+      <p>Labels: 80% and up is a <strong>Strong match</strong>, 60&ndash;79 <strong>Good</strong>, 40&ndash;59 <strong>Mixed</strong>, 20&ndash;39 <strong>Weak</strong>, and under 20 <strong>Opposite</strong>.</p>
       <p>Weights: Low 1, Medium 2, High 3, Dealbreaker 4. On a Dealbreaker issue, any candidate 2 or more steps away is flagged.</p>
       <p>Same position is <strong>Agree</strong>, one step apart is <strong>Close</strong>, two steps is <strong>Differ</strong>, and three or four is <strong>Far apart</strong>. Lists of differences start with the ones that cost the most: the furthest apart on the issues you weighted highest.</p>
       <p>Skipped issues, and issues where a candidate has no clear position, are left out. Each score says how many issues it covers. <strong>"Could be"</strong> shows the range the score could move to if those unknown positions were filled in, from all disagree to all agree. Candidates with fewer than ${MIN_SCORED} known positions on your issues are listed after the rest, because their score rests on too little.</p>
-      <p><strong>Your opps</strong> are candidates who score ${OPP_GAP} or more points below your top match. They are left out of the party lists and shown together at the bottom, furthest from you first.</p>
+      <p><strong>Your opps</strong> are candidates under ${OPP_BELOW}% match. They are left out of the party lists and shown together at the bottom, furthest from you first.</p>
       <p><strong>Kalshi odds</strong> are live prices from Kalshi, a regulated prediction market: a 23% price means traders put about a 23% chance on it. They decide who counts as a front-runner but never change your match score.</p>
-      <p>Example: you agree on a High issue (3 &times; 1.0) and hold opposite views on a Medium one (2 &times; 0). (3 + 0) &divide; 5 = 60%. Were you only one step apart on that Medium issue (2 &times; 0.94), it would be 98%.</p>
+      <p>Example: you agree on a High issue (3 &times; 1.0) and hold opposite views on a Medium one (2 &times; 0). (3 + 0) &divide; 5 = 60%. Were you only one step apart on that Medium issue, with your answer at one end (2 &times; 0.75), it would be (3 + 1.5) &divide; 5 = 90%.</p>
       <p><strong>Tie-breakers.</strong> When your top two are within ${TIE_THRESHOLD} points, you can answer up to three "which matters more to you?" questions, each pairing an issue that favors one of them with one that favors the other. Your answers never change; your picks only change how much those issues count.</p>
 
       <h2 id="m-coding" tabindex="-1">How positions are coded</h2>

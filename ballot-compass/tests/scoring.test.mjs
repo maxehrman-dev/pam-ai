@@ -1,21 +1,39 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { scoreCandidate, rankCandidates, matchLevel, issueMatch } from '../js/scoring.js';
+import { scoreCandidate, rankCandidates, matchLevel, issueMatch, furthestGap, matchWord } from '../js/scoring.js';
 
 const issues = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
 const cand = (id, a, b, c) => ({ id, name: id, positions: { a: { value: a }, b: { value: b }, c: { value: c } } });
 
-test('per-issue match follows 1 - (gap / 4)^2, so distance costs more the further apart', () => {
+test('per-issue match is 1 - gap / furthest possible gap, so the furthest anyone can be is 0%', () => {
   assert.equal(issueMatch(2, 2), 1);
-  assert.equal(issueMatch(0, 1), 0.9375);
-  assert.equal(issueMatch(0, 2), 0.75);
-  assert.equal(issueMatch(0, 3), 0.4375);
+  // Answer at an end: anyone can be up to 4 steps away.
+  assert.equal(issueMatch(0, 1), 0.75);
+  assert.equal(issueMatch(0, 2), 0.5);
+  assert.equal(issueMatch(0, 3), 0.25);
   assert.equal(issueMatch(4, 0), 0);
-  // An opposite view costs 16x a one-step difference.
-  assert.equal((1 - issueMatch(0, 4)) / (1 - issueMatch(0, 1)), 16);
+  // Answer in the middle: nobody can be more than 2 steps away, so 2 steps is already 0%.
+  assert.equal(issueMatch(2, 1), 0.5);
+  assert.equal(issueMatch(2, 0), 0);
+  assert.equal(issueMatch(1, 4), 0);
+  assert.equal(furthestGap(1), 3);
+  assert.equal(furthestGap(1, 0), 3);
+  assert.equal(furthestGap(0, 4), 0);
+  assert.equal(issueMatch(0, 3, 4), 1, 'an answer-to-ideal range covering the whole scale agrees with everyone');
+  // Cost grows with distance: opposite costs 4x a one-step difference.
+  assert.equal((1 - issueMatch(0, 4)) / (1 - issueMatch(0, 1)), 4);
   assert.equal(issueMatch(null, 2), null);
   assert.equal(issueMatch(2, null), null);
+});
+
+test('match words', () => {
+  assert.equal(matchWord(92), 'Strong match');
+  assert.equal(matchWord(60), 'Good match');
+  assert.equal(matchWord(45), 'Mixed');
+  assert.equal(matchWord(20), 'Weak match');
+  assert.equal(matchWord(8), 'Opposite');
+  assert.equal(matchWord(null), null);
 });
 
 test('match levels', () => {
@@ -26,7 +44,7 @@ test('match levels', () => {
   assert.equal(matchLevel(null, 1), 'Skipped');
 });
 
-test('weighted alignment matches the methodology examples (60% and 98%)', () => {
+test('weighted alignment matches the methodology examples (60% and 90%)', () => {
   // Agree on a High issue, opposite views on a Medium one.
   const answers = { a: { value: 2, importance: 3 }, b: { value: 0, importance: 2 } };
   const r = scoreCandidate(answers, cand('x', 2, 4, 4), issues);
@@ -34,7 +52,7 @@ test('weighted alignment matches the methodology examples (60% and 98%)', () => 
   assert.equal(r.scored, 2);
   assert.equal(r.answered, 2);
   assert.equal(r.counts.Opposed, 1);
-  assert.equal(scoreCandidate(answers, cand('y', 2, 1, 4), issues).alignment, 98);
+  assert.equal(scoreCandidate(answers, cand('y', 2, 1, 4), issues).alignment, 90);
 });
 
 test('skipped and unknown issues are excluded and counted', () => {
@@ -125,10 +143,10 @@ import { closeContest, priorityPairs, applyPriority } from '../js/scoring.js';
 
 test('closeContest finds a near-tie at the top', () => {
   const answers = { a: { value: 0, importance: 2 }, b: { value: 0, importance: 2 }, c: { value: 0, importance: 2 } };
-  // x: 100%, y: 92% (two steps apart on 1 of 3 issues -> (2+2+1.5)/6 = 0.9167), z far behind
+  // x: 100%, y: 83% (two steps apart on 1 of 3 issues -> (2+2+1)/6 = 0.833), z 0%
   const ranked = rankCandidates(answers, [cand('x', 0, 0, 0), cand('y', 0, 0, 2), cand('z', 4, 4, 4)], issues);
   assert.equal(closeContest(ranked, 5), null);
-  const pair = closeContest(ranked, 10);
+  const pair = closeContest(ranked, 20);
   assert.deepEqual(pair.map((e) => e.candidate.id), ['x', 'y']);
 });
 
@@ -184,7 +202,7 @@ test('an ideal widens what counts as agreement; distance is measured from the ne
   assert.equal(idealOf({ value: null, ideal: 1 }), null, 'no ideal without an answer');
   const issues1 = [{ id: 'a' }];
   const c = { id: 'c', name: 'C', positions: { a: { value: 0 } } };
-  assert.equal(scoreOne({ a: { value: 1, importance: 2 } }, c, issues1).alignment, 94);
+  assert.equal(scoreOne({ a: { value: 1, importance: 2 } }, c, issues1).alignment, 67);
   const r = scoreOne({ a: { value: 1, importance: 2, ideal: 0 } }, c, issues1);
   assert.equal(r.alignment, 100);
   assert.equal(r.rows[0].level, 'Agree');
