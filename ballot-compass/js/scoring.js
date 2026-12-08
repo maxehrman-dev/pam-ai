@@ -1,10 +1,12 @@
 // Ballot Compass scoring. Pure functions only: no DOM, no storage.
 //
-// Per-issue match  = 1 - gap / furthest     (0..1)
+// Per-issue match  = 1 - (gap / furthest)^1.5     (0..1)
 //   gap      = steps between the candidate and you.
 //   furthest = the most steps anyone could be from you on that issue (4 if you're at an end,
 //              2 if you're in the middle). So 100% = exactly where you are, 0% = as far from
-//              you as anyone could be, and cost grows in step with distance.
+//              you as anyone could be. The 1.5 power makes a near miss cost little and an
+//              extreme opposite cost everything, so a moderate from either party isn't sunk
+//              by small differences.
 // Issue weight     = Low 1, Medium 2, High 3, Dealbreaker 4
 // Alignment        = sum(weight * match) / sum(weight)   over scored issues
 // Scored issues    = issues the user answered AND the candidate has a known position.
@@ -73,11 +75,13 @@ export function furthestGap(userValue, ideal = null) {
   return Math.max(lo, 4 - hi);
 }
 
+export const DISTANCE_POWER = 1.5;
+
 export function issueMatch(userValue, candidateValue, ideal = null) {
   const gap = answerGap(userValue, candidateValue, ideal);
   if (gap === null) return null;
   const furthest = furthestGap(userValue, ideal);
-  return furthest === 0 ? 1 : 1 - gap / furthest;
+  return furthest === 0 ? 1 : 1 - (gap / furthest) ** DISTANCE_POWER;
 }
 
 /** A plain-words label for a % match. */

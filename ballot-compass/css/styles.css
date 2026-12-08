@@ -532,6 +532,13 @@ input[aria-invalid="true"] { border-color: var(--flag); }
 
 /* ---------- Featured #1 card ---------- */
 .hero-row { display: grid; gap: var(--s4); margin-bottom: var(--s5); }
+/* Top Democrat and top Republican, side by side on wide screens */
+.hero-duo { display: grid; gap: var(--s5); margin-bottom: var(--s5); align-items: start; }
+@media (min-width: 1000px) {
+  .hero-duo.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-duo.is-two .fcard { grid-template-columns: minmax(0, 1fr); }
+  .hero-duo.is-two .fcard-front { border-right: 0; border-bottom: 2px solid var(--shadow-ink); }
+}
 @media (min-width: 920px) { .hero-row { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); align-items: start; } }
 .hero-side { display: grid; gap: var(--s3); grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
 @media (min-width: 920px) { .hero-side { grid-template-columns: minmax(0, 1fr); } }
