@@ -8587,3 +8587,25 @@ textarea::placeholder {
   .ask-pam-card.decision-ask-card .decision-try-row .decision-try-chip { min-height: 40px; }
 }
 .daily-subhead { margin: 12px 0 6px; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+
+/* Phone buttons: one primary color, thumb-sized targets, nothing hidden
+   behind the bottom nav. */
+@media (max-width: 640px) {
+  .mobile-home-hero button {
+    background: var(--accent-4);
+    color: var(--accent-on);
+    box-shadow: var(--accent-shadow);
+  }
+  body:has(.mobile-bottom-nav) .cookie-consent-banner {
+    z-index: 90;
+    bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+  .decision-try-row > span { flex-basis: 100%; margin: 0 0 2px; }
+  .ask-pam-card.decision-ask-card .decision-try-row .decision-try-chip { min-height: 44px; }
+  .sample-data-bar .button-secondary { min-height: 44px; }
+  .page-back-button,
+  .auth-page-back { min-height: 44px; }
+  .waitlist-modal > .button-secondary { width: 100%; min-height: 48px; }
+  .live-demo-progress button { height: 44px; padding: 20px 0; }
+  .marketing-nav .foresee-brand strong { white-space: nowrap; }
+}
