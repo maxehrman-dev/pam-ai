@@ -170,6 +170,15 @@
           "source_date": "2025-02",
           "provenance": "Record",
           "needs_verification": true
+        },
+        "voting": {
+          "value": 4,
+          "summary": "Pushed for the SAVE America Act in March 2026, arguing that supporters of American sovereignty should back voter ID.",
+          "source_url": "https://www.dailysignal.com/2026/03/18/american-people-are-sovereign-vance-claps-back-at-reporter-about-save-america-act/",
+          "source_label": "Daily Signal interview coverage",
+          "source_date": "2026-03",
+          "provenance": "Stated 2026",
+          "needs_verification": true
         }
       },
       "links": {
@@ -177,7 +186,21 @@
         "official_label": "Office of the Vice President",
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": [
+        {
+          "label": "MAGA / America First",
+          "note": "Donald Trump's vice president and running mate.",
+          "source_url": "https://ballotpedia.org/JD_Vance",
+          "needs_verification": true
+        },
+        {
+          "label": "National conservatism",
+          "note": "Has spoken at the National Conservatism Conference.",
+          "source_url": "https://en.wikipedia.org/wiki/National_conservatism_in_the_United_States",
+          "needs_verification": true
+        }
+      ]
     },
     {
       "id": "rubio",
@@ -322,6 +345,15 @@
           "source_date": "2024",
           "provenance": "Record",
           "needs_verification": true
+        },
+        "voting": {
+          "value": null,
+          "summary": "No clear public position found.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
         }
       },
       "links": {
@@ -329,7 +361,8 @@
         "official_label": "U.S. Department of State",
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": []
     },
     {
       "id": "desantis",
@@ -468,10 +501,19 @@
         },
         "democracy": {
           "value": 3,
-          "summary": "Opposes changes to the Supreme Court; created a state office to investigate election crimes.",
+          "summary": "Opposes changes to the Supreme Court.",
           "source_url": "https://ballotpedia.org/Ron_DeSantis",
           "source_label": "Ballotpedia profile (secondary summary)",
           "source_date": "2022",
+          "provenance": "Record",
+          "needs_verification": true
+        },
+        "voting": {
+          "value": 3,
+          "summary": "Signed Florida's 2021 election law, which requires an ID number to request a mail ballot; Florida already required photo ID at the polls.",
+          "source_url": "https://www.flsenate.gov/Session/Bill/2021/90",
+          "source_label": "Florida Senate, SB 90 (2021)",
+          "source_date": "2021-05",
           "provenance": "Record",
           "needs_verification": true
         }
@@ -481,7 +523,15 @@
         "official_label": "Office of the Governor of Florida",
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": [
+        {
+          "label": "House Freedom Caucus",
+          "note": "Founding member in 2015, while in Congress.",
+          "source_url": "https://en.wikipedia.org/wiki/Freedom_Caucus",
+          "needs_verification": true
+        }
+      ]
     },
     {
       "id": "cruz",
@@ -626,6 +676,15 @@
           "source_date": "2021",
           "provenance": "Record",
           "needs_verification": true
+        },
+        "voting": {
+          "value": 4,
+          "summary": "Voted in March 2026 to open Senate debate on the SAVE America Act, which requires photo ID to vote and proof of citizenship to register.",
+          "source_url": "https://www.ktoo.org/2026/03/18/murkowski-is-sole-republican-to-vote-to-block-the-save-act/",
+          "source_label": "KTOO / Alaska Public Media on the Senate vote",
+          "source_date": "2026-03",
+          "provenance": "Record",
+          "needs_verification": true
         }
       },
       "links": {
@@ -633,7 +692,15 @@
         "official_label": "Senate office",
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": [
+        {
+          "label": "Tea Party movement",
+          "note": "Won his 2012 Senate primary as a Tea Party favorite.",
+          "source_url": "https://ballotpedia.org/Ted_Cruz",
+          "needs_verification": true
+        }
+      ]
     },
     {
       "id": "paul",
@@ -778,6 +845,15 @@
           "source_date": "2021",
           "provenance": "Record",
           "needs_verification": true
+        },
+        "voting": {
+          "value": 4,
+          "summary": "Voted in March 2026 to open Senate debate on the SAVE America Act, which requires photo ID to vote and proof of citizenship to register.",
+          "source_url": "https://www.ktoo.org/2026/03/18/murkowski-is-sole-republican-to-vote-to-block-the-save-act/",
+          "source_label": "KTOO / Alaska Public Media on the Senate vote",
+          "source_date": "2026-03",
+          "provenance": "Record",
+          "needs_verification": true
         }
       },
       "links": {
@@ -785,7 +861,15 @@
         "official_label": "Senate office",
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": [
+        {
+          "label": "Libertarian Republican",
+          "note": "Leads the party's libertarian wing; son of former Rep. Ron Paul.",
+          "source_url": "https://ballotpedia.org/Rand_Paul",
+          "needs_verification": true
+        }
+      ]
     },
     {
       "id": "kemp",
@@ -923,8 +1007,17 @@
           "needs_verification": true
         },
         "democracy": {
+          "value": null,
+          "summary": "No clear public position found.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
+        },
+        "voting": {
           "value": 3,
-          "summary": "Certified Georgia's 2020 election results despite pressure to overturn them; signed a 2021 law tightening voter-ID and absentee rules.",
+          "summary": "Signed Georgia's 2021 election law, which added an ID requirement for absentee ballots; Georgia already required photo ID at the polls.",
           "source_url": "https://ballotpedia.org/Brian_Kemp",
           "source_label": "Ballotpedia profile (secondary summary)",
           "source_date": "2021-03",
@@ -937,7 +1030,8 @@
         "official_label": "Office of the Governor of Georgia",
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": []
     },
     {
       "id": "youngkin",
@@ -1082,6 +1176,15 @@
           "source_date": null,
           "provenance": null,
           "needs_verification": true
+        },
+        "voting": {
+          "value": 3,
+          "summary": "Ordered daily checks in 2024 to remove suspected noncitizens from Virginia's voter rolls; the Supreme Court let the removals go ahead.",
+          "source_url": "https://www.npr.org/2024/10/30/g-s1-30644/supreme-court-virginia-elections",
+          "source_label": "NPR",
+          "source_date": "2024-10",
+          "provenance": "Record",
+          "needs_verification": true
         }
       },
       "links": {
@@ -1089,7 +1192,8 @@
         "official_label": null,
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": []
     },
     {
       "id": "huckabee-sanders",
@@ -1234,6 +1338,15 @@
           "source_date": null,
           "provenance": null,
           "needs_verification": true
+        },
+        "voting": {
+          "value": null,
+          "summary": "No clear public position found.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
         }
       },
       "links": {
@@ -1241,7 +1354,8 @@
         "official_label": "Office of the Governor of Arkansas",
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": []
     },
     {
       "id": "hawley",
@@ -1386,6 +1500,15 @@
           "source_date": "2021-01",
           "provenance": "Record",
           "needs_verification": true
+        },
+        "voting": {
+          "value": 4,
+          "summary": "Voted in March 2026 to open Senate debate on the SAVE America Act, which requires photo ID to vote and proof of citizenship to register.",
+          "source_url": "https://www.ktoo.org/2026/03/18/murkowski-is-sole-republican-to-vote-to-block-the-save-act/",
+          "source_label": "KTOO / Alaska Public Media on the Senate vote",
+          "source_date": "2026-03",
+          "provenance": "Record",
+          "needs_verification": true
         }
       },
       "links": {
@@ -1393,7 +1516,15 @@
         "official_label": "Senate office",
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": [
+        {
+          "label": "National conservatism",
+          "note": "Has spoken at the National Conservatism Conference.",
+          "source_url": "https://en.wikipedia.org/wiki/National_conservatism_in_the_United_States",
+          "needs_verification": true
+        }
+      ]
     },
     {
       "id": "harris",
@@ -1538,6 +1669,15 @@
           "source_date": "2024-07",
           "provenance": "Record",
           "needs_verification": true
+        },
+        "voting": {
+          "value": 1,
+          "summary": "As vice president, led the administration's 2021-2022 push for the Freedom to Vote Act, which set a national ID standard that accepts non-photo documents.",
+          "source_url": "https://ballotpedia.org/Kamala_Harris",
+          "source_label": "Ballotpedia profile (secondary summary)",
+          "source_date": "2022-01",
+          "provenance": "Record",
+          "needs_verification": true
         }
       },
       "links": {
@@ -1545,7 +1685,8 @@
         "official_label": null,
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": []
     },
     {
       "id": "ossoff",
@@ -1690,6 +1831,15 @@
           "source_date": null,
           "provenance": null,
           "needs_verification": true
+        },
+        "voting": {
+          "value": 1,
+          "summary": "Voted for the Freedom to Vote Act in 2022, which set a national ID standard that accepts non-photo documents, and against the SAVE America Act's photo ID amendment in March 2026.",
+          "source_url": "https://idahocapitalsun.com/2026/03/26/repub/us-senate-turns-down-photo-id-requirement-for-voting-slammed-by-dems-as-theatrics/",
+          "source_label": "Senate vote coverage (States Newsroom)",
+          "source_date": "2026-03",
+          "provenance": "Record",
+          "needs_verification": true
         }
       },
       "links": {
@@ -1697,7 +1847,8 @@
         "official_label": "Senate office",
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": []
     },
     {
       "id": "buttigieg",
@@ -1842,6 +1993,15 @@
           "source_date": "2019",
           "provenance": "Record",
           "needs_verification": true
+        },
+        "voting": {
+          "value": null,
+          "summary": "No clear public position found.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
         }
       },
       "links": {
@@ -1849,7 +2009,8 @@
         "official_label": null,
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": []
     },
     {
       "id": "ocasio-cortez",
@@ -1994,6 +2155,15 @@
           "source_date": "2024-07",
           "provenance": "Record",
           "needs_verification": true
+        },
+        "voting": {
+          "value": 1,
+          "summary": "Voted for the Freedom to Vote Act in 2022, which set a national ID standard that accepts non-photo documents, and against the SAVE America Act in February 2026.",
+          "source_url": "https://www.nbcnews.com/politics/congress/house-passes-save-america-act-trump-backed-election-bill-rcna258614",
+          "source_label": "NBC News on the House vote",
+          "source_date": "2026-02",
+          "provenance": "Record",
+          "needs_verification": true
         }
       },
       "links": {
@@ -2001,7 +2171,33 @@
         "official_label": "House office",
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": [
+        {
+          "label": "Democratic Socialists of America",
+          "note": "Member of the New York City chapter. The national DSA withdrew its endorsement in 2024; the city chapter still endorses her.",
+          "source_url": "https://www.cityandstateny.com/politics/2025/08/dsa-collision-course-aoc/407434/",
+          "needs_verification": true
+        },
+        {
+          "label": "Congressional Progressive Caucus",
+          "note": "Member.",
+          "source_url": "https://en.wikipedia.org/wiki/List_of_members_of_the_Congressional_Progressive_Caucus",
+          "needs_verification": true
+        },
+        {
+          "label": "Justice Democrats",
+          "note": "Recruited her for her 2018 primary.",
+          "source_url": "https://en.wikipedia.org/wiki/Justice_Democrats",
+          "needs_verification": true
+        },
+        {
+          "label": "The Squad",
+          "note": "Founding member of the group of progressive House Democrats elected in 2018.",
+          "source_url": "https://en.wikipedia.org/wiki/The_Squad_(United_States_Congress)",
+          "needs_verification": true
+        }
+      ]
     },
     {
       "id": "newsom",
@@ -2146,6 +2342,15 @@
           "source_date": null,
           "provenance": null,
           "needs_verification": true
+        },
+        "voting": {
+          "value": 0,
+          "summary": "Signed a 2024 law barring California cities from requiring voter ID at the polls, aimed at a Huntington Beach measure.",
+          "source_url": "https://laist.com/news/politics/huntington-beach-voter-id-law-newsom",
+          "source_label": "LAist",
+          "source_date": "2024-09",
+          "provenance": "Record",
+          "needs_verification": true
         }
       },
       "links": {
@@ -2153,7 +2358,8 @@
         "official_label": "Office of the Governor of California",
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": []
     },
     {
       "id": "shapiro",
@@ -2298,6 +2504,15 @@
           "source_date": null,
           "provenance": null,
           "needs_verification": true
+        },
+        "voting": {
+          "value": 1,
+          "summary": "Has said he is open to expanded voter ID in Pennsylvania as long as it doesn't disenfranchise voters, possibly as part of a deal for early voting.",
+          "source_url": "https://www.spotlightpa.org/news/2025/05/voter-identification-election-modernization-pennsylvania-legislature-deadlock-deals/",
+          "source_label": "Spotlight PA / Votebeat",
+          "source_date": "2025-05",
+          "provenance": "Record",
+          "needs_verification": true
         }
       },
       "links": {
@@ -2305,7 +2520,8 @@
         "official_label": "Office of the Governor of Pennsylvania",
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": []
     },
     {
       "id": "beshear",
@@ -2450,6 +2666,15 @@
           "source_date": null,
           "provenance": null,
           "needs_verification": true
+        },
+        "voting": {
+          "value": 1,
+          "summary": "Vetoed Kentucky's 2020 photo ID bill, citing closed ID offices during the pandemic and no evidence of impersonation fraud; lawmakers overrode the veto.",
+          "source_url": "https://www.pbs.org/newshour/politics/kentucky-lawmakers-override-veto-of-voter-id-measure",
+          "source_label": "PBS NewsHour (AP)",
+          "source_date": "2020-04",
+          "provenance": "Record",
+          "needs_verification": true
         }
       },
       "links": {
@@ -2457,7 +2682,8 @@
         "official_label": "Office of the Governor of Kentucky",
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": []
     },
     {
       "id": "pritzker",
@@ -2602,6 +2828,15 @@
           "source_date": null,
           "provenance": null,
           "needs_verification": true
+        },
+        "voting": {
+          "value": 1,
+          "summary": "Called the SAVE America Act voter suppression that isn't about stopping fraud.",
+          "source_url": "https://www.nbcchicago.com/news/local/heres-how-the-save-act-could-radically-change-voting-in-illinois/3903777/",
+          "source_label": "NBC Chicago",
+          "source_date": "2026-02",
+          "provenance": "Stated 2026",
+          "needs_verification": true
         }
       },
       "links": {
@@ -2609,7 +2844,8 @@
         "official_label": "Office of the Governor of Illinois",
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": []
     },
     {
       "id": "kelly",
@@ -2754,6 +2990,15 @@
           "source_date": null,
           "provenance": null,
           "needs_verification": true
+        },
+        "voting": {
+          "value": 1,
+          "summary": "Voted for the Freedom to Vote Act in 2022, which set a national ID standard that accepts non-photo documents, and against the SAVE America Act's photo ID amendment in March 2026.",
+          "source_url": "https://idahocapitalsun.com/2026/03/26/repub/us-senate-turns-down-photo-id-requirement-for-voting-slammed-by-dems-as-theatrics/",
+          "source_label": "Senate vote coverage (States Newsroom)",
+          "source_date": "2026-03",
+          "provenance": "Record",
+          "needs_verification": true
         }
       },
       "links": {
@@ -2761,7 +3006,8 @@
         "official_label": "Senate office",
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": []
     },
     {
       "id": "gallego",
@@ -2906,6 +3152,15 @@
           "source_date": null,
           "provenance": null,
           "needs_verification": true
+        },
+        "voting": {
+          "value": 1,
+          "summary": "Voted for the Freedom to Vote Act in the House in 2022, and against the SAVE America Act's photo ID amendment in the Senate in March 2026.",
+          "source_url": "https://idahocapitalsun.com/2026/03/26/repub/us-senate-turns-down-photo-id-requirement-for-voting-slammed-by-dems-as-theatrics/",
+          "source_label": "Senate vote coverage (States Newsroom)",
+          "source_date": "2026-03",
+          "provenance": "Record",
+          "needs_verification": true
         }
       },
       "links": {
@@ -2913,7 +3168,15 @@
         "official_label": "Senate office",
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": [
+        {
+          "label": "Former Congressional Progressive Caucus member",
+          "note": "Joined in 2015 and let his membership lapse at the end of 2023.",
+          "source_url": "https://www.nbcnews.com/politics/2024-election/ruben-gallego-redefines-seeks-senate-promotion-arizona-rcna146568",
+          "needs_verification": true
+        }
+      ]
     },
     {
       "id": "khanna",
@@ -3058,6 +3321,15 @@
           "source_date": "2022",
           "provenance": "Record",
           "needs_verification": true
+        },
+        "voting": {
+          "value": 1,
+          "summary": "Voted for the Freedom to Vote Act in 2022, which set a national ID standard that accepts non-photo documents, and against the SAVE America Act in February 2026.",
+          "source_url": "https://www.nbcnews.com/politics/congress/house-passes-save-america-act-trump-backed-election-bill-rcna258614",
+          "source_label": "NBC News on the House vote",
+          "source_date": "2026-02",
+          "provenance": "Record",
+          "needs_verification": true
         }
       },
       "links": {
@@ -3065,7 +3337,21 @@
         "official_label": "House office",
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": [
+        {
+          "label": "Congressional Progressive Caucus",
+          "note": "Member and former first vice chair.",
+          "source_url": "https://en.wikipedia.org/wiki/List_of_members_of_the_Congressional_Progressive_Caucus",
+          "needs_verification": true
+        },
+        {
+          "label": "Sanders 2020 campaign",
+          "note": "National co-chair of Bernie Sanders' 2020 presidential campaign.",
+          "source_url": "https://ballotpedia.org/Ro_Khanna",
+          "needs_verification": true
+        }
+      ]
     },
     {
       "id": "emanuel",
@@ -3210,6 +3496,15 @@
           "source_date": null,
           "provenance": null,
           "needs_verification": true
+        },
+        "voting": {
+          "value": null,
+          "summary": "No clear public position found.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
         }
       },
       "links": {
@@ -3217,7 +3512,8 @@
         "official_label": null,
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": []
     },
     {
       "id": "warnock",
@@ -3362,6 +3658,15 @@
           "source_date": null,
           "provenance": "Record",
           "needs_verification": true
+        },
+        "voting": {
+          "value": 1,
+          "summary": "Has said he supports voter ID that accepts a wide range of documents.Voted for the Freedom to Vote Act in 2022, which set a national ID standard that accepts non-photo documents, and against the SAVE America Act's photo ID amendment in March 2026.",
+          "source_url": "https://idahocapitalsun.com/2026/03/26/repub/us-senate-turns-down-photo-id-requirement-for-voting-slammed-by-dems-as-theatrics/",
+          "source_label": "Senate vote coverage (States Newsroom)",
+          "source_date": "2026-03",
+          "provenance": "Record",
+          "needs_verification": true
         }
       },
       "links": {
@@ -3369,7 +3674,8 @@
         "official_label": "Senate office",
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": []
     },
     {
       "id": "carlson",
@@ -3514,6 +3820,15 @@
           "source_date": null,
           "provenance": null,
           "needs_verification": true
+        },
+        "voting": {
+          "value": null,
+          "summary": "No clear public position found.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
         }
       },
       "links": {
@@ -3521,7 +3836,8 @@
         "official_label": null,
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": []
     },
     {
       "id": "mcentee",
@@ -3666,6 +3982,15 @@
           "source_date": null,
           "provenance": null,
           "needs_verification": true
+        },
+        "voting": {
+          "value": null,
+          "summary": "No clear public position found.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
         }
       },
       "links": {
@@ -3673,7 +3998,8 @@
         "official_label": null,
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": []
     },
     {
       "id": "massie",
@@ -3818,6 +4144,15 @@
           "source_date": null,
           "provenance": null,
           "needs_verification": true
+        },
+        "voting": {
+          "value": 4,
+          "summary": "Voted for the SAVE America Act in February 2026; every House Republican backed it.",
+          "source_url": "https://www.nbcnews.com/politics/congress/house-passes-save-america-act-trump-backed-election-bill-rcna258614",
+          "source_label": "NBC News on the House vote",
+          "source_date": "2026-02",
+          "provenance": "Record",
+          "needs_verification": true
         }
       },
       "links": {
@@ -3825,7 +4160,15 @@
         "official_label": "House office",
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": [
+        {
+          "label": "Libertarian Republican",
+          "note": "Associated with the House Liberty Caucus.",
+          "source_url": "https://en.wikipedia.org/wiki/Liberty_Caucus",
+          "needs_verification": true
+        }
+      ]
     },
     {
       "id": "miller",
@@ -3970,6 +4313,15 @@
           "source_date": "2025",
           "provenance": "Record",
           "needs_verification": true
+        },
+        "voting": {
+          "value": null,
+          "summary": "No clear public position found.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
         }
       },
       "links": {
@@ -3977,7 +4329,21 @@
         "official_label": "White House",
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": [
+        {
+          "label": "MAGA / America First",
+          "note": "Senior Trump adviser in both administrations.",
+          "source_url": "https://ballotpedia.org/Stephen_Miller",
+          "needs_verification": true
+        },
+        {
+          "label": "America First Legal",
+          "note": "Founded the conservative legal group in 2021.",
+          "source_url": "https://en.wikipedia.org/wiki/America_First_Legal",
+          "needs_verification": true
+        }
+      ]
     },
     {
       "id": "moore",
@@ -4122,6 +4488,15 @@
           "source_date": null,
           "provenance": null,
           "needs_verification": true
+        },
+        "voting": {
+          "value": null,
+          "summary": "No clear public position found.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
         }
       },
       "links": {
@@ -4129,7 +4504,8 @@
         "official_label": "Governor's office",
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": []
     },
     {
       "id": "el-sayed",
@@ -4274,6 +4650,15 @@
           "source_date": null,
           "provenance": null,
           "needs_verification": true
+        },
+        "voting": {
+          "value": null,
+          "summary": "No clear public position found.",
+          "source_url": null,
+          "source_label": null,
+          "source_date": null,
+          "provenance": null,
+          "needs_verification": true
         }
       },
       "links": {
@@ -4281,7 +4666,15 @@
         "official_label": null,
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": [
+        {
+          "label": "Sanders-backed progressive",
+          "note": "Endorsed by Bernie Sanders and every member of the Squad in 2026. Has said he is not a DSA member.",
+          "source_url": "https://www.foxnews.com/politics/squad-endorses-abdul-el-sayed-days-before-michigan-democratic-senate-primary",
+          "needs_verification": true
+        }
+      ]
     },
     {
       "id": "talarico",
@@ -4426,6 +4819,15 @@
           "source_date": null,
           "provenance": null,
           "needs_verification": true
+        },
+        "voting": {
+          "value": 1,
+          "summary": "Left Texas with other House Democrats in 2021 to block a state election bill that added ID-number rules for mail ballots and limited early-voting hours.",
+          "source_url": "https://www.npr.org/transcripts/1015754839",
+          "source_label": "NPR interview",
+          "source_date": "2021-07",
+          "provenance": "Record",
+          "needs_verification": true
         }
       },
       "links": {
@@ -4433,7 +4835,8 @@
         "official_label": null,
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": []
     },
     {
       "id": "van-hollen",
@@ -4578,6 +4981,15 @@
           "source_date": null,
           "provenance": null,
           "needs_verification": true
+        },
+        "voting": {
+          "value": 1,
+          "summary": "Voted for the Freedom to Vote Act in 2022, which set a national ID standard that accepts non-photo documents, and against the SAVE America Act's photo ID amendment in March 2026.",
+          "source_url": "https://idahocapitalsun.com/2026/03/26/repub/us-senate-turns-down-photo-id-requirement-for-voting-slammed-by-dems-as-theatrics/",
+          "source_label": "Senate vote coverage (States Newsroom)",
+          "source_date": "2026-03",
+          "provenance": "Record",
+          "needs_verification": true
         }
       },
       "links": {
@@ -4585,7 +4997,8 @@
         "official_label": "Senate office",
         "campaign_url": null,
         "needs_verification": true
-      }
+      },
+      "affiliations": []
     }
   ]
 }

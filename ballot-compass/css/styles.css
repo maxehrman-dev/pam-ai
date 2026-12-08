@@ -28,6 +28,8 @@
   --party-r: #8c2f2f;
   --party-d: #2a4a7f;
   --party-other: #4a4945;
+  --kalshi: #00875a;       /* Kalshi green, darkened for text contrast */
+  --kalshi-soft: #e3f6ee;
 
   /* Type: 12px floor, 16px body */
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
@@ -62,6 +64,7 @@
     --pop: #f5cf45; --pop-ink: #161513; --pop-soft: #3a3214; --shadow-ink: #8a8478;
     --flag: #e9b95c; --flag-soft: #2d2412; --focus: #5fd6c2;
     --party-r: #e8a29c; --party-d: #a5bfe9; --party-other: #b9b4a8;
+    --kalshi: #3ee0a2; --kalshi-soft: #0f2c22;
     color-scheme: dark;
   }
 }
@@ -72,6 +75,7 @@
   --pop: #f5cf45; --pop-ink: #161513; --pop-soft: #3a3214; --shadow-ink: #8a8478;
   --flag: #e9b95c; --flag-soft: #2d2412; --focus: #5fd6c2;
   --party-r: #e8a29c; --party-d: #a5bfe9; --party-other: #b9b4a8;
+  --kalshi: #3ee0a2; --kalshi-soft: #0f2c22;
   color-scheme: dark;
 }
 
@@ -327,6 +331,17 @@ input[aria-invalid="true"] { border-color: var(--flag); }
 .field-grid { display: grid; gap: 0 var(--s4); }
 @media (min-width: 640px) { .field-grid { grid-template-columns: 1fr 1fr; } .field-grid .field:last-child { grid-column: 1 / -1; } }
 .field-hint { font-size: var(--t-sm); color: var(--ink-2); margin: 0; }
+/* Income spectrum: a slider from the lowest to the highest bracket */
+.spectrum-field { gap: var(--s3); }
+.spectrum-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--s1) var(--s3); }
+.spectrum-head output { font-weight: 700; font-variant-numeric: tabular-nums; }
+.spectrum-field.is-unset .spectrum-head output { font-weight: 400; color: var(--ink-2); }
+.spectrum-range { width: 100%; height: var(--tap); margin: 0; accent-color: var(--accent); cursor: pointer; }
+.spectrum-field.is-unset .spectrum-range { opacity: 0.55; }
+.spectrum-range:disabled { cursor: not-allowed; opacity: 0.35; }
+.spectrum-ends { display: flex; justify-content: space-between; font-size: var(--t-sm); color: var(--ink-2); margin-top: calc(-1 * var(--s2)); }
+.spectrum-prefer { display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--tap); font-weight: 400 !important; justify-self: start; cursor: pointer; }
+.spectrum-prefer input { width: 20px; height: 20px; accent-color: var(--accent); }
 .consent { display: grid; grid-template-columns: auto 1fr; gap: var(--s3); align-items: center; min-height: 44px; margin: var(--s1) 0 0; font-size: var(--t-sm); cursor: pointer; }
 .consent input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
 .inline-form { display: flex; gap: var(--s2); flex-wrap: wrap; }
@@ -553,7 +568,7 @@ input[aria-invalid="true"] { border-color: var(--flag); }
 /* ---------- Spectrum: everyone on one 0-100% line ---------- */
 .field-chart { margin-top: var(--s7); }
 .field-chart h2 { margin-bottom: var(--s4); }
-.spectrum { --dot: 26px; --gap: 4px; padding: 0 15px; }
+.spectrum { --dot: 28px; --gap: 4px; }
 .spec-plot {
   position: relative; border-bottom: 2px solid var(--rule-strong);
   height: calc(var(--rows, 1) * (var(--dot) + var(--gap)) + 10px);
@@ -561,20 +576,25 @@ input[aria-invalid="true"] { border-color: var(--flag); }
   background-image: linear-gradient(to right, var(--rule) 1px, transparent 1px);
   background-size: 25% 100%;
 }
+/* Each candidate is a name label centred over their score */
 .spec-dot {
   position: absolute; bottom: calc(var(--row, 0) * (var(--dot) + var(--gap)) + 6px); transform: translateX(-50%);
-  width: var(--dot); height: var(--dot); border-radius: 50%; padding: 0; cursor: pointer;
-  display: grid; place-items: center; font: 700 var(--t-xs)/1 var(--sans);
+  height: var(--dot); padding: 0 7px; border-radius: var(--r-pill); cursor: pointer; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 4px; font: 600 var(--t-xs)/1 var(--sans);
   background: var(--surface); border: 1.5px solid currentColor;
 }
-/* Invisible hit area so each dot is a 44px target */
-.spec-dot::after { content: ""; position: absolute; inset: -9px; }
+.spec-name { color: var(--ink); }
+.spec-pct { font-weight: 700; font-variant-numeric: tabular-nums; }
+.spec-n { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--shadow-ink); color: var(--pop); font: 700 var(--t-xs)/1 var(--sans); }
+/* Invisible hit area so each label is a 44px target */
+.spec-dot::after { content: ""; position: absolute; inset: -8px -2px; }
 .spec-dot.party-d { color: var(--party-d); }
 .spec-dot.party-r { color: var(--party-r); }
 .spec-dot.is-key:not(.is-top) { background: var(--accent-soft); z-index: 1; }
-.spec-dot.is-top { background: var(--pop); border: 2px solid var(--shadow-ink); color: var(--pop-ink); font-family: var(--serif); z-index: 2; }
+.spec-dot.is-top { background: var(--pop); border: 2px solid var(--shadow-ink); z-index: 2; }
+.spec-dot.is-top .spec-name, .spec-dot.is-top .spec-pct { color: var(--pop-ink); }
 .spec-dot[aria-pressed="true"] { outline: 3px solid var(--focus); outline-offset: 2px; z-index: 3; }
-.spec-axis { display: flex; justify-content: space-between; font-size: var(--t-xs); color: var(--ink-2); margin: var(--s2) -15px 0; }
+.spec-axis { display: flex; justify-content: space-between; font-size: var(--t-xs); color: var(--ink-2); margin: var(--s2) 0 0; }
 
 /* ---------- Deck ---------- */
 .deck { margin-top: var(--s7); }
@@ -770,3 +790,43 @@ table.data tr.row-flagged th[scope="row"], table.data tr.row-flagged td { backgr
   .tcard, .fcard, .player, .btn-primary { box-shadow: none !important; }
   .fcard-front, .hl-name, mark.hl { background: none !important; }
 }
+
+/* ---------- Kalshi odds ---------- */
+.kalshi-mark {
+  display: inline-block; font: 800 0.8125rem/1 var(--sans); letter-spacing: -0.01em;
+  color: var(--kalshi); padding: 3px 6px; border-radius: 4px; background: var(--kalshi-soft);
+}
+.kalshi-mark.is-sm { font-size: var(--t-xs); padding: 2px 5px; }
+.kalshi-badge {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px var(--s2);
+  padding: var(--s2) var(--s3); border: 1.5px solid var(--kalshi); border-radius: var(--r-sm); background: var(--surface); text-align: left;
+}
+.kalshi-badge .kalshi-mark { grid-row: span 2; align-self: center; }
+.kb-v { font: 700 var(--t-lg)/1 var(--serif); color: var(--ink); font-variant-numeric: tabular-nums; }
+.kb-l { font-size: var(--t-xs); color: var(--ink-2); line-height: 1.25; }
+.kb-sub { grid-column: 2; font-size: var(--t-xs); color: var(--ink-2); }
+.kalshi-badge.is-empty { border-style: dashed; border-color: var(--rule); }
+.kalshi-badge.is-empty .kalshi-mark { grid-row: auto; }
+.kalshi-badge.is-big { padding: var(--s3) var(--s4); }
+.kalshi-badge.is-big .kb-v { font-size: var(--t-xl); }
+.kalshi-badge.is-big .kb-l { font-size: var(--t-sm); }
+.odds-note .kalshi-mark { margin-right: 2px; vertical-align: 1px; }
+
+/* ---------- Affiliations ---------- */
+.affils { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.affil { font-size: var(--t-xs); font-weight: 600; line-height: 1.2; padding: 3px 7px; border-radius: var(--r-pill); border: 1px solid var(--rule); background: var(--paper); color: var(--ink); }
+.affil-more { color: var(--ink-2); font-weight: 400; }
+.tcard-more .affils, .fcard-back .affils { justify-content: flex-start; margin: var(--s3) 0; }
+.fcard-front .affil { background: var(--surface); border-color: var(--shadow-ink); color: var(--ink); }
+.affil-list { margin: var(--s5) 0; }
+.affil-list ul { margin: 0; padding-left: 1.1em; display: grid; gap: var(--s2); }
+.affil-list li { font-size: var(--t-sm); }
+
+/* ---------- Your opps ---------- */
+.opps { margin-top: var(--s6); padding-top: var(--s4); border-top: 2px dashed var(--rule); }
+.opps-h { margin: 0; font-size: var(--t-md); }
+.opps-h .muted { font-family: var(--sans); font-size: var(--t-sm); font-weight: 400; }
+.opps .tcard { background: var(--paper); }
+.opps .tcard-pct { color: var(--party-r); }
+.opps .tcard-label { color: var(--party-r); }
+.kalshi-badge.is-big { margin-block: var(--s3) var(--s2); }

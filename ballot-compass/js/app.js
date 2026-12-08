@@ -266,7 +266,8 @@ function loadSaved() {
     const data = JSON.parse(raw);
     state.answers = sanitizeAnswers(data.answers);
     const prof = data.profile && typeof data.profile === 'object' ? data.profile : {};
-    for (const f of DEMOGRAPHIC_FIELDS) state.profile[f.id] = isValidDemographic(f.id, prof[f.id]) && prof[f.id] ? prof[f.id] : null;
+    // Legacy values (old income brackets) are dropped so the question is asked again.
+    for (const f of DEMOGRAPHIC_FIELDS) state.profile[f.id] = isValidDemographic(f.id, prof[f.id]) && prof[f.id] && !(f.legacy || []).includes(prof[f.id]) ? prof[f.id] : null;
     const sh = data.share;
     state.share = sh && typeof sh.id === 'string' && /^[0-9a-f-]{36}$/i.test(sh.id) ? { id: sh.id, sharedOn: String(sh.sharedOn || ''), sig: String(sh.sig || '') } : null;
     state.shareOff = data.shareOff === true;
@@ -585,7 +586,7 @@ function wireQuestion() {
 
 function profileFields(step) {
   const p = state.profile;
-  return DEMOGRAPHIC_FIELDS.filter((f) => f.step === step).map((f) => `
+  return DEMOGRAPHIC_FIELDS.filter((f) => f.step === step).map((f) => (f.spectrum ? spectrumField(f) : `
     <div class="field">
       <label for="d-${f.id}">${esc(f.label)}</label>
       <select id="d-${f.id}" name="${f.id}">
@@ -593,7 +594,28 @@ function profileFields(step) {
         ${f.options.map((o) => `<option value="${esc(o.value)}" ${p[f.id] === o.value ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}
         <option value="${PREFER_NOT.value}" ${p[f.id] === PREFER_NOT.value ? 'selected' : ''}>${PREFER_NOT.label}</option>
       </select>
-    </div>`).join('');
+    </div>`)).join('');
+}
+
+/** A slider from the lowest to the highest bracket. Nothing is saved until it is moved or tapped. */
+function spectrumField(f) {
+  const v = state.profile[f.id];
+  const idx = f.options.findIndex((o) => o.value === v);
+  const prefer = v === PREFER_NOT.value;
+  const set = idx >= 0;
+  const pos = set ? idx : Math.floor(f.options.length / 2);
+  const shown = set ? f.options[idx].label : prefer ? PREFER_NOT.label : 'Slide to choose';
+  return `
+    <div class="field field-wide spectrum-field${set ? '' : ' is-unset'}" data-spectrum="${f.id}">
+      <div class="spectrum-head">
+        <label for="d-${f.id}">${esc(f.label)}</label>
+        <output id="d-${f.id}-out" for="d-${f.id}" aria-live="polite">${esc(shown)}</output>
+      </div>
+      <input type="range" class="spectrum-range" id="d-${f.id}" name="${f.id}" min="0" max="${f.options.length - 1}" step="1" value="${pos}"
+        aria-valuetext="${esc(set ? f.options[idx].label : 'Not chosen')}" ${prefer ? 'disabled' : ''}>
+      <div class="spectrum-ends" aria-hidden="true"><span>${esc(f.options[0].short)}</span><span>${esc(f.options[Math.floor(f.options.length / 2)].short)}</span><span>${esc(f.options[f.options.length - 1].short)}</span></div>
+      <label class="spectrum-prefer"><input type="checkbox" data-prefer="${f.id}" ${prefer ? 'checked' : ''}> ${PREFER_NOT.label}</label>
+    </div>`;
 }
 
 function saveProfileOnChange(form) {
@@ -603,6 +625,37 @@ function saveProfileOnChange(form) {
       save();
     }
   });
+  for (const wrap of form.querySelectorAll('[data-spectrum]')) {
+    const id = wrap.dataset.spectrum;
+    const field = DEMOGRAPHIC_FIELDS.find((f) => f.id === id);
+    const range = wrap.querySelector('input[type=range]');
+    const out = wrap.querySelector('output');
+    const prefer = wrap.querySelector('[data-prefer]');
+    const pick = () => {
+      const o = field.options[Number(range.value)];
+      state.profile[id] = o.value;
+      out.textContent = o.label;
+      range.setAttribute('aria-valuetext', o.label);
+      wrap.classList.remove('is-unset');
+      save();
+    };
+    range.addEventListener('input', pick);
+    range.addEventListener('click', pick); // tapping the starting point still counts as an answer
+    prefer.addEventListener('change', () => {
+      range.disabled = prefer.checked;
+      if (prefer.checked) {
+        state.profile[id] = PREFER_NOT.value;
+        out.textContent = PREFER_NOT.label;
+        wrap.classList.add('is-unset');
+        save();
+      } else {
+        state.profile[id] = null;
+        out.textContent = 'Slide to choose';
+        range.setAttribute('aria-valuetext', 'Not chosen');
+        save();
+      }
+    });
+  }
 }
 
 function profileSummary() {
@@ -894,6 +947,11 @@ function scoreBar(r) {
 
 /* ----- trading cards ----- */
 
+function lastName(name) {
+  const parts = String(name).trim().split(/\s+/);
+  return parts[parts.length - 1];
+}
+
 function initials(name) {
   const parts = String(name).replace(/\./g, '').split(/\s+/).filter(Boolean);
   if (!parts.length) return '?';
@@ -902,6 +960,41 @@ function initials(name) {
 
 function monogram(c, size = '') {
   return `<span class="mono mono-${shortParty(c.party).toLowerCase()} ${size}" aria-hidden="true">${esc(initials(c.name))}</span>`;
+}
+
+/** Groups, caucuses and movements a candidate belongs to or is closely tied to. */
+function affiliationChips(c, max = Infinity) {
+  const list = (c.affiliations || []).slice(0, max);
+  if (!list.length) return '';
+  const more = (c.affiliations || []).length - list.length;
+  return `<ul class="affils" aria-label="Affiliations">${list.map((a) => `<li class="affil">${esc(a.label)}</li>`).join('')}${more > 0 ? `<li class="affil affil-more">+${more}</li>` : ''}</ul>`;
+}
+
+function affiliationList(c) {
+  const list = c.affiliations || [];
+  if (!list.length) return '';
+  return `<section class="affil-list" aria-labelledby="affil-h">
+    <h2 id="affil-h" class="mini-h">Affiliations</h2>
+    <ul>${list.map((a) => `<li><strong>${esc(a.label)}</strong>${a.note ? ` <span class="muted">${esc(a.note)}</span>` : ''}${a.source_url ? ` ${externalLink(a.source_url, 'Source')}` : ''}${a.needs_verification ? ' <span class="draft-inline">Needs verification</span>' : ''}</li>`).join('')}</ul>
+  </section>`;
+}
+
+/** Kalshi's name as a wordmark, so every odds figure is clearly sourced. */
+function kalshiMark(extra = '') {
+  return `<span class="kalshi-mark ${extra}">Kalshi</span>`;
+}
+
+function kalshiUrl() {
+  const m = state.markets;
+  return m && m.source_url ? m.source_url : 'https://kalshi.com/';
+}
+
+/** The odds as a badge: Kalshi wordmark, the figure and what it's for. */
+function kalshiBadge(c, { big = false } = {}) {
+  const o = oddsFor(c);
+  if (!o || (o.nom === null && o.pres === null)) return `<div class="kalshi-badge is-empty${big ? ' is-big' : ''}">${kalshiMark()}<span class="kb-l">No market yet</span></div>`;
+  const nom = o.nom === null ? '&ndash;' : esc(fmtOdds(o.nom));
+  return `<div class="kalshi-badge${big ? ' is-big' : ''}">${kalshiMark()}<span class="kb-v">${nom}</span><span class="kb-l">to win the ${esc(c.party)} nomination</span>${big && o.pres !== null ? `<span class="kb-sub">${esc(fmtOdds(o.pres))} to win the presidency</span>` : ''}</div>`;
 }
 
 function oddsFor(c) {
@@ -955,7 +1048,6 @@ function cardLines(rows, sign, kind, max) {
 function tradingCard(entry, { rank = null, label = null, scope = 'card' } = {}) {
   const { candidate: c, result: r } = entry;
   const { agree, differ } = splitRows(r);
-  const odds = oddsFor(c);
   const age = ageFrom(c.birth_date);
   const uid = `${scope}-${esc(c.id)}`;
   // In the grid the card opens in place; elsewhere (hero row) it opens the grid copy.
@@ -973,6 +1065,7 @@ function tradingCard(entry, { rank = null, label = null, scope = 'card' } = {}) 
         ${monogram(c)}
         <h3 id="${uid}-name" class="tcard-name"><button type="button" class="tcard-toggle stretch" ${toggleAttrs}>${esc(c.name)}</button></h3>
         <p class="tcard-role">${esc(c.current_role)}${age === null ? '' : ` &middot; ${age}`}</p>
+        ${affiliationChips(c, 2)}
       </div>
       <div class="tcard-match">
         <span class="tcard-pct">${r.alignment === null ? '&ndash;' : `${r.alignment}<small>%</small>`}</span>
@@ -980,11 +1073,11 @@ function tradingCard(entry, { rank = null, label = null, scope = 'card' } = {}) 
       </div>
       ${scoreBar(r)}
       <p class="tcard-basis">${r.alignment === null ? 'No known positions on your issues' : r.thin ? `Only ${r.scored} known position${r.scored === 1 ? '' : 's'} on your issues, too few to rank` : `${r.scored} of ${r.answered} issues${r.range ? ` &middot; could be ${r.range.low}&ndash;${r.range.high}%` : ''}`}</p>
-      <div class="stats stats-3">
+      <div class="stats stats-2">
         ${stat('Agree', r.counts.Agree)}
         ${stat('Far apart', r.counts.Opposed)}
-        ${stat('Kalshi odds', odds && odds.nom !== null ? esc(fmtOdds(odds.nom)) : '&ndash;')}
       </div>
+      ${kalshiBadge(c)}
       <ul class="tcard-lines">
         ${cardLines(agree, '+', 'agree', 2)}
         ${cardLines(differ, '&minus;', 'differ', 2)}
@@ -999,7 +1092,6 @@ function tradingCard(entry, { rank = null, label = null, scope = 'card' } = {}) 
 function cardDetails(c) {
   const r = scoreCandidate(state.answers, c, state.issues);
   const { agree, differ } = splitRows(r);
-  const odds = oddsFor(c);
   const ranked = rankedByAlignment();
   const top = ranked.find((e) => e.result.alignment !== null && e.candidate.id !== c.id);
   const issues = r.rows.map((row) => {
@@ -1020,13 +1112,11 @@ function cardDetails(c) {
       ${stat('Agree', r.counts.Agree)}${stat('Close', r.counts.Partial)}${stat('Differ', r.counts.Disagree)}${stat('Far apart', r.counts.Opposed)}
     </div>
     <div class="fcard-cols">
-      <div><h4 class="mini-h">Where you agree</h4><ul class="tcard-lines">${cardLines(agree, '+', 'agree', 14) || '<li class="muted">None</li>'}</ul></div>
-      <div><h4 class="mini-h">Where you differ</h4><ul class="tcard-lines">${cardLines(differ, '&minus;', 'differ', 14) || '<li class="muted">None</li>'}</ul></div>
+      <div><h4 class="mini-h">Where you agree</h4><ul class="tcard-lines">${cardLines(agree, '+', 'agree', state.issues.length) || '<li class="muted">None</li>'}</ul></div>
+      <div><h4 class="mini-h">Where you differ</h4><ul class="tcard-lines">${cardLines(differ, '&minus;', 'differ', state.issues.length) || '<li class="muted">None</li>'}</ul></div>
     </div>
-    <div class="stats stats-2">
-      ${stat('Kalshi: nomination', odds && odds.nom !== null ? esc(fmtOdds(odds.nom)) : '&ndash;')}
-      ${stat('Kalshi: presidency', odds && odds.pres !== null ? esc(fmtOdds(odds.pres)) : '&ndash;')}
-    </div>
+    ${kalshiBadge(c, { big: true })}
+    ${affiliationChips(c)}
     <dl class="fcard-exp">
       <div><dt>2028 status</dt><dd>${esc(c.status)} (${esc(fmtDate(c.status_date))}). ${esc(c.status_note || '')}</dd></div>
       <div><dt>Executive</dt><dd>${esc((c.background && c.background.executive_experience) || 'None in executive office')}</dd></div>
@@ -1080,7 +1170,6 @@ function expandCard(card, { scroll = true } = {}) {
 function featuredCard(entry, runnerUp) {
   const { candidate: c, result: r } = entry;
   const { agree, differ } = splitRows(r);
-  const odds = oddsFor(c);
   const age = ageFrom(c.birth_date);
   const exec = c.background && c.background.executive_experience;
   const leg = c.background && c.background.legislative_experience;
@@ -1090,6 +1179,7 @@ function featuredCard(entry, runnerUp) {
       ${monogram(c, 'mono-lg')}
       <h2 id="fc-name" class="fcard-name"><a href="#candidate-${esc(c.id)}">${esc(c.name)}</a></h2>
       <p class="tcard-role">${esc(c.current_role)}${age === null ? '' : ` &middot; ${age}`}</p>
+      ${affiliationChips(c, 3)}
       <div class="tcard-match fcard-match">
         <span class="tcard-pct">${r.alignment}<small>%</small></span>
         <span class="tcard-pct-l">your match</span>
@@ -1110,10 +1200,7 @@ function featuredCard(entry, runnerUp) {
         <div><h3 class="mini-h">Where you agree</h3><ul class="tcard-lines">${cardLines(agree, '+', 'agree', 5) || '<li class="muted">None</li>'}</ul></div>
         <div><h3 class="mini-h">Where you differ</h3><ul class="tcard-lines">${cardLines(differ, '&minus;', 'differ', 5) || '<li class="muted">None</li>'}</ul></div>
       </div>
-      <div class="stats stats-2">
-        ${stat('Kalshi: nomination', odds && odds.nom !== null ? esc(fmtOdds(odds.nom)) : '&ndash;')}
-        ${stat('Kalshi: presidency', odds && odds.pres !== null ? esc(fmtOdds(odds.pres)) : '&ndash;')}
-      </div>
+      ${kalshiBadge(c, { big: true })}
       <dl class="fcard-exp">
         <div><dt>Executive</dt><dd>${esc(exec || 'None in executive office')}</dd></div>
         <div><dt>Legislative</dt><dd>${esc(leg || 'None')}</dd></div>
@@ -1130,13 +1217,13 @@ function spectrum(ranked, highlights) {
   const scored = ranked.filter((e) => e.result.alignment !== null);
   const marks = scored.map(({ candidate: c, result: r }) => {
     const h = highlights.get(c.id);
-    const text = h && h.rank ? String(h.rank) : shortParty(c.party);
+    const rank = h && h.rank ? `<span class="spec-n">${h.rank}</span>` : '';
     const cls = ['spec-dot', `party-${shortParty(c.party).toLowerCase()}`, h ? 'is-key' : '', h && h.rank ? 'is-top' : ''].join(' ');
-    return `<button type="button" class="${cls}" data-left="${r.alignment}" data-cand="${esc(c.id)}" aria-label="${esc(c.name)}, ${esc(c.party)}, ${r.alignment}%. Show card">${text}</button>`;
+    return `<button type="button" class="${cls}" data-x="${r.alignment}" data-cand="${esc(c.id)}" aria-label="${esc(c.name)}, ${esc(c.party)}, ${r.alignment}%. Show card">${rank}<span class="spec-name">${esc(lastName(c.name))}</span> <span class="spec-pct">${r.alignment}</span></button>`;
   }).join('');
   const missing = ranked.length - scored.length;
   return `<section class="field-chart" aria-labelledby="chart-h">
-    <div class="section-head"><h2 id="chart-h">Where the whole field lands</h2><p class="small muted">Tap a dot to jump to that card.</p></div>
+    <div class="section-head"><h2 id="chart-h">Where the whole field lands</h2><p class="small muted">Your match with each candidate, 0 to 100%. Tap a name to jump to that card.</p></div>
     <div class="spectrum">
       <div class="spec-plot">${marks}</div>
       <div class="spec-axis" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
@@ -1165,24 +1252,52 @@ function activeParty() {
   return lead ? lead.candidate.party : parties[0];
 }
 
+/**
+ * Opps: candidates 20+ points below your best match. They are kept out of the party lists
+ * and shown together in their own section, furthest from you first.
+ */
+const OPP_GAP = 20;
+
+function oppCut() {
+  const best = fieldRanked().find((e) => e.result.alignment !== null && !e.result.thin);
+  return best ? best.result.alignment - OPP_GAP : null;
+}
+
+function isOpp(entry, cut) {
+  return cut !== null && entry.result.alignment !== null && !entry.result.thin && entry.result.alignment < cut;
+}
+
 /** One column per party, each ranked on its own, so neither party is buried under the other. */
 function cardGridHtml() {
   const rankOf = new Map(fieldRanked().map((e, i) => [e.candidate.id, i + 1]));
   const list = filtered(rankedNow());
+  const cut = oppCut();
+  const matches = list.filter((e) => !isOpp(e, cut));
+  const opps = list.filter((e) => isOpp(e, cut)).sort((a, b) => a.result.alignment - b.result.alignment);
   const active = activeParty();
-  const count = `<p class="sr-only" id="result-count">Showing ${list.length} of ${state.candidates.length} candidates.</p>`;
+  const count = `<p class="sr-only" id="result-count">Showing ${matches.length} matches and ${opps.length} opps.</p>`;
   const cols = partiesInData().map((party) => {
-    const mine = list.filter((e) => e.candidate.party === party);
+    const mine = matches.filter((e) => e.candidate.party === party);
+    const theirOpps = opps.filter((e) => e.candidate.party === party).length;
     const name = PARTY_NAMES[party] || party;
     const body = mine.length
       ? `<div class="card-grid">${mine.map((e) => tradingCard(e, { rank: rankOf.get(e.candidate.id) })).join('')}</div>`
-      : '<div class="empty-state"><p>None match this status.</p><button type="button" class="btn btn-small" data-reset-filters>Show all</button></div>';
+      : theirOpps
+        ? `<div class="empty-state"><p>No ${esc(name)} match you. ${theirOpps === 1 ? 'The one here is' : `All ${theirOpps} are`} in your opps below.</p></div>`
+        : '<div class="empty-state"><p>None match this status.</p><button type="button" class="btn btn-small" data-reset-filters>Show all</button></div>';
     return `<section class="party-col${party === active ? ' is-active' : ''}" data-party-col="${esc(party)}" aria-label="${esc(name)}">
       <h3 class="party-h">${esc(name)} <span class="muted">${mine.length}</span></h3>
       ${body}
     </section>`;
   }).join('');
-  return `${count}<div class="party-cols">${cols}</div>`;
+  const oppHtml = opps.length ? `<section class="opps" aria-labelledby="opps-h">
+      <div class="section-head">
+        <h3 id="opps-h" class="opps-h">Your opps <span class="muted">${opps.length}</span></h3>
+        <p class="small muted">${OPP_GAP}+ points below your top match, so not a match for you. Furthest from you first.</p>
+      </div>
+      <div class="card-grid opp-grid">${opps.map((e) => tradingCard(e, { rank: rankOf.get(e.candidate.id), label: 'Opp' })).join('')}</div>
+    </section>` : '';
+  return `${count}<div class="party-cols">${cols}</div>${oppHtml}`;
 }
 
 function oddsNote() {
@@ -1191,7 +1306,7 @@ function oddsNote() {
   const why = new Map((state.meta.excluded || []).map((x) => [x.market_name, x.reason]));
   const others = (m.uncovered || []).filter((u) => u.market !== 'presidency')
     .map((u) => `${esc(u.name)} ${esc(fmtOdds(u.last))}${why.has(u.name) ? ` (${esc(why.get(u.name))})` : ''}`);
-  return `<p class="small muted">Odds: ${externalLink(m.source_url, m.source)} traders, updated ${esc(fmtTimestamp(m.fetched_at))}. Not part of your score.${others.length ? ` Also priced for a nomination but not covered here: ${others.join(', ')}.` : ''}</p>`;
+  return `<p class="small muted odds-note">${kalshiMark('is-sm')} Odds are live prices on ${externalLink(m.source_url, m.source)}, a regulated prediction market, updated ${esc(fmtTimestamp(m.fetched_at))}. A 23% price means traders put about a 23% chance on it. Not part of your score.${others.length ? ` Also priced for a nomination but not covered here: ${others.join(', ')}.` : ''}</p>`;
 }
 
 function viewResults() {
@@ -1388,21 +1503,27 @@ function wireResults() {
   autoShare();
 }
 
-/** Stack dots into rows using the plot's real width so no two dots overlap at any screen size. */
+/**
+ * Place name labels on the line using the plot's real width: each sits over its score,
+ * nudged inward at the edges, and stacks into a new row when it would overlap another.
+ */
 function layoutSpectrum(spec) {
   const plot = spec.querySelector('.spec-plot');
   const dots = [...spec.querySelectorAll('.spec-dot')];
   const width = plot.clientWidth || 1;
   const rows = [];
   dots
-    .map((d) => ({ d, x: Number(d.dataset.left), size: d.offsetWidth || 26 }))
+    .map((d) => ({ d, x: Number(d.dataset.x), w: d.offsetWidth || 60 }))
     .sort((a, b) => (b.d.classList.contains('is-top') - a.d.classList.contains('is-top')) || (b.x - a.x))
-    .forEach(({ d, x, size }) => {
-      const minGap = ((size + 4) / width) * 100;
+    .forEach(({ d, x, w }) => {
+      const center = Math.max(w / 2, Math.min(width - w / 2, (x / 100) * width));
+      const span = [center - w / 2 - 3, center + w / 2 + 3];
       let row = 0;
-      while (rows[row] && rows[row].some((v) => Math.abs(v - x) < minGap)) row += 1;
-      (rows[row] = rows[row] || []).push(x);
+      while (rows[row] && rows[row].some(([a, b]) => span[0] < b && span[1] > a)) row += 1;
+      (rows[row] = rows[row] || []).push(span);
+      d.style.left = `${center}px`;
       d.style.setProperty('--row', row);
+      d.style.setProperty('--tick', `${(x / 100) * width - center}px`);
     });
   spec.style.setProperty('--rows', Math.max(1, rows.length));
 }
@@ -1543,7 +1664,6 @@ function viewCandidate(id) {
   const age = ageFrom(c.birth_date);
   const profileUrl = safeUrl(c.profile_url);
   const statusUrl = safeUrl(c.status_source_url);
-  const odds = oddsFor(c);
   const known = state.issues.filter((i) => c.positions[i.id] && isValidValue(c.positions[i.id].value)).length;
   const m = state.markets;
   const marketLinks = m ? [[nominationKey(c), 'Nomination market'], ['presidency', 'Presidency market']]
@@ -1601,10 +1721,10 @@ function viewCandidate(id) {
     <div class="stats stats-wide">
       ${scored ? `${stat('Agree', r.counts.Agree)}${stat('Close', r.counts.Partial)}${stat('Differ', r.counts.Disagree)}${stat('Far apart', r.counts.Opposed)}` : ''}
       ${stat('Known positions', `${known}<small>/${state.issues.length}</small>`)}
-      ${stat('Kalshi: nomination', odds && odds.nom !== null ? esc(fmtOdds(odds.nom)) : '&ndash;')}
-      ${stat('Kalshi: presidency', odds && odds.pres !== null ? esc(fmtOdds(odds.pres)) : '&ndash;')}
     </div>
-    ${m ? `<p class="small muted">Odds from Kalshi traders, not part of your score. ${marketLinks}</p>` : ''}
+    ${kalshiBadge(c, { big: true })}
+    ${m ? `<p class="small muted">Live prices on Kalshi, a regulated prediction market. Not part of your score. ${marketLinks}</p>` : ''}
+    ${affiliationList(c)}
     <dl class="fcard-exp pc-exp">
       <div><dt>Executive experience</dt><dd>${esc((c.background && c.background.executive_experience) || 'None in executive office')}</dd></div>
       <div><dt>Legislative experience</dt><dd>${esc((c.background && c.background.legislative_experience) || 'None')}</dd></div>
@@ -1746,6 +1866,8 @@ alignment = &Sigma;(weight &times; match) &divide; &Sigma;(weight)</p>
       <p>Weights: Low 1, Medium 2, High 3, Dealbreaker 4. On a Dealbreaker issue, any candidate 2 or more steps away is flagged.</p>
       <p>Same position is <strong>Agree</strong>, one step apart is <strong>Close</strong>, two steps is <strong>Differ</strong>, and three or four is <strong>Far apart</strong>. Lists of differences start with the ones that cost the most: the furthest apart on the issues you weighted highest.</p>
       <p>Skipped issues, and issues where a candidate has no clear position, are left out. Each score says how many issues it covers. <strong>"Could be"</strong> shows the range the score could move to if those unknown positions were filled in, from all disagree to all agree. Candidates with fewer than ${MIN_SCORED} known positions on your issues are listed after the rest, because their score rests on too little.</p>
+      <p><strong>Your opps</strong> are candidates who score ${OPP_GAP} or more points below your top match. They are left out of the party lists and shown together at the bottom, furthest from you first.</p>
+      <p><strong>Kalshi odds</strong> are live prices from Kalshi, a regulated prediction market: a 23% price means traders put about a 23% chance on it. They decide who counts as a front-runner but never change your match score.</p>
       <p>Example: you agree on a High issue (3 &times; 1.0) and hold opposite views on a Medium one (2 &times; 0). (3 + 0) &divide; 5 = 60%. Were you only one step apart on that Medium issue (2 &times; 0.94), it would be 98%.</p>
       <p><strong>Tie-breakers.</strong> When your top two are within ${TIE_THRESHOLD} points, you can answer up to three "which matters more to you?" questions, each pairing an issue that favors one of them with one that favors the other. Your answers never change; your picks only change how much those issues count.</p>
 

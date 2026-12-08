@@ -404,6 +404,33 @@
       ],
       "definition": "Requiring documents such as a passport or birth certificate to register to vote. Only citizens may vote in federal elections already; this would change how that is checked.",
       "in_practice": "Noncitizen voting is rare: audits find a handful of cases among millions of voters. Kansas required documents from 2013 to 2018; a federal court found it blocked about 31,000 eligible citizens from registering, against at most 39 noncitizens who had registered over 19 years."
+    },
+    {
+      "id": "save-act",
+      "term": "SAVE America Act",
+      "match": [
+        "SAVE America Act"
+      ],
+      "definition": "A Republican bill requiring photo ID to vote in federal elections and documents such as a passport or birth certificate to register.",
+      "in_practice": "Passed the House 218-213 in February 2026 with all Republicans and one Democrat. Failed in the Senate in March 2026, 53-47, short of the 60 votes needed to end a filibuster. About half of Americans don't have a passport, which is why the documents rule is the main point of dispute."
+    },
+    {
+      "id": "ftva",
+      "term": "Freedom to Vote Act",
+      "match": [
+        "Freedom to Vote Act"
+      ],
+      "definition": "A Democratic bill that would have set national rules for federal elections: a voter ID standard accepting many documents, early voting, mail voting and automatic registration.",
+      "in_practice": "Passed the House in January 2022 on a party-line vote and was blocked in the Senate by the filibuster, with all 50 Republicans opposed. Its ID rule would have accepted non-photo proof such as a bank statement or utility bill."
+    },
+    {
+      "id": "same-day",
+      "term": "Same-day registration",
+      "match": [
+        "same-day registration"
+      ],
+      "definition": "Letting eligible people register and vote on the same day, usually at the polling place with proof of residence.",
+      "in_practice": "About 20 states and D.C. offer it. Studies generally find it raises turnout by a few percentage points, with no documented rise in fraud."
     }
   ]
 }

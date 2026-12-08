@@ -5,7 +5,7 @@
 The app runs in the browser. Its data is plain JSON, and every candidate position has a summary, a source, a date, and a "needs verification" flag until an editor checks it.
 
 ## Data
-- [Issues](/data/issues.json): 14 issues, each with five stances coded 0-4, and background notes.
+- [Issues](/data/issues.json): 15 issues, each with five stances coded 0-4, and background notes.
 - [Candidates](/data/candidates.json): 30 possible candidates with status, links and one coded position per issue, with sources.
 - [Glossary](/data/glossary.json): plain-English definitions of terms used in the questions.
 - [Market odds](/data/markets.json): a dated snapshot of Kalshi nomination and presidency prices. Never part of any score.

@@ -93,15 +93,22 @@ export const DEMOGRAPHIC_FIELDS = [
     id: 'income',
     step: 'end',
     label: 'Household income last year, before taxes',
+    spectrum: true, // shown as a slider from lowest to highest
     options: [
-      { value: 'under-25k', label: 'Under $25,000' },
-      { value: '25-50k', label: '$25,000 to $49,999' },
-      { value: '50-75k', label: '$50,000 to $74,999' },
-      { value: '75-100k', label: '$75,000 to $99,999' },
-      { value: '100-150k', label: '$100,000 to $149,999' },
-      { value: '150-200k', label: '$150,000 to $199,999' },
-      { value: '200k+', label: '$200,000 or more' },
+      { value: 'under-15k', label: 'Under $15,000', short: 'Under $15k' },
+      { value: '15-25k', label: '$15,000 to $24,999', short: '$15k' },
+      { value: '25-35k', label: '$25,000 to $34,999', short: '$25k' },
+      { value: '35-50k', label: '$35,000 to $49,999', short: '$35k' },
+      { value: '50-75k', label: '$50,000 to $74,999', short: '$50k' },
+      { value: '75-100k', label: '$75,000 to $99,999', short: '$75k' },
+      { value: '100-150k', label: '$100,000 to $149,999', short: '$100k' },
+      { value: '150-200k', label: '$150,000 to $199,999', short: '$150k' },
+      { value: '200-300k', label: '$200,000 to $299,999', short: '$200k' },
+      { value: '300-500k', label: '$300,000 to $499,999', short: '$300k' },
+      { value: '500k+', label: '$500,000 or more', short: '$500k+' },
     ],
+    // Older brackets, still accepted from earlier versions of the page.
+    legacy: ['under-25k', '25-50k', '200k+'],
   },
 ];
 
@@ -110,7 +117,7 @@ export function isValidDemographic(fieldId, value) {
   if (value === null || value === undefined || value === '') return true;
   const field = DEMOGRAPHIC_FIELDS.find((f) => f.id === fieldId);
   if (!field) return false;
-  return value === PREFER_NOT.value || field.options.some((o) => o.value === value);
+  return value === PREFER_NOT.value || field.options.some((o) => o.value === value) || (field.legacy || []).includes(value);
 }
 
 export function isValidEmail(email) {

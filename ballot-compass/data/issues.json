@@ -419,8 +419,8 @@
     },
     {
       "id": "democracy",
-      "title": "Democracy and the courts",
-      "question": "Should the Supreme Court, Senate rules or election rules be changed?",
+      "title": "Courts and Senate rules",
+      "question": "Should the Supreme Court or Senate rules be changed?",
       "positions": [
         {
           "value": 0,
@@ -436,17 +436,49 @@
         },
         {
           "value": 3,
-          "label": "Leave the Court as it is, and require voter ID nationwide."
+          "label": "Leave the Court and Senate rules as they are."
         },
         {
           "value": 4,
-          "label": "Leave the Court as it is, require proof of citizenship to register, and give the president more control over federal agencies."
+          "label": "Leave the Court as it is, and give the president more control over federal agencies."
         }
       ],
       "background": [
         "Supreme Court justices serve for life, and Congress sets the number of seats, which has been nine since 1869.",
         "Proposals include term limits, an enforceable ethics code, adding seats, and changing Senate rules such as the filibuster.",
-        "Related debates cover voter ID, proof of citizenship to register, and the limits of presidential power over federal agencies."
+        "Related debates cover the filibuster and the limits of presidential power over federal agencies."
+      ]
+    },
+    {
+      "id": "voting",
+      "title": "Voter ID and elections",
+      "question": "What should voters have to show to register and vote?",
+      "positions": [
+        {
+          "value": 0,
+          "label": "Don't require ID to vote: let voters sign a sworn statement instead, and add automatic and same-day registration nationwide."
+        },
+        {
+          "value": 1,
+          "label": "Set a national voter ID rule that also accepts non-photo proof like a bank statement or utility bill, as in the Freedom to Vote Act."
+        },
+        {
+          "value": 2,
+          "label": "Leave voter ID rules to each state, with no national standard."
+        },
+        {
+          "value": 3,
+          "label": "Require photo ID to vote in every state, with free IDs for anyone who needs one."
+        },
+        {
+          "value": 4,
+          "label": "Require photo ID to vote and proof of citizenship, such as a passport or birth certificate, to register: the SAVE America Act."
+        }
+      ],
+      "background": [
+        "Only citizens may vote in federal elections. States set the ID rules: about 36 ask for some ID at the polls, and the rest confirm identity by signature or other records.",
+        "The House passed the SAVE America Act in February 2026, 218-213. It failed in the Senate in March 2026, short of the 60 votes needed to end a filibuster.",
+        "Democrats' Freedom to Vote Act, which would have set a national ID standard accepting non-photo documents along with other voting changes, passed the House in January 2022 and was blocked in the Senate."
       ]
     }
   ],

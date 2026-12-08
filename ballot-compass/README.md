@@ -21,7 +21,7 @@ cd ballot-compass
 npm test
 ```
 
-There are 34 tests. They cover the scoring formula and score ranges, ranking and sorting, dealbreaker flags, glossary matching, the data files, the market snapshot, and the API. The API tests check validation, consent, origin checks, rate limits, the kill switches, the exact database calls, and that live odds are cached.
+There are 36 tests. They cover the scoring formula and score ranges, ranking and sorting, dealbreaker flags, glossary matching, the data files, the market snapshot, and the API. The API tests check validation, consent, origin checks, rate limits, the kill switches, the exact database calls, and that live odds are cached.
 
 ## Files
 
@@ -38,7 +38,7 @@ There are 34 tests. They cover the scoring formula and score ranges, ranking and
 | `api/signup.js` | `POST` adds an email to the updates list. |
 | `api/_lib/` | Validation, rate limits, kill switch, Supabase calls. |
 | `supabase/schema.sql` | Tables, rate-limit function and an aggregate view. |
-| `data/issues.json` | Issues, positions (0-4) and background notes. `leadership_traits` is legacy: only the server validator reads it, for old clients. |
+| `data/issues.json` | The 15 issues, positions (0-4) and background notes. Voter ID has its own issue (`voting`); the courts issue (`democracy`) no longer mentions it, so it isn't counted twice. People who finished before the voter ID issue was added are asked it before seeing results again. `leadership_traits` is legacy: only the server validator reads it, for old clients. |
 | `data/candidates.json` | Candidates, statuses, links and coded positions. |
 | `data/markets.json` | Kalshi odds snapshot, used when live odds are unavailable. |
 | `data/glossary.json` | Plain-English definitions for terms like Roe v. Wade or the 2017 tax cuts. The first mention in each block of text gets a dotted underline you can tap; all terms are listed under How it works. |
@@ -69,7 +69,9 @@ Privacy and Terms are in-app pages (`#privacy`, `#terms`), linked from the foote
 - **Too few to rank**: a candidate needs at least 4 known positions on issues you answered (`MIN_SCORED` in `js/scoring.js`, or all of them if you answered fewer). Below that their card says "too few to rank", the percentage is muted, and they are listed after everyone else and kept out of tie-breakers.
 - Sort by alignment (default) or by issues covered.
 - **Front-runners first**: results default to candidates Kalshi gives 4% or better to win their party's nomination (`FRONT_RUNNER_ODDS` in `js/app.js`), so long shots don't top the list. An **Everyone** switch shows all of them. If the odds file is missing, everyone is shown.
-- **Results screen**: the headline names your closest front-runner (or closest match under Everyone). The top row shows your overall top 3: a featured card for #1 (why, agree/close/differ/unknown, top issues, odds, experience) with #2 and #3 beside it. A spectrum chart places everyone on one 0-100% line; tapping a dot opens that candidate's card. Below, **By party** shows Democrats and Republicans in two columns side by side, each ranked on its own (cards keep their overall rank number). On phones, where two columns don't fit, a Democrats / Republicans switch shows one party at a time, so you never scroll past one party to reach the other. Tapping a card expands it in place to show everything about that candidate, including all 14 issues with sources. One card is open at a time; Close, Escape or tapping again folds it. Sort and status controls apply to both columns.
+- **Results screen**: the headline names your closest front-runner (or closest match under Everyone). The top row shows your overall top 3: a featured card for #1 (why, agree/close/differ/unknown, top issues, odds, experience) with #2 and #3 beside it. A spectrum chart places everyone on one 0-100% line as name labels (last name and score) that stack into rows instead of overlapping; tapping a name opens that candidate's card. Below, **By party** shows Democrats and Republicans in two columns side by side, each ranked on its own (cards keep their overall rank number). On phones, where two columns don't fit, a Democrats / Republicans switch shows one party at a time, so you never scroll past one party to reach the other. Tapping a card expands it in place to show everything about that candidate, including all 15 issues with sources. One card is open at a time; Close, Escape or tapping again folds it. Sort and status controls apply to both columns.
+- **Your opps**: candidates scoring 20+ points below your top match (`OPP_GAP` in `js/app.js`) are left out of the party columns and shown together in a "Your opps" section below them, furthest from you first. If a whole party falls there, its column says so.
+- **Affiliations**: `affiliations` in `data/candidates.json` lists specific groups, caucuses and movements (DSA, Congressional Progressive Caucus, Justice Democrats, the Squad, House Freedom Caucus, America First Legal and so on), each with a note and a source. Cards show the first two; candidate pages list all of them. Only add one that is documented membership or a well-reported tie, never a label someone was called by opponents.
 - **Candidate pages** are player cards: badge, role, status, links, your match and the why, a stat strip (agree/close/differ, known positions, odds), experience, then every issue as a block with your answer beside theirs and the source. Before the survey is finished they show positions and odds only.
 - **Tie-breakers** (`#sharpen`): when the top two are within 5 points (`TIE_THRESHOLD` in `js/scoring.js`), people get up to 3 "Which matters more to you?" questions, each pairing an issue where they're closer to one candidate with an issue where they're closer to the other (`priorityPairs`). Answers never change; a pick only raises how much that issue counts (`applyPriority`). If no such pair exists the step is skipped. After that the results page links to a side-by-side comparison instead.
 - Dealbreaker flag: importance Dealbreaker and a gap of 2+ steps.
@@ -81,7 +83,7 @@ Privacy and Terms are in-app pages (`#privacy`, `#terms`), linked from the foote
 The profile is split in two, and every question is optional with "Prefer not to say":
 
 - **Start** (before the issues): state and age range.
-- **End** (just before results): voter registration, party leaning, marital status, household size and household income range. Party leaning is asked last so it doesn't color the issue answers.
+- **End** (just before results): voter registration, party leaning, marital status, household size and household income. Income is a slider across 11 brackets (under $15k to $500k+) with a separate "Prefer not to say"; nothing is saved until the slider is moved or tapped. The server still accepts the older, wider brackets from earlier versions. Party leaning is asked last so it doesn't color the issue answers.
 
 Finished answers are added to the public tally automatically. The last step and the Privacy page say so, and a "Leave my answers out of the tally" box (plus a "Leave them out" button on results) opts out and deletes anything already sent. The `consent: true` the server requires now means "saw the notice and didn't opt out"; `CONSENT_VERSION` is `2026-12-02`. Answers are re-sent only when they change. Check with counsel whether opt-out collection is acceptable where you launch. Profile questions live in `js/survey.js` (`step: 'start'` or `'end'`); the server validates against the same list. Adding a field also needs a column in `supabase/schema.sql`.
 
@@ -156,7 +158,7 @@ Each option is a concrete action a president could push for, one idea each where
 
 ## Market odds (Kalshi)
 
-Shown as percentages (a 23¢ contract is shown as 23%) on cards, candidate pages and results. They are never part of the score, but they decide who counts as a front-runner (4%+).
+Shown as percentages (a 23¢ contract is shown as 23%) in a green Kalshi badge on every card, the featured card and candidate pages, with the presidency odds on the larger badges. The badge uses a text wordmark; to use Kalshi's official logo, add it from their press kit with their permission. They are never part of the score, but they decide who counts as a front-runner (4%+).
 
 The page loads `/api/markets` first. That route calls Kalshi's public, read-only API (no key needed) from the server, so visitors' browsers never contact Kalshi. Responses are cached for 15 minutes. If the route is off (`BC_LIVE_MARKETS=off`), fails, or the folder is served without the API, the page uses the snapshot in `data/markets.json` instead. Refresh the snapshot now and then:
 

@@ -86,7 +86,7 @@ test('seed data is well formed', () => {
   const issuesData = JSON.parse(readFileSync(new URL('../data/issues.json', import.meta.url)));
   const data = JSON.parse(readFileSync(new URL('../data/candidates.json', import.meta.url)));
   const ids = issuesData.issues.map((i) => i.id);
-  assert.equal(ids.length, 14);
+  assert.equal(ids.length, 15);
   for (const issue of issuesData.issues) {
     assert.deepEqual(issue.positions.map((p) => p.value), [0, 1, 2, 3, 4], issue.id);
     assert.ok(issue.background.length >= 2 && issue.background.length <= 3, issue.id);
@@ -110,6 +110,12 @@ test('seed data is well formed', () => {
         assert.match(p.source_date, /^\d{4}(-\d{2}){0,2}$/, `${c.id}.${issue} source_date`);
         assert.ok(provenance.has(p.provenance), `${c.id}.${issue} provenance`);
       }
+    }
+    assert.ok(Array.isArray(c.affiliations), `${c.id} affiliations`);
+    for (const a of c.affiliations) {
+      assert.ok(a.label && a.label.length <= 48, `${c.id} affiliation label`);
+      assert.match(a.source_url, /^https:\/\//, `${c.id} affiliation source`);
+      assert.equal(a.needs_verification, true, `${c.id} affiliation must be flagged until reviewed`);
     }
   }
   assert.deepEqual([...parties].sort(), ['Democratic', 'Republican']);

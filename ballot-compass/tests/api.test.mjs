@@ -219,3 +219,24 @@ test('GET /api/markets serves live Kalshi odds, caches them, and has a kill swit
   await markets(fakeReq('GET'), off);
   assert.equal(off.statusCode, 503);
 });
+
+test('income takes the finer brackets and still accepts the old ones', () => {
+  for (const income of ['under-15k', '300-500k', '500k+', '200k+', 'under-25k']) {
+    const body = good();
+    body.demographics.income = income;
+    const r = validateResponse(body);
+    assert.equal(r.ok, true, income);
+    assert.equal(r.row.income, income);
+  }
+  const bad = good();
+  bad.demographics.income = '1m+';
+  assert.equal(validateResponse(bad).ok, false);
+});
+
+test('answers on the voter ID issue are accepted', () => {
+  const body = good();
+  body.answers.voting = { value: 4, importance: 3, ideal: 3 };
+  const r = validateResponse(body);
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.row.answers.voting, { value: 4, importance: 3, ideal: 3 });
+});
