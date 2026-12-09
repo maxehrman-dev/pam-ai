@@ -147,7 +147,7 @@ Field reference:
 
 The draft data runs through mid-2026 and **no human has checked it**.
 
-1. Statuses reflect the November 2026 results (Ossoff and Shapiro re-elected, Pritzker a third term) and Hawley saying he won't run. The roster is everyone Kalshi prices at 1% or more for a party nomination (30 people), except Donald Trump, who is barred from a third term (`meta.excluded`). Recent additions (Warnock, Carlson, McEntee, Massie, Stephen Miller, Wes Moore, El-Sayed, Talarico, Van Hollen) have thin, unverified positions; McEntee has only one coded.
+1. Statuses reflect the November 2026 results (Ossoff and Shapiro re-elected, Pritzker a third term) Hawley saying he won't run, and Ocasio-Cortez running for Senate instead (December 2026). The roster is everyone Kalshi prices at 1% or more for a party nomination (30 people), except Donald Trump, who is barred from a third term (`meta.excluded`). Recent additions (Warnock, Carlson, McEntee, Massie, Stephen Miller, Wes Moore, El-Sayed, Talarico, Van Hollen) have thin, unverified positions; McEntee has only one coded.
 2. There are no "Stated 2026" entries yet.
 3. Many sources are secondary (Ballotpedia profiles) and should be replaced with primary sources.
 4. Coverage is uneven. The score range makes this visible.
